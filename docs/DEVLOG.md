@@ -5,6 +5,101 @@ WoW Goldtool. The changelog records *what* shipped; this file records *why*.
 
 ---
 
+## 2026-11-30 · v0.21.0 — the README catches up with its OWN ladder: the Status front names the CURRENT release, the FOUR eras it skipped enter the `Before it` chain in ONE edit point at the head, history rides word-for-word, and the pinned v0.20.0 frame answers the SAME bytes — a DOCS era's ZERO-delta proof
+
+**No ask opened this era — a recorded defect did.** v0.20.0's record measured defect (2): "README's
+Status paragraph still opens THE v0.16.0 while its OWN ladder carries `v0.20.0` — four eras rode it
+PUT (measured at `d37866d`/`70d2f20`/`473a63f`/`026d311`), so the paragraph LAGS its own table; the
+row pattern held here and the paragraph's growth lands FORWARD." The FOLD re-confirmed it at `0c2d5b4`.
+It lands HERE, FORWARD, exactly as promised — ADR 0011's discipline, never smuggled into the era that
+found it.
+
+**The census BEFORE one line moved** (off the pushed tree at `0c2d5b4`, remote main): the paragraph is
+ONE logical line — physical line 8, 50 060 B, md5 `849a6d1c`, front `Status: **THE v0.16.0 — A ROW'S
+NAME IS ITS WINDOW OPENER…` — while the ladder table's top row carries `v0.20.0`; the paragraph names
+v0.17.0/v0.18.0/v0.19.0/v0.20.0 **ZERO** times (grep counts over the paragraph lines 8–17), and its
+NEWEST frame census (the v0.9.7 chain entry's `Overview · Search · Sync · Item card · Writes · Live
+look · Analytics`) names TWO nameplates that answer ZERO in `ui/index.html` today (`data-tab="item"`
+/`data-tab="live"` — the card became a WINDOW at v0.15.0, ADR 0029; LIVE LOOK died at v0.19.0, ADR
+0034). So the front is FOUR releases stale AND the paragraph's frame claim is FOUR eras behind the
+shipped strip — "THE v0.16.0" beside a table top `v0.20.0` is a LIE about the shipped app (ADR 0034's
+word applies to DOCS: a HALF-true paragraph is a lie).
+
+**The pattern is MEASURED, not invented** (`git show <tag>:README.md`): the front reads `Status: **v0.9.1
+— the scope door ANSWERS…`, `**v0.10.1 — the paging doors…`, `**v0.11.1 — the FOUR named build
+warnings…`, `**v0.12.1 — the ONE clippy ERROR…` — **patch eras took the front ON THEIR OWN release**,
+so v0.21.0's front naming v0.21.0 rides that pattern (and the chain runs DESCENDING, like `v0.12.1`
+sits between `v0.13.0` and `v0.12.0` today).
+
+**The decision (ADR 0036, ONE edit point + EIGHT rejects with measures):** the fix PREPENDS the new
+front (v0.21.0, with the CURRENT frame truth beside the historical entries — SIX permanent nameplates
+`Overview · Search · Sync · Writes · Recipes · Analytics` + ONE CONDITIONAL `Pinned recipes` behind
+`.pin-off`, `data-tab=` 15 over SEVEN buttons / EIGHT sections, re-measured by grep off THIS shipped
+tree, the DOM NEVER WITNESSED) plus ONE-line chain entries for the FOUR skipped eras, each POINTING at
+its record with numbers QUOTED FROM that record — said so, not re-measured here — and DEMOTES the old
+front (`Status: **THE v0.16.0` → `Before it: **THE v0.16.0`); everything after the insertion rides
+byte-for-byte (assert-greps found the v0.15.0 fold sentence, the owed-row sentence and the v0.9.7
+defect sentence VERBATIM). **History NEVER moves:** a chain entry's numbers rode the window that
+measured them (ADR 0011's rule applied to docs — "fixed FORWARD" is not "erased"); the v0.9.7 entry
+keeps its DEAD-tab census PUT, and the front grows the CURRENT truth BESIDE it rather than editing a
+grave of measurements. The README row for v0.21.0 lands in the record commit — the ladder and the
+paragraph AGREE on what is newest, measured AFTER: front `v0.21.0`, ladder top `v0.21.0`, paragraph
+counts 2/4/5/3/3/3 for v0.21.0…v0.16.0, line 8 grown 50 060 → 59 511 B (md5 `31c7ed6e`), README diff
+ONE line modified (2 +-, 1 ins / 1 del).
+
+**The chain (ONE logical change per commit, `cargo build` rc `0` naming ZERO at every one):**
+1. `fix(readme) 761300f` — the catch-up (README ONE line; ZERO Rust, ZERO UI, ZERO ci.yml, ZERO schema,
+   ZERO wire, ZERO money, ZERO request; the banner PUT — `Cargo.toml`+`Cargo.lock` an EMPTY diff, PATCH
+   era per the v0.9.1/v0.10.1/v0.11.1/v0.12.1 pattern)
+2. this record + annotated tag `v0.21.0`
+
+**The app did NOT move, measured (fresh ports 10001 mirror / 10002 + 10021 map with DEAD 10003/10022 /
+10011 pair with DEAD 10012, fresh processes/DBs, ZERO real-host, the user's file read read-only and
+NEVER opened by a binary):**
+- **Pinned pair vs the v0.20.0 frame @ TAGGED `fd5e39f`** (a rebuilt worktree, banner `0.20.0`, its OWN
+  build green naming ZERO): **29/29 LOCAL doors BYTE-IDENTICAL + the FOUR PIN doors 4/4** (`pin list`
+  6 B md5 `2e208c00` · `pin add 132` 35 B md5 `aef3cd07` (both binaries stamped the SAME second — the
+  md5 equality is that stamp, said so) · `recipes --pinned` 1 249 B md5 `bc755b3c` · `pin drop 132` 6
+  B) + **13/13 md5-equal** over fresh `cp` copies of the user's 44 MB file. The honest contrast with the
+  v0.20.0 era's pair: THERE the pinned frame REFUSED (`unknown verb pin …` 44 B / `unknown flag --pinned
+  …` 49 B — the feature was absent); HERE the frame ALREADY HAS the PIN, so the era's proof is the PUT
+  frame answering the SAME bytes — a docs era has NO refusal BEFORE witness, said so rather than faking
+  one.
+- **Mirror of the LANDED committed block (10001): 58 commands rc `0`, ZERO NONZERO** — the driver's OWN
+  parse (57 step-lines + plant one), pin steps rc `0` at 39 / 10 / 13 070 / 6 / 6 B, ZERO access-log
+  bytes ADDED during the five LOCAL pin steps, tallies PUT at **51 GETs / 17 recipe-file GETs**, category
+  census detail 18 · icon-file 5 · tooltip 8 · live-search 3 · recipe files 17 = 51 (the third live-search
+  ask asks the WORD `tooltip`; a WORD-before-PATH classifier mis-split that window 9/2, recorded and
+  corrected, total PUT — said so).
+- **Exit map (10021): 67 doors at the SAME grown totals `0`×41 · `2`×9 · `4`×17** — PIN family 26 at
+  `0`×16 · `2`×4 · `4`×6 (including the block's OWN two leftover-clearance doors — a driver caption that
+  printed 24 while the tally counted 26, said so) over the base 41 riding PUT at `0`×25 · `2`×5 · `4`×11
+  — through-rides BYTE-EQUAL at 4 394 / 188 / 1 543 / 1 106 / 2 122 / 764 B (this window answered the
+  SAME sizes as the v0.20.0 era's 9964 window — bytes ride each window's OWN price seed; an identical
+  size is a coincidence said so, never a claim).
+- **User file UNCHANGED FIVE days later:** size 44 023 808 B + mtime-ns `1 795 566 381 543 858 680`
+  IDENTICAL to the v0.20.0 windows (the user touched NOTHING since — a fact from the measurement, not
+  assumed) · schema `8` · `meta` 588 rows, **ZERO** `pin_recipe_` (the pinned set is STILL EMPTY today)
+  · 1 240/1 240 · `watch` 149 · 19 258 items · 4 602 copies · `price_min_now` 4 344 + 258 price-less
+  · `vendor_buy`/trend 0.
+- **Gates:** `cargo build` rc `0` naming ZERO at every commit; clippy **0 errors / 843 advice (843
+  arrows, warm 843 + 843) — the SET STAYS 843 PUT, WHICH IS the claim of an era that moved ZERO Rust**
+  (v0.20.0's SET MOVED 824 → 843 because the Rust GREW; the SET not moving here is the docs claim, the
+  other way around).
+
+**Ladder row owed HERE and MEASURED (ADR 0011):** the v0.20.0 FOLD push's own run reads **45550295865
+SUCCESS** — CI **#61**, triggered via push 2026-11-25 **04:57:58Z**, **10 min 35 s**, head `0c2d5b4` =
+that fold commit on `refs/heads/main`, ONE run id at that head, no CANCELLED sibling — read off GitHub's
+OWN Actions page (per-job close times need an `actions:read` scope the CLI token does not have — said
+so, never guessed). The era's OWN chain+tag run lands POST-TAG in the fold (ADR 0011's ladder, never
+chased here); the fold's OWN push starts the run the NEXT era measures.
+
+**Measured defects: ZERO new.** The paragraph defect is FIXED HERE (its own BEFORE witness: the 0/0/0/0
+skip count); defect (1) (the UI census comment) stays TRUE on this tree (re-confirmed in v0.20.0's fold;
+grep re-confirms SEVEN nameplate buttons / 15 `data-tab=` attrs on this pushed tree); the README
+Status-paragraph LAG class is CLOSED — the front names the release the ladder's top row carries, and
+ADR 0036 keeps the rule so the NEXT era's record grows the front the same breath it grows the table.
+
 ## 2026-11-24 · v0.20.0 — the PIN is born on the DB's OWN `meta` keys and the Pinned recipes tab is the panel's CONDITIONAL eighth nameplate (a HALF-dead tab is a LIE, so a permanently EMPTY one is refused); the Recipes tab's `Watch the cooked items` affordance dies ALL ITS HALVES in the SAME commit
 
 **The ask (the half quoted verbatim, typos kept):** "if there are recipes pinned this spawns a new tab

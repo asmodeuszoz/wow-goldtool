@@ -6,6 +6,59 @@ All notable changes to **WoW Goldtool** are documented here, following
 sections. The full narrative of *why* each change was made lives in
 [docs/DEVLOG.md](./docs/DEVLOG.md); each entry below points at the matching log entry and git tag.
 
+## v0.21.0 — the README's Status paragraph CATCHES UP with its own ladder (the front names the CURRENT release, the FOUR eras it had skipped enter the `Before it` chain in ONE edit point at the head, and NOTHING in the app moved — a PATCH era, banner PUT at `0.20.0`, the era's own pinned pair answers 29/29 + 4/4 + 13/13)
+
+No ask opened this era — the era OPENS the record that CLOSED v0.21.0's predecessor: v0.20.0's
+fold RECORDED measured defect (2), "README's Status paragraph still opens THE v0.16.0 while its own
+ladder carries v0.20.0 — the paragraph's growth lands FORWARD", and it lands HERE, FORWARD, exactly
+as promised (ADR 0011's discipline: a measured defect lands in the NEXT era, never smuggled into
+the era that found it). The fix is ONE edit point at the head of the paragraph's giant logical line:
+the front grows to `**v0.21.0 — the README CATCHES UP WITH ITS OWN LADDER**` with the CURRENT frame
+truth (SIX permanent nameplates + ONE conditional `Pinned recipes` behind `.pin-off`, `data-tab=` 15
+over SEVEN buttons / EIGHT sections — re-measured by grep off the shipped tree) and the FOUR skipped
+eras enter the `Before it` chain in DESCENDING order: v0.20.0 (the PIN, ADR 0035) / v0.19.0 (ADR 0034)
+/ v0.18.0 (ADR 0033) / v0.17.0 (ADR 0031 + 0032) — each entry ONE line pointing at its record, numbers
+QUOTED FROM that record, not re-measured here, said so; the old front demotes to `Before it: **THE
+v0.16.0` and EVERYTHING after the insertion rides byte-for-byte (assert-greps: the v0.15.0 fold
+sentence, the owed-row sentence and the v0.9.7 defect sentence VERBATIM) — history NEVER moves (a
+chain entry's numbers rode the window that measured them, ADR 0011's rule applied to docs, and the
+v0.9.7 entry's `Overview · Search · Sync · Item card · Writes · Live look · Analytics` census stays
+PUT even though `data-tab="item"`/`data-tab="live"` answer ZERO in `ui/index.html` TODAY — the front
+grows the CURRENT truth beside it rather than editing a grave of measurements). The pattern is
+MEASURED, not invented: `git show` reads the front as `Status: **v0.9.1 —`, `**v0.10.1 —`, `**v0.11.1
+—`, `**v0.12.1 —` — patch eras took the front ON THEIR OWN release (ADR 0036 keeps the decision and
+EIGHT rejected alternatives with measures). ZERO Rust line, ZERO UI line, ZERO ci.yml line, ZERO
+schema line, ZERO wire field, ZERO money line, ZERO request; `Cargo.toml`/`Cargo.lock` an EMPTY diff.
+Witnesses (ADR 0036 keeps the table): mirror **58 commands rc 0, ZERO NONZERO** (10001), tallies PUT
+at **51 GETs / 17 recipe-file GETs, ZERO ADDED** across the five LOCAL pin steps; exit map **67 doors
+`0`×41 · `2`×9 · `4`×17 — the SAME grown totals** (10021), through-rides BYTE-EQUAL; pinned pair vs
+the TAGGED `fd5e39f` frame **29/29 + PIN doors 4/4 BYTE-IDENTICAL + 13/13 md5-equal** (10011) — a
+DOCS era's ZERO-delta proof: the v0.20.0 frame ALREADY answers the PIN (the refusal pair at 44/49 B
+was THAT era's BEFORE witness, there is none here); user file IDENTICAL FIVE days later (44 023 808
+B + mtime-ns UNCHANGED, schema 8 · `meta` 588 / ZERO `pin_recipe_` · 1 240/1 240 · `watch` 149);
+clippy **0 errors / 843 advice PUT** — the SET STAYS 843, WHICH IS the ZERO-Rust claim (v0.20.0's SET
+MOVED because the Rust GREW; this era grew ZERO line); CI parse 57 step-lines + plant one PUT. Ladder
+row owed HERE and MEASURED (ADR 0011): the v0.20.0 FOLD push's own run reads **45550295865 SUCCESS**
+— CI **#61**, 5 jobs in **10 min 35 s** (2026-11-25T04:57:58Z, head `0c2d5b4` = that fold commit,
+ONE run id, no CANCELLED sibling — read off GitHub's OWN Actions page; per-job close times need an
+`actions:read` scope the CLI token does not have, said so, never guessed) — and the era's OWN chain+tag
+run is measured POST-TAG in the fold (ADR 0011's ladder, never chased here). Measured defects HERE:
+ZERO new on the pushed tree — the TWO recorded at v0.20.0: (1) the UI census comment, re-confirmed
+TRUE on this tree in the v0.20.0 fold, stays honest · (2) THE PARAGRAPH ITSELF — fixed HERE, its
+BEFORE witness is the 0/0/0/0 count of v0.17.0–v0.20.0 in the paragraph against a ladder carrying
+them, its AFTER witness is the grown front + chain. Banner PUT at `0.20.0`.
+
+Added
+
+- **ADR 0036** — the decision that a README Status paragraph must name the release its own ladder
+  carries, with the EIGHT rejected alternatives and their measures.
+
+Changed
+
+- **The README Status paragraph front + chain** (`fix(readme) 761300f`, ONE file, ONE line modified):
+  the catch-up itself — BEFORE 50 060 B md5 `849a6d1c` front `THE v0.16.0`, AFTER 59 511 B md5
+  `31c7ed6e` front `v0.21.0` with the four chain entries grown.
+
 ## v0.20.0 — a PIN rides the DB's OWN `meta` keys `pin_recipe_<spell_id>` (ZERO schema line): the `pin` trio is born, the recipes door grows ONE bare `--pinned` flag, the Recipes tab's `Watch the cooked items` affordance DIES ALL ITS HALVES in ONE commit, and the PINNED recipes tab rides as the panel's CONDITIONAL eighth nameplate
 
 The user's thirteenth ask (the half quoted verbatim, typos kept): "if there are recipes pinned this
