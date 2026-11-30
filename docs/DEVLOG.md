@@ -100,6 +100,69 @@ grep re-confirms SEVEN nameplate buttons / 15 `data-tab=` attrs on this pushed t
 Status-paragraph LAG class is CLOSED — the front names the release the ladder's top row carries, and
 ADR 0036 keeps the rule so the NEXT era's record grows the front the same breath it grows the table.
 
+## 2026-11-30 · v0.21.0 FOLDED — post-tag on the PUSHED tree at `1b70829`: the era's OWN chain+tag run MEASURED, the pushed tree greps PUT, and the pinned v0.20.0 frame answers the SAME bytes a THIRD time on FRESH ports
+
+**FOLDED — measured post-tag on the PUSHED tree at `1b70829`** (FRESH ports/processes/DBs: **10031** mirror
+· **10032** exit map with a DEAD port **10033** nothing binds · **10041** pinned pair vs a REBUILT worktree
+@ TAGGED `fd5e39f` (banner `0.20.0`, its OWN build green naming ZERO); the real host saw NOTHING, the
+user's file read read-only and NEVER opened by a binary):
+
+- **The era's OWN chain+tag run measured: `46534546156` SUCCESS — CI **#62**, 2026-11-30T23:12:54Z →
+  **10 m 40 s** — ONE run id at head `1b70829` = this record = the tag's target, NO CANCELLED sibling,
+  triggered via push by `asmodeuszoz`; verified through the remote's OWN `^{}` line: tag-obj `067665eb…`
+  (972 B object) → `1b70829`, payload NEVER edited after the chain+tag push. Read off GitHub's OWN Actions
+  page; per-job close times beyond the total need an `actions:read` scope the CLI token lacks — said so,
+  never guessed.
+- **Pushed-tree re-measures PUT:** local `git rev-parse HEAD` == remote `refs/heads/main` (tree == remote,
+  the audit rides the PUSHED tree itself) · README line 8 = 59 511 B md5 `31c7ed6e`, front `Status: **v0.21.0
+  — the README CATCHES UP…`, ladder top row `| \`v0.21.0\` |` — the front and the table now AGREE, defect
+  (2) CLOSED with its AFTER witness on the pushed tree · CI parse **57 step-lines + plant one PUT** (60 raw
+  `cargo run --` mentions file-wide — ZERO ci.yml line moved by the era OR the fold) · UI grep PARSE-OK ·
+  7 nameplate buttons · `data-tab=` 15 · `pin-off` 5/6/2 · `show_tab` 2/7/2 PUT word-for-word (defect (1)
+  re-confirmed TRUE on this tree, the DOM NEVER WITNESSED, the launch-audit rule).
+- **Mirror (10031): 58 commands rc `0`, ZERO NONZERO** — driver's OWN parse (57 step-lines + plant one),
+  EXECs the ALREADY-BUILT binary (ADR 0006's driver-side lesson); pin steps rc `0` at 39 / 10 / 13 070 /
+  6 / 6 B; fixture tallies PUT at **51 GETs / 17 `/data/` recipe-file GETs with ZERO GETs ADDED** across
+  the five LOCAL pin steps; category census detail 18 · icon-file 5 · tooltip 8 · live-search 3 · recipe
+  files 17 = 51 (my rebuilt driver tests the WORD before the PATH and splits the `live-search tooltip` ask
+  as tooltip 9 / live-search 2 in BOTH mirror windows — recorded, corrected in prose, total PUT, said so —
+  the v0.19.0 fold's windows carried the corrected split since its driver knew the path shapes).
+- **Exit map (10032): 67 doors at the SAME grown totals `0`×41 · `2`×9 · `4`×17** — PIN family 26 at `0`×16
+  · `2`×4 · `4`×6 (including the block's OWN two leftover-clearance doors `pin list` + `pin drop 132`, rc
+  `0` each — the driver's caption printed 65/24 while the tally answered 67/26: a CAPTION, never a door,
+  said so) over the base 41 riding PUT at `0`×25 · `2`×5 · `4`×11 — through-rides BYTE-EQUAL at 4 394 /
+  188 / 1 543 / 1 106 / 2 122 / 764 B (this window matched 10021 AND the v0.20.0 fold's 9964 window byte-for-byte
+  while 10002's differed at 4 386 — bytes ride each window's OWN price seed; a match across windows is a
+  coincidence, said so, never a claim of it).
+- **Pinned pair vs the v0.20.0 frame @ TAGGED `fd5e39f` (THIRD fresh window on this era's tree): 29/29
+  LOCAL doors BYTE-IDENTICAL + the FOUR PIN doors 4/4 + 13/13 md5-equal** — `pin list` 6 B md5 `2e208c00`
+  · `pin add 132` 35 B md5 `699ba372` on BOTH binaries (both stamped the SAME second — the md5 equality rides
+  that stamp, said so) · `recipes --pinned` 1 249 B md5 `21f1a8d3` · `pin drop 132` 6 B; seed 58 commands
+  ZERO NONZERO by the NEW binary's OWN crawl (the LANDED 57-line block); user-copy doors IDENTICAL both
+  binaries: `pin list` rc `0` 3 B `[]` (md5 `58e0494c`) · `recipes --pinned` rc `4` 103 B · `--profession
+  Cooking` rc `4` 103 B — the pinned set is STILL EMPTY on the user's file, so the conditional tab shows
+  NOTHING and the door answers its OWN refusal; PUT md5s on both sides: `recipes --limit 3` 4 293 B `bbc17f2d`
+  · `recipes --profession Blacksmithing --icons --limit 3` 21 090 B `c1fe9d13`; the ORIGINAL verified UNCHANGED
+  (size 44 023 808 B + mtime-ns `1 795 566 381 543 858 680` IDENTICAL before and after).
+- **User file census PUT read-only** (SQLite 3.54.1 `mode=ro`/`immutable=1`): schema `8` · `meta` 588 rows,
+  **ZERO** `pin_recipe_` · 1 240/1 240 · `watch` 149 · 19 258 items · 4 602 copies · 4 344 + 258 price-less
+  · `vendor_buy`/trend 0.
+- **Remote tags 74 ls-remote lines · 37 tags · ZERO moved:** `v0.21.0^{}` → `1b70829` (the tag's target)
+  · `v0.20.0^{}` → `fd5e39f` · `v0.19.0^{}` → `d37866d` · `v0.18.0^{}` → `70d2f20` · `v0.17.0^{}` → `473a63f`
+  · `v0.14.0^{}` → `c065815` PUT · older anchors ride where they were.
+- **Measured defects on the pushed tree: ZERO new; the TWO recorded at v0.20.0: (1) stays TRUE/honest (re-confirmed
+  above) · (2) THE PARAGRAPH LAG IS CLOSED HERE** — its AFTER witness re-measured on the pushed tree: front
+  `v0.21.0` + the four chain entries + the ladder top row all PRESENT and AGREING (ADR 0036's rule keeps the
+  class closed for the NEXT era: the record grows the front the same breath it grows the table).
+- **Gates:** `cargo build` rc `0` naming ZERO on the docs-only fold (the hard-link incremental-cache line being
+  the FS-artifact class, NEVER a named warning); clippy **0 errors / 843 advice PUT** — the SET not moving IS
+  the ZERO-Rust claim (mirror image of v0.20.0's MOVED 824 → 843).
+
+The fold's diff is **docs ONLY** (FIVE files — CHANGELOG, README, this DEVLOG entry, DEVELOPMENT, ADR 0036's
+own appendix): ZERO Rust, ZERO tests/, ZERO ci.yml, ZERO CSS rule, ZERO schema line, ZERO SQL const. The
+annotated tag `v0.21.0` stays PUT on `1b70829`, payload never edited; **the fold's OWN push starts the run
+the NEXT era measures (ADR 0011's ladder), never chased here.**
+
 ## 2026-11-24 · v0.20.0 — the PIN is born on the DB's OWN `meta` keys and the Pinned recipes tab is the panel's CONDITIONAL eighth nameplate (a HALF-dead tab is a LIE, so a permanently EMPTY one is refused); the Recipes tab's `Watch the cooked items` affordance dies ALL ITS HALVES in the SAME commit
 
 **The ask (the half quoted verbatim, typos kept):** "if there are recipes pinned this spawns a new tab

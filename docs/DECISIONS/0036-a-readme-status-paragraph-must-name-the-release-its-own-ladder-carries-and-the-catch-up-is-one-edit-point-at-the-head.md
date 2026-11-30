@@ -136,3 +136,36 @@ request, the banner PUT at `0.20.0` — a PATCH era.
   28/28.
 - **ADR 0029 / 0031 / 0034 (the frame truth the new front states):** windows, JOINED lists and the
   tab death are recorded where they shipped; the front names their CURRENT consequence.
+
+**FOLDED at v0.21.0 (this era's OWN fold, post-tag on the PUSHED tree at `1b70829`):** the era's OWN
+chain+tag run measured **`46534546156` SUCCESS — CI #62, 2026-11-30T23:12:54Z, 10 m 40 s**, head `1b70829`
+= this record = the tag's target (remote `v0.21.0^{}` → `1b70829`, tag-obj `067665eb…` 972 B, payload NEVER
+edited), ONE run id at that head, NO CANCELLED sibling (GitHub's OWN Actions page; per-job closes need an
+`actions:read` scope the CLI token lacks — said so). The push started it; the fold waited until it CLOSED
+before pushing (the observed ordering rule: a fresh push cancels a branch's in-flight run — never push while
+one flies). Fresh post-tag witnesses on the PUSHED tree (local `rev-parse HEAD` == remote `refs/heads/main`,
+the audits rode the pushed tree itself): README line 8 = 59 511 B md5 `31c7ed6e` front `**v0.21.0` beside a
+ladder whose top row carries `v0.21.0` — **the front and its own table now AGREE, defect (2) CLOSED with its
+AFTER witness on the pushed tree**; CI parse 57 step-lines + plant one PUT (ZERO ci.yml line moved by the
+era OR the fold); UI grep PARSE-OK · 7 nameplates · `data-tab=` 15 · `pin-off` 5/6/2 · `show_tab` 2/7/2 PUT —
+defect (1) re-confirmed honest; mirror (10031) **58 rc 0, ZERO NONZERO**, pin steps at 39 / 10 / 13 070 / 6
+/ 6 B, tallies PUT **51 GETs / 17 recipe GETs ZERO ADDED** (census PUT 18/5/8/3/17 — the rebuilt driver's
+WORD-before-PATH classifier split the `live-search tooltip` ask 9/2 in BOTH this era's mirror windows, recorded
+AND corrected in prose, total PUT, said so); exit map (10032, DEAD 10033) at **67 doors `0`×41 · `2`×9 ·
+`4`×17 — the SAME grown totals** (PIN 26 = `0`×16 · `2`×4 · `4`×6 with the block's two clearance doors riding
+the tally — a driver caption printed 65/24, said so — over the base 41 PUT), through-rides BYTE-EQUAL at 4 394
+/ 188 / 1 543 / 1 106 / 2 122 / 764 B (matched the pre-tag 10021 and the v0.20.0 fold's 9964 window; 10002
+differed at 4 386 — bytes ride each window's OWN seed, no cross-window equality claimed, said so); pinned pair
+(10041, DEAD 10042) vs a REBUILT worktree @ TAGGED `fd5e39f` (its OWN build green naming ZERO): **29/29 LOCAL
+doors BYTE-IDENTICAL + PIN doors 4/4 (`pin list` 6 B md5 `2e208c00` · `pin add 132` 35 B md5 `699ba372` — both
+binaries stamped the SAME second, the md5 equality rides that stamp, said so · `recipes --pinned` 1 249 B md5
+`21f1a8d3` · `pin drop 132` 6 B) + 13/13 md5-equal** over fresh `cp` copies (user-copy `pin list` rc `0` 3 B
+`[]` / `recipes --pinned` rc `4` 103 B / Cooking 103 B IDENTICAL on BOTH binaries — the pinned set is STILL EMPTY
+today, the conditional tab shows NOTHING; PUT md5s `bbc17f2d` 4 293 B + `c1fe9d13` 21 090 B both sides); the
+ORIGINAL UNCHANGED (44 023 808 B + mtime-ns `1 795 566 381 543 858 680`); clippy **0 errors / 843 advice PUT**
+across the docs fold — the SET not moving IS the ZERO-Rust claim. **Remote tags 74 ls-remote lines · 37 tags ·
+ZERO moved** (`v0.21.0^{}` → `1b70829` · `v0.20.0^{}` → `fd5e39f` · older anchors PUT). The fold's diff is docs
+ONLY — FIVE files (CHANGELOG, README, DEVLOG, DEVELOPMENT, this ADR's OWN appendix). The tag stays PUT on
+`1b70829`; the fold's OWN push starts the run the NEXT era measures (ADR 0011's ladder), never chased here —
+and ADR 0036's own rule keeps the paragraph class CLOSED from this era FORWARD: the NEXT era's record grows the
+Status front the same breath it grows the ladder table.

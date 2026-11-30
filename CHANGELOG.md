@@ -46,7 +46,41 @@ run is measured POST-TAG in the fold (ADR 0011's ladder, never chased here). Mea
 ZERO new on the pushed tree — the TWO recorded at v0.20.0: (1) the UI census comment, re-confirmed
 TRUE on this tree in the v0.20.0 fold, stays honest · (2) THE PARAGRAPH ITSELF — fixed HERE, its
 BEFORE witness is the 0/0/0/0 count of v0.17.0–v0.20.0 in the paragraph against a ladder carrying
-them, its AFTER witness is the grown front + chain. Banner PUT at `0.20.0`.
+them, its AFTER witness is the grown front + chain. Banner PUT at `0.20.0`. · **FOLDED post-tag on the
+PUSHED tree at `1b70829`** (fresh 10031 mirror / 10032 map with DEAD 10033 / 10041 pair vs a REBUILT
+worktree @ TAGGED `fd5e39f` — the era's own BEFORE frame, its OWN build green naming ZERO — fresh
+processes/DBs, the real host saw NOTHING, the user's file read read-only and NEVER opened by a binary):
+the era's OWN chain+tag run reads **46534546156 SUCCESS** — CI **#62**, triggered via push 2026-11-30
+**23:12:54Z**, **10 m 40 s**, head `1b70829` = this record = the tag's target — verified through the
+remote's OWN `^{}` line: tag-obj `067665eb…` (972 B object) → `1b70829`, payload NEVER edited after the
+push; ONE run id at that head, NO CANCELLED sibling (GitHub's OWN Actions page; per-job close times need
+an `actions:read` scope the CLI token lacks — said so, never guessed); the pushed tree greps PUT — local
+`rev-parse HEAD` == remote `refs/heads/main` at `1b70829`, line 8 = 59 511 B md5 `31c7ed6e` front
+`**v0.21.0`, ladder top row `v0.21.0`, CI parse **57 step-lines + plant one** PUT (60 raw `cargo run --`
+file-wide, ZERO ci.yml line moved), UI grep PARSE-OK · 7 nameplate buttons · `data-tab=` 15 · `pin-off`
+5/6/2 · `show_tab` 2/7/2 PUT word-for-word (the UI census comment TRUE again, defect (1) re-confirmed
+honest); post-tag mirror **58 commands rc `0`, ZERO NONZERO** with pin steps rc `0` at 39 / 10 / 13 070
+/ 6 / 6 B and tallies PUT at **51 GETs / 17 recipe-file GETs, ZERO ADDED** (category census PUT detail 18
+· icon-file 5 · tooltip 8 · live-search 3 · recipe files 17 — the driver's rebuilt classifier splits the
+`tooltip`-word live-search ask 9/2 AGAIN, recorded and corrected, total PUT, said so); exit map **67 doors
+at the SAME grown totals `0`×41 · `2`×9 · `4`×17** (PIN family 26 at `0`×16 · `2`×4 · `4`×6 — the block's
+two clearance doors ride the tally while the driver caption prints 65/24, said so — over the base 41 PUT),
+through-rides BYTE-EQUAL at 4 394 / 188 / 1 543 / 1 106 / 2 122 / 764 B (this window matched 10021's and
+the v0.20.0 fold's 9964 window; 10002's differed at 4 386 — bytes ride each window's OWN seed, no cross-window
+equality claimed); pinned pair vs the TAGGED `fd5e39f` frame **29/29 BYTE-IDENTICAL + PIN doors 4/4** (`pin
+list` 6 B md5 `2e208c00` · `pin add 132` 35 B md5 `699ba372` — BOTH binaries stamped the SAME second, the md5
+equality rides that stamp, said so · `recipes --pinned` 1 249 B md5 `21f1a8d3` · `pin drop 132` 6 B) **+ 13/13
+md5-equal** over fresh `cp` copies (`pin list` rc `0` 3 B `[]` · `recipes --pinned` rc `4` 103 B · Cooking 103
+B answered IDENTICALLY on BOTH binaries; `recipes --limit 3` 4 293 B md5 `bbc17f2d` and the Blacksmithing step
+21 090 B md5 `c1fe9d13` PUT both sides), the ORIGINAL verified UNCHANGED (44 023 808 B + mtime-ns `1 795 566
+381 543 858 680`); user file census PUT read-only (schema `8` · `meta` 588 / **ZERO** `pin_recipe_` — the pinned
+set is STILL EMPTY · 1 240/1 240 · `watch` 149); clippy **0 errors / 843 advice PUT** on the docs fold — the SET
+not moving IS the ZERO-Rust claim; **remote tags 74 ls-remote lines · 37 tags · ZERO moved** (`v0.21.0^{}` →
+`1b70829` · `v0.20.0^{}` → `fd5e39f` · older PUT). The fold's diff is **docs ONLY** — FIVE files (CHANGELOG,
+README, DEVLOG, DEVELOPMENT, ADR 0035's and 0036's tail appendices): ZERO Rust, ZERO tests/, ZERO ci.yml, ZERO
+CSS, ZERO schema, ZERO SQL const (`cargo build` rc `0` naming ZERO — the hard-link line being the FS-artifact
+class); tag `v0.21.0` stays PUT on `1b70829`; **the fold's OWN push starts the run the NEXT era measures** — ADR
+0011's ladder, never chased here.
 
 Added
 
