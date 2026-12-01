@@ -91,6 +91,49 @@ pub fn recipe_file_url(file: String) -> String {
     return format!("{}/data/{}", base, file);
 }
 
+/// The NAME host (v0.29.0, ADR 0044): the SECOND source the era MEASURED answers
+/// localized item names — `https://warcraftforever.com/api/data/v1/manifest` names the
+/// channel + the dataset ids + the locales, and one ask `/api/data/v1/<dataset>/<locale>/items?ids=`
+/// carries AT MOST 50 ids (`limits.batch: 50` measured in the manifest, the SDK's own
+/// `C=50`). Measured 2026-12-01: `deDE` answers `nameLocale: "deDE"` with REAL German
+/// names (id 25 -> "Abgenutztes Kurzschwert", 13889 -> "Roher Wei\u00dfschuppenlachs" —
+/// the umlaut rides), ids the corpus has NO record for answer in `missingIds` (a batch
+/// of 48 real catalogue ids answered 31 records + 17 missing — the set is PARTIAL, so
+/// the third state is a REAL state here, not a formality), a bad locale answers 400
+/// `invalid-options` ("Unsupported dataset locale") and an unknown dataset 404 `not-found`
+/// — and the host sends NO rate-limit headers at all (measured headers: content-type,
+/// cache-control immutable, none of `x-ratelimit-*`), so the pacing law for THIS host is
+/// by construction: at most one ask per 50-id batch, the frame's OWN burst schedule.
+pub const DATA_SOURCE_BASE: &str = "https://warcraftforever.com";
+
+pub fn wf_manifest_url() -> String {
+    let base: String = match var(ENV_FIXTURE_KEY) {
+        Err(_) => DATA_SOURCE_BASE.to_string(),
+        Ok(value) => value,
+    };
+    return format!("{}/api/data/v1/manifest", base);
+}
+
+/// ONE batched ask: the dataset id rides IN the path (it comes from the manifest,
+/// NEVER baked in — a pinned dataset id would freeze a moving fact), the locale and
+/// the comma id list ride the query (measured shape).
+pub fn wf_items_url(dataset: String, locale: String, ids: Vec<i64>) -> String {
+    let mut joined: String = "".to_string();
+    let mut first: bool = true;
+    for one in ids.clone() {
+        match first {
+            true => first = false,
+            false => joined = joined + ",",
+        };
+        joined = format!("{}{}", joined, one);
+    }
+    let base: String = match var(ENV_FIXTURE_KEY) {
+        Err(_) => DATA_SOURCE_BASE.to_string(),
+        Ok(value) => value,
+    };
+    return format!("{}/api/data/v1/{}/{}/items?ids={}", base, dataset, locale, joined);
+}
+
 /// Cross-kind live search over items, spells, quests, npcs, zones and sounds.
 /// The query is percent-encoded on the way in: the live probe asked with
 /// `?q=Worn%20Shortsword` and got a 200 back (docs/API.md measures it), and a

@@ -39,7 +39,9 @@ use std::time::UNIX_EPOCH;
 /// files chain through v2 to this shape - because the user's own catalogue sits on
 /// disk at v1 and refusing it would throw away 19 258 rows. A file NEWER than this
 /// build is still refused: we cannot know what it holds.
-pub const SCHEMA_VERSION: i64 = 8;
+// v0.29.0 (ADR 0044): schema `9` adds the FOUR stamped German-name columns (all
+// additive — the frame's OWN migration-chain law: a stale file migrates, never refuses).
+pub const SCHEMA_VERSION: i64 = 9;
 
 /// Default DB file name, used when WGT_DB does not point somewhere else.
 pub const DB_FILE_NAME: &str = "wow-goldtool.sqlite";
@@ -80,6 +82,13 @@ pub const SCHEMA_SQL: &str = concat!(
     "manual_at INTEGER, manual_overrides TEXT, edited_at INTEGER, deleted_at INTEGER,",
     "vendor_buy INTEGER, price_min_now INTEGER, price_trend_normal INTEGER,",
     "price_now_at INTEGER, price_now_missing_at INTEGER,",
+    // v0.29.0 (ADR 0044): the STAMPED German-name copy (the source answered once and
+    // the copy rides FOREVER — ADR 0017's once-per-copied-record law re-rid for the
+    // name layer: the stage NEVER re-asks an id it already named, and NEVER re-asks
+    // one it already saw missing). `name_de_locale` is the HONESTY marker the source
+    // itself reports (`nameLocale`): a row whose ask FELL BACK to english carries the
+    // english locale word and NO German name, so the UI can say WHY english rides.
+    "name_de TEXT, name_de_locale TEXT, name_de_at INTEGER, name_de_missing_at INTEGER,",
     "raw_json TEXT",
     ");",
     "CREATE TABLE watch (id INTEGER PRIMARY KEY, added_at INTEGER, note TEXT);",
@@ -246,6 +255,16 @@ pub const SQL_MIGRATE_TO_V7: &str = concat!(
 pub const SQL_MIGRATE_TO_V8: &str = concat!(
     "CREATE TABLE recipe (spell_id INTEGER PRIMARY KEY, profession TEXT, recipe_name TEXT, crafted_item_id INTEGER, crafted_item_name TEXT, skill_required INTEGER, skill_tier TEXT, trivial_low INTEGER, trivial_high INTEGER, reagents_json TEXT, learned_json TEXT, acquisition TEXT, acquisition_note TEXT, source TEXT);",
     "CREATE INDEX recipe__crafted ON recipe (crafted_item_id);",
+);
+
+/// v0.29.0 (ADR 0044): the FOUR stamped German-name columns (ALL additive, so the
+/// catalogue, its stamps and its cursors keep their meaning across the hop — the
+/// frame's OWN migration-chain law: a stale file migrates, it is NEVER refused).
+pub const SQL_MIGRATE_TO_V9: &str = concat!(
+    "ALTER TABLE item ADD COLUMN name_de TEXT;",
+    "ALTER TABLE item ADD COLUMN name_de_locale TEXT;",
+    "ALTER TABLE item ADD COLUMN name_de_at INTEGER;",
+    "ALTER TABLE item ADD COLUMN name_de_missing_at INTEGER;",
 );
 
 /// Marking an id as "the upstream has no forever record for it" (v0.5.3). The row
@@ -579,6 +598,10 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V9) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -609,6 +632,10 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V9) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -635,6 +662,10 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V9) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -657,6 +688,10 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V9) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -675,6 +710,10 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V9) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -689,6 +728,10 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V9) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -696,6 +739,20 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                 },
                 7 => {
                     match conn.execute_batch(SQL_MIGRATE_TO_V8) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V9) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => return Ok(()),
+                    }
+                },
+                8 => {
+                    match conn.execute_batch(SQL_MIGRATE_TO_V9) {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
@@ -2525,6 +2582,11 @@ pub struct RecipeRow {
     pub source: Option<String>,
     pub crafted_item_id: Option<i64>,
     pub crafted_dataset_name: Option<String>,
+    /// v0.29.0 (ADR 0044): the crafted row's STATED German name where the DB holds a
+    /// `name_de_` fact for its id, `None` where it does not (the ABSENCE rides, said so
+    /// — the english halves (`crafted_dataset_name`/`crafted_db_name`) stay PUT).
+    pub crafted_name_de: Option<String>,
+    pub crafted_name_state: Option<String>,
     pub crafted_db_name: Option<String>,
     pub crafted_price_copper: Option<i64>,
     pub crafted_price_money: Option<String>,
@@ -2886,6 +2948,8 @@ pub fn recipes_rows(conn: &Connection, profession: Option<String>, pinned: bool,
                     source: raw.source.clone(),
                     crafted_item_id: raw.crafted_item_id.clone(),
                     crafted_dataset_name: raw.crafted_dataset_name.clone(),
+                    crafted_name_de: None,
+                    crafted_name_state: None,
                     crafted_db_name: None,
                     crafted_price_copper: None,
                     crafted_price_money: None,
@@ -2970,6 +3034,12 @@ pub fn recipes_rows(conn: &Connection, profession: Option<String>, pinned: bool,
                             None => {},
                             Some(live) => {
                                 row.crafted_db_name = live.name.clone();
+                                let joined: NameHalf = match name_half_of(conn, id) {
+                                    Err(problem) => return Err(problem),
+                                    Ok(found) => found,
+                                };
+                                row.crafted_name_de = joined.name.clone();
+                                row.crafted_name_state = Some(joined.state.clone());
                                 row.crafted_price_copper = live.price_min.clone();
                                 row.crafted_price_money = money_of(live.price_min.clone());
                                 row.crafted_price_now_copper = live.price_min_now.clone();
@@ -3146,6 +3216,9 @@ pub struct ProfitRow {
     pub skill_required: Option<i64>,
     pub crafted_item_id: Option<i64>,
     pub crafted_name: Option<String>,
+    /// v0.29.0 (ADR 0044): the crafted item's RESOLVED German half + STATE word.
+    pub crafted_name_de: Option<String>,
+    pub crafted_name_state: Option<String>,
     pub cost_copper: i64,
     pub cost_money: String,
     pub sell_copper: i64,
@@ -3211,6 +3284,16 @@ pub fn craft_profit(conn: &Connection, job: String, all: bool, with_icons: bool,
     let mut ranked: Vec<ProfitRow> = [].to_vec();
     for one in rows.clone() {
         let crafted_id: Option<i64> = one.crafted_item_id.clone();
+        // v0.29.0 (ADR 0044): the crafted row's STATED German name rides beside the
+        // english one the door already answers (ONE per-id reader, `name_de_of` — the
+        // `icon_b64_of` shape re-rid); a row with no stated fact answers `None`.
+        let crafted_half: NameHalf = match crafted_id.clone() {
+            None => NameHalf { name: None, locale: None, at: None, state: "never".to_string() },
+            Some(cid) => match name_half_of(conn, cid) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            },
+        };
         match crafted_id.clone() {
             None => {
                 tally.no_crafted_item = tally.no_crafted_item + 1;
@@ -3297,6 +3380,8 @@ pub fn craft_profit(conn: &Connection, job: String, all: bool, with_icons: bool,
                                     skill_required: one.skill_required.clone(),
                                     crafted_item_id: one.crafted_item_id.clone(),
                                     crafted_name: one.crafted_db_name.clone(),
+                                    crafted_name_de: crafted_half.name.clone(),
+                                    crafted_name_state: Some(crafted_half.state.clone()),
                                     cost_copper: cost,
                                     cost_money: match one.cost_money.clone() { None => "".to_string(), Some(text) => text },
                                     sell_copper: sell,
@@ -3464,7 +3549,13 @@ pub fn ui_lang_set(conn: &Connection, code: String) -> AppResult<usize> {
 /// twin) — and the app NEVER fabricates one (ADR 0025's no-invented-answers rule at
 /// its FICCIEST face again: a built-in EN→DE name table would be provenance-free
 /// claims with no stamps and no way to correct them from the DB, refused).
-pub const TRANSLATION_PREFIX: &str = "name_de_";
+// v0.29.0 correction stated HONESTLY: the era's FIRST census missed a SECOND host
+// (warcraftforever.com) that DOES answer localized names, so a fetched German name
+// became a STAMPED COLUMN (`name_de`) — and the meta-key class this era first grew as
+// a LOCAL stated fact had to move OFF the colliding word: the USER's override now
+// rides its OWN key `trans_de_<item_id>` (the era's first key word is PUT in history
+// at the code commit `4f6828d`, said so, never silently rewritten).
+pub const TRANSLATION_PREFIX: &str = "trans_de_";
 
 /// The row guard's twin of `pin add`'s and `fish-zone set`'s: stating a German name
 /// for an id the DB has NO live row for is REFUSED, never orphaned into air (an
@@ -3527,6 +3618,171 @@ pub fn translation_set(conn: &Connection, item_id: i64, text: String) -> AppResu
     return meta_set(conn, translation_key(item_id), text);
 }
 
+/// The ONE per-id reader the row doors share (the `icon_b64_of` shape re-rid): a row
+/// with a stated German name answers it, a row without answers `None` — the ABSENCE,
+/// never a made-up translation and never the english name laundered into the de half.
+pub const SQL_NAME_DE_ROW: &str = "SELECT name_de, name_de_locale, name_de_at, name_de_missing_at FROM item WHERE deleted_at IS NULL AND id = ? ";
+
+/// The stage writes a NAMED copy once (the row exists — the queue walks live rows):
+/// the value, the locale word the SOURCE reported (`nameLocale` — the honesty marker),
+/// and the stamp. A re-run NEVER re-asks it (ADR 0017's once-per-copied-record law).
+pub const SQL_SET_NAME_DE: &str = "INSERT INTO item (id, name_de, name_de_locale, name_de_at) VALUES (?,?,?,?) ON CONFLICT (id) DO UPDATE SET name_de = ?, name_de_locale = ?, name_de_at = ?";
+pub const NAME_DE_VALUE_COUNT: usize = 4;
+
+pub fn write_name_de(conn: &Connection, item_id: i64, text: Option<String>, locale: Option<String>, copied_at: i64) -> AppResult<usize> {
+    let mut head: Vec<Value> = [].to_vec();
+    head.push(Value::Integer(item_id));
+    head.push(text_value(text.clone()));
+    head.push(text_value(locale.clone()));
+    head.push(int_value(Some(copied_at)));
+    return bind_sql(conn, SQL_SET_NAME_DE, upsert_params(head), NAME_DE_VALUE_COUNT * 2 - 1);
+}
+
+/// v0.29.0 (ADR 0044): the NAME census every door echoes by NAME (ADR 0039\u2019s
+/// counter class re-rid): how many rows hold a GERMAN copy, how many the source answered
+/// with an ENGLISH fallback (a NAMED state — the app never calls that half a translation),
+/// how many are CHECKED GONE, and how many were NEVER asked. FOUR aggregates, ONE read
+/// each, so the settings note can count the whole set as a PARTITION.
+pub const SQL_COUNT_NAME_DE: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND name_de_at IS NOT NULL AND name_de_locale = \"deDE\" ";
+pub const SQL_COUNT_FALLBACK: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND name_de_at IS NOT NULL AND (name_de_locale IS NULL OR name_de_locale <> \"deDE\") ";
+pub const SQL_COUNT_GONE: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND name_de_at IS NULL AND name_de_missing_at IS NOT NULL ";
+pub const SQL_COUNT_NEVER: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND name_de_at IS NULL AND name_de_missing_at IS NULL ";
+
+pub fn count_named(conn: &Connection, sql: String) -> i64 {
+    let none: Vec<Value> = [].to_vec();
+    let found: i64 = match conn.query_row(sql.as_str(), params_from_iter(none), |row| row.get(0)) {
+        Err(_problem) => return 0,
+        Ok(one) => one,
+    };
+    return found;
+}
+
+/// v0.29.0 (ADR 0044): how many rows ALREADY carry a stamped name state (named OR
+/// checked-gone) — the stage prints it so a SECOND run can SEE it paid ZERO asks for
+/// them: the locality proof made VISIBLE in the message, said so (never a bare claim).
+pub fn name_named_count(conn: &Connection) -> i64 {
+    let none: Vec<Value> = [].to_vec();
+    let found: i64 = match conn.query_row(
+        "SELECT COUNT(1) FROM item WHERE name_de_at IS NOT NULL OR name_de_missing_at IS NOT NULL",
+        params_from_iter(none),
+        |row| row.get(0),
+    ) {
+        Err(_problem) => return 0,
+        Ok(one) => one,
+    };
+    return found;
+}
+
+/// The THIRD state (ADR 0006's class re-rid at the name layer): the source named NO
+/// record for this id (`missingIds`), so the id is CHECKED-GONE — one ask per crawl,
+/// never one per run, and never a claim about a name upstream never stated.
+pub const SQL_MARK_NAME_MISSING: &str = "INSERT INTO item (id, name_de_missing_at) VALUES (?,?) ON CONFLICT (id) DO UPDATE SET name_de_missing_at = ?";
+pub const NAME_MARK_VALUE_COUNT: usize = 2;
+
+pub fn mark_name_missing_at(conn: &Connection, item_id: i64, checked_at: i64) -> AppResult<usize> {
+    let mut head: Vec<Value> = [].to_vec();
+    head.push(Value::Integer(item_id));
+    head.push(int_value(Some(checked_at)));
+    return bind_sql(conn, SQL_MARK_NAME_MISSING, upsert_params(head), NAME_MARK_VALUE_COUNT * 2 - 1);
+}
+
+/// Where a row's name state already DRAINS (named OR checked-gone): the targeted walk's
+/// queue half (the pending queue answers it with its SQL terms; a targeted id asks this
+/// reader, ONE indexed row read each).
+pub const SQL_NAME_STAMPED: &str = "SELECT COUNT(1) FROM item WHERE id = ? AND name_de_at IS NOT NULL OR name_de_missing_at IS NOT NULL";
+
+pub fn name_stamped_of(conn: &Connection, item_id: i64) -> AppResult<bool> {
+    let mut single: Vec<Value> = [].to_vec();
+    single.push(Value::Integer(item_id));
+    let found: i64 = match conn.query_row(SQL_NAME_STAMPED, params_from_iter(single), |row| row.get(0)) {
+        Err(_problem) => return Err(AppError::db("the name state of that row cannot be read".to_string())),
+        Ok(one) => one,
+    };
+    match found > 0 {
+        true => return Ok(true),
+        false => return Ok(false),
+    };
+}
+
+/// The copy as STORED: the name, the SOURCE's OWN locale word, the two stamps.
+pub struct NameCopy {
+    pub name: Option<String>,
+    pub locale: Option<String>,
+    pub at: Option<i64>,
+    pub missing_at: Option<i64>,
+}
+
+pub fn name_copy_of(conn: &Connection, item_id: i64) -> AppResult<NameCopy> {
+    let mut single: Vec<Value> = [].to_vec();
+    single.push(Value::Integer(item_id));
+    let found: NameCopy = match conn.query_row(SQL_NAME_DE_ROW, params_from_iter(single), |row|
+        Ok(NameCopy {
+            name: row.get(0)?,
+            locale: row.get(1)?,
+            at: row.get(2)?,
+            missing_at: row.get(3)?,
+        })
+    ) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    return Ok(found);
+}
+
+/// The RESOLVED German half a row door answers (ONE reader every door shares — ADR
+/// 0014's ONE code path): the USER's stated override rides OVER the fetched copy
+/// (merge-last, ADR 0035's OWN law restated where the two layers meet), and every
+/// state is NAMED so the UI can say WHY english rides: `copy` (the source answered
+/// German), `stated` (the user's fact), `fallback` (the source fell BACK to english —
+/// a name that is NOT German, never laundered as one), `gone` (the source holds no
+/// record for the id), `never` (never asked — the honest ABSENCE).
+pub struct NameHalf {
+    pub name: Option<String>,
+    pub locale: Option<String>,
+    pub at: Option<i64>,
+    pub state: String,
+}
+
+pub fn name_half_of(conn: &Connection, item_id: i64) -> AppResult<NameHalf> {
+    let copy: NameCopy = match name_copy_of(conn, item_id) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let over: Option<String> = match meta_get(conn, translation_key(item_id)) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    match over {
+        Some(text) => return Ok(NameHalf { name: Some(text.clone()), locale: copy.locale.clone(), at: copy.at.clone(), state: "stated".to_string() }),
+        None => {},
+    };
+    match copy.locale.clone() {
+        None => {
+            // v0.29.0 honesty half: a stamp WITHOUT a locale word still names a state —
+            // the ask happened and the source gave NO German locale for the record, so the
+            // state is `fallback` (NOT `never`: `never` means NO ask ever happened, and
+            // laundering it would claim an unasked record as the reason english rides).
+            match copy.at.clone() {
+                Some(copied) => return Ok(NameHalf { name: None, locale: None, at: Some(copied), state: "fallback".to_string() }),
+                None => {
+                    match copy.missing_at.clone() {
+                        None => return Ok(NameHalf { name: None, locale: None, at: None, state: "never".to_string() }),
+                        Some(seen) => return Ok(NameHalf { name: None, locale: None, at: Some(seen), state: "gone".to_string() }),
+                    };
+                },
+            };
+        },
+        Some(spoken) => {
+            match spoken == "deDE" {
+                true => return Ok(NameHalf { name: copy.name.clone(), locale: Some(spoken.clone()), at: copy.at.clone(), state: "copy".to_string() }),
+                false => return Ok(NameHalf { name: None, locale: Some(spoken.clone()), at: copy.at.clone(), state: "fallback".to_string() }),
+            };
+        },
+    };
+}
+
+
+
 /// DROP rides the PIN's OWN delete SQL (the fish trio's twin, ADR 0035's key class).
 pub fn translation_drop(conn: &Connection, item_id: i64) -> AppResult<usize> {
     let mut single: Vec<Value> = [].to_vec();
@@ -3538,6 +3794,10 @@ pub fn translation_drop(conn: &Connection, item_id: i64) -> AppResult<usize> {
 pub struct FishRow {
     pub item_id: i64,
     pub name: String,
+    /// v0.29.0 (ADR 0044): the RESOLVED German half + the STATE word (same law as the
+    /// search hits — fetched copy, user override over it, every absence NAMED).
+    pub name_de: Option<String>,
+    pub name_de_state: Option<String>,
     pub zone: Option<String>,
     pub sell_copper: i64,
     pub sell_money: String,
@@ -3684,9 +3944,15 @@ pub fn fish_profit(conn: &Connection, with_icons: bool, limit: Option<i64>, offs
                     },
                 };
                 tally.listed = tally.listed + 1;
+                let half: NameHalf = match name_half_of(conn, item_id) {
+                    Err(problem) => return Err(problem),
+                    Ok(value) => value,
+                };
                 ranked.push(FishRow {
                     item_id: item_id,
                     name: entry.1,
+                    name_de: half.name.clone(),
+                    name_de_state: Some(half.state.clone()),
                     zone: zone,
                     sell_copper: sell,
                     sell_money: match money_of(Some(sell)) { None => "".to_string(), Some(text) => text },

@@ -8,7 +8,7 @@
 use crate::errors::AppError;
 use crate::errors::AppResult;
 
-use crate::db::{icon_at_of, icon_b64_of, icon_missing_at_of, money_of};
+use crate::db::{icon_at_of, icon_b64_of, icon_missing_at_of, money_of, name_half_of, NameHalf};
 
 use serde::Serialize;
 
@@ -21,6 +21,15 @@ use rusqlite::types::Value;
 pub struct Hit {
     pub id: i64,
     pub name: String,
+    /// v0.29.0 (ADR 0044): the row's GERMAN half (the RESOLVED value: the fetched
+    /// stamped copy, with the user's stated override riding OVER it — merge-last,
+    /// ADR 0035's OWN law), and the STATE word naming WHY english rides when it does
+    /// (`copy` / `stated` / `fallback` = the source answered english for this record /
+    /// `gone` = the source holds no record for the id / `never` = never asked). The
+    /// honest shape echo: BOTH keys ride on EVERY rc-0 answer even where nothing is
+    /// stated (`null` + `never`), said so at the pair, never assumed.
+    pub name_de: Option<String>,
+    pub name_de_state: Option<String>,
     pub quality: Option<String>,
     pub quality_rank: Option<i64>,
     pub price_min: Option<i64>,
@@ -333,6 +342,8 @@ pub fn search(conn: &Connection, filter: Filter, with_icons: bool) -> AppResult<
             price_market_money: money_of(row.get(5)?),
             html_url: row.get(7)?,
             icon_url: row.get(8)?,
+            name_de: None,
+            name_de_state: None,
             icon_b64: None,
             icon_at: None,
             icon_missing_at: None,
@@ -346,6 +357,23 @@ pub fn search(conn: &Connection, filter: Filter, with_icons: bool) -> AppResult<
         match item {
             Err(problem) => return Err(AppError::db(format!("{}", problem))),
             Ok(value) => hits.push(value),
+        }
+    }
+    // v0.29.0 (ADR 0044): the local German-name half ALWAYS rides (a stated fact is a
+    // SHORT string, not icon bytes — the frame's opt-in law ADR 0014 measured ~3.1 K
+    // chars ONCE ENCODED as the reason BYTES stay opt-in; a name half has no such cost,
+    // so it rides WITHOUT a flag and the ABSENCE answers `null` by name, never a guess).
+    {
+        let mut index: usize = 0;
+        while index < hits.len() {
+            let one_id: i64 = hits[index].id;
+            let half: NameHalf = match name_half_of(conn, one_id) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            };
+            hits[index].name_de = half.name.clone();
+            hits[index].name_de_state = Some(half.state.clone());
+            index = index + 1;
         }
     }
     match with_icons {

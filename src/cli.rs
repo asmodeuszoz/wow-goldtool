@@ -9,11 +9,11 @@ use crate::errors::AppError;
 use crate::errors::AppResult;
 use crate::errors::ErrorKind;
 
-use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, ui_lang_of, ui_lang_set, translations_of, translation_set, translation_drop, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
+use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, ui_lang_of, ui_lang_set, translations_of, translation_set, translation_drop, name_half_of, NameHalf, count_named, SQL_COUNT_NAME_DE, SQL_COUNT_FALLBACK, SQL_COUNT_GONE, SQL_COUNT_NEVER, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, name_named_count, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
 
 use crate::query::{Filter, Hit, empty_filter, search, count_matching};
 use crate::stats::{coverage, by_quality, cheapest, priciest, Coverage, QualityStat, Extreme};
-use crate::sync::{sync_icons, sync_detail, sync_list, sync_prices, sync_recipes, sync_tooltips, CancelFlag, SyncReport};
+use crate::sync::{sync_icons, sync_detail, sync_list, sync_names, sync_prices, sync_recipes, sync_tooltips, CancelFlag, SyncReport};
 use crate::wowdb::{build_client, get_json, item_url, search_url, ApiResponse, HttpKind, RateBudget, classify, Client, ENV_FIXTURE_KEY};
 use crate::models::{ItemDetail, ManualEdit, SearchResponse};
 
@@ -27,7 +27,7 @@ use std::env::set_var;
 /// What the CLI can answer. Keeping the list here means an unknown verb becomes a
 /// usage error that names what the user actually typed.
 pub fn usage_text() -> String {
-    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | lang (get | set en|de) | translate (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
+    return "usage: status | sync --stage list|detail|icons|tooltip|price|names|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | lang (get | set en|de) | translate (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
 }
 
 /// The verbs of one invocation plus its flags. Unknown flags are kept rather than
@@ -656,7 +656,12 @@ pub fn cmd_lang(inv: &Invocation) -> AppResult<String> {
             let mut cut: Vec<String> = [].to_vec();
             cut.push(fragment("stated".to_string(), format!("{}", stated.len())));
             cut.push(fragment("orphan".to_string(), format!("{}", orphans)));
-            parts.push(fragment("translations".to_string(), object(cut)));
+            let mut name_cut: Vec<String> = [].to_vec();
+            name_cut.push(fragment("de_copies".to_string(), format!("{}", count_named(&conn, SQL_COUNT_NAME_DE.to_string()))));
+            name_cut.push(fragment("fallback".to_string(), format!("{}", count_named(&conn, SQL_COUNT_FALLBACK.to_string()))));
+            name_cut.push(fragment("gone".to_string(), format!("{}", count_named(&conn, SQL_COUNT_GONE.to_string()))));
+            name_cut.push(fragment("never".to_string(), format!("{}", count_named(&conn, SQL_COUNT_NEVER.to_string()))));
+            parts.push(fragment("names".to_string(), object(name_cut)));
             return Ok(object(parts));
         },
         false => {},
@@ -977,6 +982,31 @@ pub fn card_price_now_parts(conn: &Connection, id: i64) -> AppResult<Vec<String>
 /// (v0.9.0, ADR 0012) is the readable TWIN the card box CAN render: the derivation
 /// dropped the measured hotlink img tags and collapsed whitespace, so it is plain
 /// text of the copy - the card gets words, the bytes stay the DB's.
+/// v0.29.0 (ADR 0044): the CARD's German-name half — a LOCAL read of the `name_de_`
+/// meta fact (ZERO requests): stated answers the name, absent answers `null` BY NAME
+/// (the UI keeps the english name and says WHY, the app NEVER fabricates a translation).
+pub fn card_translation_parts(conn: &Connection, id: i64) -> AppResult<Vec<String>> {
+    let half: NameHalf = match name_half_of(conn, id) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let mut parts: Vec<String> = [].to_vec();
+    match half.name.clone() {
+        None => parts.push(fragment("name_de".to_string(), "null".to_string())),
+        Some(text) => parts.push(fragment("name_de".to_string(), json_text(text.clone()))),
+    };
+    match half.locale.clone() {
+        None => parts.push(fragment("name_de_locale".to_string(), "null".to_string())),
+        Some(spoken) => parts.push(fragment("name_de_locale".to_string(), json_text(spoken.clone()))),
+    };
+    parts.push(fragment("name_de_state".to_string(), json_text(half.state.clone())));
+    match half.at.clone() {
+        None => parts.push(fragment("name_de_at".to_string(), "null".to_string())),
+        Some(stamp) => parts.push(fragment("name_de_at".to_string(), format!("{}", stamp))),
+    };
+    return Ok(parts);
+}
+
 pub fn card_manual_parts(conn: &Connection, id: i64) -> AppResult<Vec<String>> {
     let said: Option<String> = match manual_overrides_of(conn, id) {
         Err(problem) => return Err(problem),
@@ -1140,7 +1170,14 @@ pub fn cached_card(conn: &Connection, id: i64) -> AppResult<String> {
                 for one in extras {
                     parts.push(one.clone());
                 }
-                let manual: Vec<String> = match card_manual_parts(conn, id) {
+                let named: Vec<String> = match card_translation_parts(conn, id) {
+                    Err(problem) => return Err(problem),
+                    Ok(found) => found,
+                };
+                for one in named {
+                    parts.push(one.clone());
+                }
+let manual: Vec<String> = match card_manual_parts(conn, id) {
                     Err(problem) => return Err(problem),
                     Ok(found) => found,
                 };
@@ -1193,7 +1230,14 @@ pub fn cached_card(conn: &Connection, id: i64) -> AppResult<String> {
             for one in extras {
                 parts.push(one.clone());
             }
-            let manual: Vec<String> = match card_manual_parts(conn, id) {
+            let named: Vec<String> = match card_translation_parts(conn, id) {
+                    Err(problem) => return Err(problem),
+                    Ok(found) => found,
+                };
+                for one in named {
+                    parts.push(one.clone());
+                }
+let manual: Vec<String> = match card_manual_parts(conn, id) {
                 Err(problem) => return Err(problem),
                 Ok(found) => found,
             };
@@ -1335,7 +1379,9 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
                 if inv.stage != "tooltip" {
                     if inv.stage != "price" {
                         if inv.stage != "recipes" {
-                            return Err(AppError::usage(format!("sync wants --stage list, detail, icons, tooltip, price or recipes, got {}", inv.stage)));
+                            if inv.stage != "names" {
+                                return Err(AppError::usage(format!("sync wants --stage list, detail, icons, tooltip, price, names or recipes, got {}", inv.stage)));
+                            }
                         }
                     }
                 }
@@ -1442,6 +1488,24 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
         } else {
             eprintln!("price stage: {} live prices written, {} checked as no auction price right now", report.written, report.missing);
         }
+        return Ok(json_report(report));
+    }
+    if inv.stage == "names" {
+        let named: Vec<i64> = match detail_targets(&conn, inv) {
+            Err(problem) => return Err(problem),
+            Ok(value) => value,
+        };
+        if named.is_empty() {
+            eprintln!("name stage: asking the NAME host in 50-id batches for every row never named yet (the copy rides LOCALLY forever, ADR 0017's once-per-record law — a SECOND run pays ZERO asks for what is stored)");
+        } else {
+            eprintln!("name stage: {} targeted records ({} asked by --ids, watch list asked by --watch)", named.len(), inv.id_list.len());
+        }
+        let report: SyncReport = match sync_names(client.clone(), &conn, budget, inv.budget, &cancel, named.clone()) {
+            Err(problem) => return Err(problem),
+            Ok(value) => value,
+        };
+        eprintln!("name stage: {} rows STAMPED in {} batches (GERMAN copies and English FALLBACKS split in the JSON message by name), {} checked as no-record, {} asks ({} rows already carry a name state and paid ZERO asks)",
+            report.written, report.pages, report.missing, report.requests, name_named_count(&conn));
         return Ok(json_report(report));
     }
     if inv.stage == "recipes" {
@@ -1616,7 +1680,14 @@ pub fn cmd_item(inv: &Invocation) -> AppResult<String> {
                     for one in extras {
                         parts.push(one.clone());
                     }
-                    let manual: Vec<String> = match card_manual_parts(&conn, number) {
+                    let named: Vec<String> = match card_translation_parts(&conn, number) {
+                    Err(problem) => return Err(problem),
+                    Ok(found) => found,
+                };
+                for one in named {
+                    parts.push(one.clone());
+                }
+let manual: Vec<String> = match card_manual_parts(&conn, number) {
                         Err(problem) => return Err(problem),
                         Ok(found) => found,
                     };
@@ -1713,7 +1784,14 @@ pub fn cmd_item(inv: &Invocation) -> AppResult<String> {
             for one in extras {
                 parts.push(one.clone());
             }
-            let manual: Vec<String> = match card_manual_parts(&conn, number) {
+            let named: Vec<String> = match card_translation_parts(&conn, number) {
+                    Err(problem) => return Err(problem),
+                    Ok(found) => found,
+                };
+                for one in named {
+                    parts.push(one.clone());
+                }
+let manual: Vec<String> = match card_manual_parts(&conn, number) {
                 Err(problem) => return Err(problem),
                 Ok(found) => found,
             };

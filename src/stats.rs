@@ -7,7 +7,7 @@
 use crate::errors::AppError;
 use crate::errors::AppResult;
 
-use crate::db::{icon_at_of, icon_b64_of, icon_missing_at_of, money_of, money_of_avg};
+use crate::db::{icon_at_of, icon_b64_of, icon_missing_at_of, money_of, money_of_avg, name_half_of, NameHalf};
 
 use rusqlite::Connection;
 use rusqlite::params_from_iter;
@@ -64,6 +64,10 @@ pub struct QualityStat {
 pub struct Extreme {
     pub id: i64,
     pub name: String,
+    /// v0.29.0 (ADR 0044): the row's RESOLVED German half + the STATE word (same law
+    /// as the search hits: fetched copy, user override over it, every absence NAMED).
+    pub name_de: Option<String>,
+    pub name_de_state: Option<String>,
     pub quality: Option<String>,
     pub price_min: Option<i64>,
     /// v0.9.4 (ADR 0015): the money words of this row's own `price_min`, so the
@@ -316,6 +320,8 @@ pub fn extremes(conn: &Connection, sql: String, limit: i64, with_icons: bool) ->
             quality: row.get(2)?,
             price_min: row.get(3)?,
             price_min_money: money_of(row.get(3)?),
+            name_de: None,
+            name_de_state: None,
             icon_b64: None,
             icon_at: None,
             icon_missing_at: None,
@@ -329,6 +335,19 @@ pub fn extremes(conn: &Connection, sql: String, limit: i64, with_icons: bool) ->
         match item {
             Err(problem) => return Err(AppError::db(format!("{}", problem))),
             Ok(value) => out.push(value),
+        }
+    }
+    {
+        let mut index: usize = 0;
+        while index < out.len() {
+            let one_id: i64 = out[index].id;
+            let half: NameHalf = match name_half_of(conn, one_id) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            };
+            out[index].name_de = half.name.clone();
+            out[index].name_de_state = Some(half.state.clone());
+            index = index + 1;
         }
     }
     match with_icons {
@@ -399,6 +418,20 @@ pub fn pending_ids(conn: &Connection, limit: Option<i64>) -> AppResult<Vec<i64>>
 }
 
 /// The tooltip stage's queue (v0.8.0, ADR 0010): see SQL_PENDING_TOOLTIP.
+/// v0.29.0 (ADR 0044): the German-name queue. PENDING means a LIVE row (no tombstone —
+/// ADR 0010 buries rows from EVERY read AND from the crawl), NOT a user-made row
+/// (`manual_at`: upstream has no such id, asking costs a request AND would stamp a
+/// state about a fact upstream never stated — the icons/tooltip queues' OWN rule), and
+/// NEITHER named NOR seen-missing: a NAMED copy (`name_de_at`) and a CHECKED-GONE id
+/// (`name_de_missing_at`, the source answered `missingIds`) are BOTH drained, so one
+/// crawl asks each id at most ONCE EVER and a re-crawl pays ZERO asks for it (ADR 0017's
+/// law re-rid for the name layer, and the ask's OWN "do not overwhelm the API" half).
+pub const SQL_PENDING_NAME: &str = concat!(
+    "SELECT id FROM item WHERE deleted_at IS NULL AND manual_at IS NULL ",
+    "AND name_de_at IS NULL AND name_de_missing_at IS NULL ",
+    "ORDER BY id ASC",
+);
+
 pub fn tooltip_pending_ids(conn: &Connection, limit: Option<i64>) -> AppResult<Vec<i64>> {
     let plan: PendingSql = pending_plan(SQL_PENDING_TOOLTIP.to_string(), limit);
     let mut stmt = match conn.prepare(&plan.sql) {
@@ -435,6 +468,26 @@ pub fn price_pending_ids(conn: &Connection, limit: Option<i64>) -> AppResult<Vec
         match item {
             Err(problem) => return Err(AppError::db(format!("{}", problem))),
             Ok(value) => out.push(value),
+        }
+    }
+    return Ok(out);
+}
+
+pub fn name_pending_ids(conn: &Connection, limit: Option<i64>) -> AppResult<Vec<i64>> {
+    let plan: PendingSql = pending_plan(SQL_PENDING_NAME.to_string(), limit);
+    let mut stmt = match conn.prepare(&plan.sql) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let rows = match stmt.query_map(params_from_iter(plan.params), |row| row.get(0)) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut out: Vec<i64> = [].to_vec();
+    for item in rows {
+        match item {
+            Err(problem) => return Err(AppError::db(format!("{}", problem))),
+            Ok(one) => out.push(one),
         }
     }
     return Ok(out);

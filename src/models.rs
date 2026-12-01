@@ -233,3 +233,36 @@ pub struct Reagent {
     pub item_name: Option<String>,
     pub count: Option<i64>,
 }
+
+
+/// v0.29.0 (ADR 0044): ONE record of the name host's batch. The keys are camelCase
+/// there (`nameLocale`), so serde RENAMES them — the field words stay the frame's, and
+/// what the host adds later stays ignored (the copy law's own half).
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct WfItemRecord {
+    pub id: i64,
+    pub name: Option<String>,
+    #[serde(rename = "nameLocale")]
+    pub name_locale: Option<String>,
+}
+
+/// v0.29.0 (ADR 0044): the name host's manifest — the CHANNELS and their dataset ids
+/// ride as a VALUE on purpose: a dataset id CHANGES with the game build (measured
+/// `gamedata-b20ef5233ec18307bab7` at build 1.60.1.71139), so the stage reads the id
+/// from the source EVERY run and NEVER bakes it into the code (a pinned id would freeze
+/// a moving fact and ask a dead path).
+#[derive(Deserialize, Clone, Debug)]
+pub struct WfManifest {
+    #[serde(rename = "defaultChannel")]
+    pub default_channel: Option<String>,
+    pub channels: serde_json::Value,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct WfItemsBatch {
+    pub dataset: Option<String>,
+    pub locale: Option<String>,
+    pub data: Vec<WfItemRecord>,
+    #[serde(rename = "missingIds")]
+    pub missing_ids: Vec<i64>,
+}

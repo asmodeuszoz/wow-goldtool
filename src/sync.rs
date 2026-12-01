@@ -24,13 +24,13 @@ use crate::errors::AppResult;
 
 use serde::Serialize;
 
-use crate::wowdb::{ApiResponse, BinaryResponse, Client, HttpKind, RateBudget, classify, get_bytes, get_json, icon_target, item_url, page_url, recipe_file_url, tooltip_url, FALLBACK_RETRY_MS};
+use crate::wowdb::{ApiResponse, BinaryResponse, Client, HttpKind, RateBudget, classify, get_bytes, get_json, icon_target, item_url, page_url, recipe_file_url, tooltip_url, wf_items_url, wf_manifest_url, FALLBACK_RETRY_MS};
 
-use crate::models::{ItemDetail, ListPage, Tooltip, RecipeFile};
+use crate::models::{ItemDetail, ListPage, Tooltip, RecipeFile, WfItemsBatch, WfManifest};
 
-use crate::db::{copy_icon, detail_etag_of, icon_url_of, mark_icon_missing_at, mark_missing_at, mark_price_missing_at, mark_tooltip_missing_at, meta_get, meta_set, sync_state_get, sync_state_set, tooltip_etag_of, unix_now, upsert_detail, upsert_summary, write_price_now, write_recipe, write_tooltip, SyncState};
+use crate::db::{count_items, has_row_of_id, name_stamped_of, copy_icon, detail_etag_of, icon_url_of, mark_icon_missing_at, mark_missing_at, mark_name_missing_at, name_named_count, mark_price_missing_at, mark_tooltip_missing_at, meta_get, meta_set, sync_state_get, sync_state_set, tooltip_etag_of, unix_now, upsert_detail, upsert_summary, write_name_de, write_price_now, write_recipe, write_tooltip, SyncState};
 
-use crate::stats::{icon_pending_ids, pending_ids, price_pending_ids, tooltip_pending_ids};
+use crate::stats::{icon_pending_ids, name_pending_ids, pending_ids, price_pending_ids, tooltip_pending_ids};
 
 use rusqlite::Connection;
 
@@ -46,6 +46,13 @@ pub const PER_PAGE: u16 = 100;
 /// Hard page ceiling: the API refuses pages beyond it (docs/API.md), and the crawl
 /// must terminate even if the catalogue grows.
 pub const PAGE_CEILING: i64 = 200;
+
+/// The name host's OWN batch ceiling (measured): the manifest says `limits.batch: 50`
+/// and the SDK refuses more, so the stage chunks its id list at exactly this number —
+/// 19 258 catalogue ids are ~386 asks, ONE ask per FIFTY records, and each id is asked
+/// at most ONCE EVER because the copy rides locally (the ask's own "do not overwhelm
+/// the API" half, answered by construction, not by hope).
+pub const NAME_BATCH: i64 = 50;
 
 /// What one crawl run did: printed as JSON by the CLI and shown as the sync banner
 /// in the UI.
@@ -1104,4 +1111,261 @@ pub fn price_now_missing_note(missing: i64) -> String {
         return "".to_string()
     }
     return format!("; {} answered no auction price now and are checked as price-less-at-ask-time", missing)
+}
+
+/// v0.29.0 (ADR 0044): THE NAME stage — the German-name copies the profit/search/card
+/// doors READ (this stage OWNS the ask: ADR 0017's law re-rid for the name layer, the
+/// ask's own "do not overwhelm the API" half). The host asks in BATCHES (measured:
+/// `limits.batch: 50` in the manifest, the SDK's own `C=50`), so 19 258 catalogue ids
+/// are ~386 asks for the WHOLE catalogue — and after a copy is written the id is
+/// DRAINED (the queue's `name_de_at`/`name_de_missing_at` terms), so a SECOND run asks
+/// ZERO of what is already stored. The honesty half rides where the copy is written:
+/// the source reports `nameLocale` PER record, so a record whose name FELL BACK to
+/// english is stored WITH its english locale word and NO German name (the UI says WHY
+/// english rides; the app never claims a name it did not get), and an id the corpus
+/// has NO record for answers in `missingIds` -> the CHECKED-GONE third state (ADR 0006's
+/// class: bytes vs checked-gone vs never-fetched, re-rid as named vs gone vs never).
+pub fn sync_names(client: Client, conn: &Connection, mut budget: RateBudget, id_limit: Option<i64>, cancel: &CancelFlag, wanted: Vec<i64>) -> AppResult<SyncReport> {
+    let started: i64 = unix_now();
+    let mut report: SyncReport = SyncReport::make("names".to_string());
+    let ids: Vec<i64> = match name_wanted_of(conn, wanted.clone(), id_limit) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let total: i64 = ids.len() as i64;
+    // NOTHING pending means NOTHING asked (the frame's OWN drain law, said so at every
+    // stage): a fully named catalogue pays ZERO requests, the ask's "do not overwhelm
+    // the API" half answered for the WHOLE set, not just per record.
+    if total == 0 {
+        let rows: i64 = match count_items(conn) {
+            Err(problem) => return Err(problem),
+            Ok(value) => value,
+        };
+        // The TWO emptys are DIFFERENT truths and the message says WHICH (the frame's OWN
+        // rule: a claim names the set it measured — laundering a targeted-empty as a whole-
+        // drain claim would speak about 19 258 rows this run never looked at).
+        match wanted.is_empty() {
+            true => report.message = format!("name crawl: every live row already carries a stamped name state ({} named OR checked-gone of {} rows this DB holds) — ZERO asks sent", name_named_count(conn), rows),
+            false => {
+                // The targeted empty has THREE halves and the message names ALL of them (the
+                // frame's OWN rule: a claim names the set it measured — calling a DRAINED set
+                // a NOT-HELD set would say the DB lacks the row when the truth is that the
+                // copy already rides locally and this visit therefore paid ZERO asks).
+                let mut not_held: i64 = 0;
+                let mut drained: i64 = 0;
+                for one in wanted.clone() {
+                    match has_row_of_id(&conn, one) {
+                        Err(problem) => return Err(problem),
+                        Ok(false) => not_held = not_held + 1,
+                        Ok(true) => match name_stamped_of(conn, one) {
+                            Err(problem) => return Err(problem),
+                            Ok(true) => drained = drained + 1,
+                            Ok(false) => {},
+                        },
+                    };
+                }
+                report.message = format!("name crawl: the targeted set walked NOTHING because every half of it is DONE — {} ids name rows whose name state ALREADY rides locally (named OR checked-gone, so ZERO re-asks: the ask’s own `do not overwhelm the API` half), {} ids name NO row this DB holds (NEVER asked, and no name-less row was invented: the frame's mark law); ZERO asks sent", drained, not_held);
+            },
+        };
+        report.complete = true;
+        return finish(conn, report, started, 0, total, "complete".to_string());
+    }
+    // ONE manifest ask per run: the dataset id comes from the SOURCE (it moves with
+    // the game build — measured `gamedata-b20ef5233ec18307bab7` at build 1.60.1.71139),
+    // so a pinned id in the code could never freeze a dead path.
+    let mut dataset: String = "".to_string();
+    let mut attempts: i32 = 0;
+    while attempts < 4 {
+        budget.wait_and_count();
+        report.requests = report.requests + 1;
+        let response: ApiResponse = match get_json(client.clone(), wf_manifest_url(), "".to_string()) {
+            Err(problem) => return Err(problem),
+            Ok(value) => value,
+        };
+        match classify(response.status) {
+            HttpKind::RateLimited => {
+                report.rate_limited = report.rate_limited + 1;
+                honour_retry_after(&mut budget, response.retry_after);
+                attempts = attempts + 1;
+                continue;
+            },
+            HttpKind::Failed => return Err(AppError::network(format!("the name host's manifest answered {}", response.status))),
+            HttpKind::NotModified => {},
+            HttpKind::Success => {},
+            HttpKind::Missing => {},
+        }
+        let found: WfManifest = match from_str(&response.body) {
+            Err(problem) => return Err(AppError::decode(format!("the name host's manifest is not the shape the writer described: {}", problem))),
+            Ok(value) => value,
+        };
+        let channel: String = match found.default_channel.clone() {
+            None => "".to_string(),
+            Some(one) => one.clone(),
+        };
+        match channel == "" {
+            true => return Err(AppError::decode("the name host's manifest names no default channel".to_string())),
+            false => {},
+        };
+        match found.channels.get(channel.clone()) {
+            None => return Err(AppError::decode(format!("the name host's manifest names no dataset set for channel {}", channel))),
+            Some(one) => match one.get("datasets") {
+                None => return Err(AppError::decode(format!("the name host's channel {} carries no datasets map", channel))),
+                Some(some) => match some.get("items") {
+                    None => return Err(AppError::decode(format!("the name host's channel {} names no items dataset", channel))),
+                    Some(word) => match word.as_str() {
+                        None => return Err(AppError::decode("the name host's items dataset is not a word the writer described".to_string())),
+                        Some(text) => {
+                            dataset = format!("{}", text);
+                            break;
+                        },
+                    },
+                },
+            },
+        }
+    }
+    // TWO counters the message splits on (the frame's OWN rule: a claim names the bytes it
+    // measured — `written` counts EVERY name stamp, so the message must NOT call all of them
+    // German names: a record the source answered with its OWN ENGLISH locale got a stamp and
+    // NO German half, and the state word `fallback` says so where the row paints).
+    let mut german_writes: i64 = 0;
+    let mut fallback_writes: i64 = 0;
+    let mut index: usize = 0;
+    while index < ids.len() {
+        if cancel.cancelled {
+            report.message = format!("name crawl cancelled by user request: {} ids asked in {} batches, {} names copied, {} ids left in the queue", report.items, report.pages, report.written, ids.len() - index);
+            return finish(conn, report, started, 0, total, "cancelled".to_string());
+        }
+        let mut batch: Vec<i64> = [].to_vec();
+        let stop: usize = if index + (NAME_BATCH as usize) < ids.len() { index + (NAME_BATCH as usize) } else { ids.len() };
+        let mut walker: usize = index;
+        while walker < stop {
+            batch.push(ids[walker]);
+            walker = walker + 1;
+        }
+        index = stop;
+        report.pages = report.pages + 1;
+        let mut tries: i32 = 0;
+        while tries < 4 {
+            budget.wait_and_count();
+            report.requests = report.requests + 1;
+            let response: ApiResponse = match get_json(client.clone(), wf_items_url(dataset.clone(), "deDE".to_string(), batch.clone()), "".to_string()) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            };
+            match classify(response.status) {
+                HttpKind::RateLimited => {
+                    report.rate_limited = report.rate_limited + 1;
+                    honour_retry_after(&mut budget, response.retry_after);
+                    tries = tries + 1;
+                    continue;
+                },
+                HttpKind::Failed => return Err(AppError::network(format!("the name host's items batch answered {}", response.status))),
+                HttpKind::NotModified => {
+                    report.unchanged = report.unchanged + 1;
+                    tries = tries + 1;
+                    continue;
+                },
+                HttpKind::Success => {},
+                HttpKind::Missing => return Err(AppError::network(format!("the name host's dataset {} answered 404 (the manifest path is dead): NO id is marked from a batch that answered nothing — a missing DATASET door is not a per-record truth (the frame's OWN rule: a 404 about a whole path never launders into per-record checked-gone stamps)", dataset))),
+            }
+            let found: WfItemsBatch = match from_str(&response.body) {
+                Err(problem) => return Err(AppError::decode(format!("the name host's batch is not the shape the writer described: {}", problem))),
+                Ok(value) => value,
+            };
+            let stamped: i64 = unix_now();
+            for one in found.data.clone() {
+                let mut asked: bool = false;
+                for skip in batch.clone() {
+                    match skip == one.id { true => asked = true, false => {} };
+                }
+                match asked { false => continue, true => {} }
+                report.items = report.items + 1;
+                let spoken: Option<String> = one.name_locale.clone();
+                let german: Option<String> = match one.name_locale.clone() {
+                    None => None,
+                    Some(heard) => match heard == "deDE" {
+                        true => one.name.clone(),
+                        false => None,
+                    },
+                };
+                match write_name_de(conn, one.id, german.clone(), spoken.clone(), stamped) {
+                    Err(problem) => return Err(problem),
+                    Ok(wrote) => {
+                        report.written = report.written + wrote as i64;
+                        match german {
+                            Some(_) => german_writes = german_writes + wrote as i64,
+                            None => fallback_writes = fallback_writes + wrote as i64,
+                        };
+                    },
+                };
+            }
+            for gone in found.missing_ids.clone() {
+                report.items = report.items + 1;
+                report.missing = report.missing + 1;
+                match mark_name_missing_at(conn, gone, stamped) {
+                    Err(problem) => return Err(problem),
+                    Ok(_) => {},
+                };
+            }
+            break;
+        }
+    }
+    let remaining: i64 = if wanted.is_empty() {
+        match name_pending_ids(conn, None) {
+            Err(problem) => return Err(problem),
+            Ok(value) => value.len() as i64,
+        }
+    } else {
+        total - report.items
+    };
+    report.complete = remaining == 0;
+    if report.complete {
+        report.message = format!("name crawl asked {} batches and stamped {} rows: {} GERMAN copies (the source answered `nameLocale: deDE`), {} English FALLBACKS (the source named NO German half for those records — the state word rides, the app never calls them translations), {} checked-gone (the corpus holds NO record for the id, asked ONCE and NEVER again); {} rows already carried a name state and paid ZERO asks", report.pages, report.written, german_writes, fallback_writes, report.missing, name_named_count(conn));
+        return finish(conn, report, started, 0, total, "complete".to_string());
+    }
+    report.message = format!("name crawl stopped inside the queue: {} batches asked, {} rows stamped ({} German copies, {} English fallbacks), {} ids left pending", report.pages, report.written, german_writes, fallback_writes, remaining);
+    return finish(conn, report, started, 0, total, "partial".to_string());
+}
+
+
+
+/// The name queue's TARGET half (the icons/tooltip queue's twin): `--ids` names the
+/// records a run visits (the batch walk chunks THAT list), an empty list walks the
+/// pending queue (rows never named and never seen-gone).
+pub fn name_wanted_of(conn: &Connection, wanted: Vec<i64>, id_limit: Option<i64>) -> AppResult<Vec<i64>> {
+    if wanted.is_empty() {
+        return name_pending_ids(conn, id_limit);
+    }
+    let mut out: Vec<i64> = [].to_vec();
+    let cap: i64 = match id_limit {
+        None => wanted.len() as i64,
+        Some(number) => number,
+    };
+    for one in wanted {
+        if out.len() as i64 >= cap {
+            break;
+        }
+        // v0.29.0: a TARGETED name ask walks only rows this DB HOLDS — asking the name
+        // host about an id the DB does not have would spend a request about NOTHING and
+        // let the mark UPSERT invent a name-less row (the frame's OWN mark law: the row
+        // must already exist, `SQL_ROW_OF_ID` guards it — re-rid here at the name layer).
+        // v0.29.0 (ADR 0044): a TARGETED walk DRAINS on BOTH laws, said so at once:
+        // ONLY rows this DB HOLDS (asking about an id the DB lacks would spend a request
+        // about NOTHING and let the mark UPSERT invent a name-less row — the frame's mark
+        // law), AND ONLY rows not ALREADY stamped (`name_de_at` named / `name_de_missing_at`
+        // checked-gone) — the SAME once-per-record law the pending queue rides, now on the
+        // targeted half too (measured and FIXED forward: a re-targeted run that re-asked
+        // named rows paid the WHOLE ask again, exactly the class the ask refuses — the copy
+        // rides LOCALLY, so a second visit pays ZERO asks).
+        match has_row_of_id(&conn, one) {
+            Err(problem) => return Err(problem),
+            Ok(false) => {},
+            Ok(true) => match name_stamped_of(conn, one) {
+                Err(problem) => return Err(problem),
+                Ok(true) => {},
+                Ok(false) => out.push(one),
+            },
+        };
+    }
+    return Ok(out);
 }
