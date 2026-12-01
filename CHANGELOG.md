@@ -108,7 +108,44 @@ door itself). Ladder row owed HERE and MEASURED (ADR 0011): the v0.21.0 FOLD pus
 chain+tag run is measured POST-TAG in the fold (ADR 0011's ladder, never chased here) — the fold's OWN push starts the run
 the NEXT era measures. Chain: `5c9ea3a` feat(cli,db) · `eea5132` feat(ui) · `c72f747` fix(ui) (the pinned duplication,
 FOUND by this era's own census, fixed FORWARD) · `7ceb968` chore(ci) · `10826c3` chore (banner) · `bcad4f2` fix(cli)
-(the join_tail, FOUND by this era's own door, fixed FORWARD) · this record + tag `v0.22.0`.
+(the join_tail, FOUND by this era's own door, fixed FORWARD) · this record + tag `v0.22.0`. · **FOLDED post-tag on the PUSHED tree at `9151565`** (fresh 10053 mirror / 10054 map
+DEAD 10055 / 10056 pair DEAD 10057 vs a REBUILT worktree @ TAGGED `fd5e39f` — its OWN build green naming ZERO — fresh
+processes/DBs, the real host saw NOTHING, the user's file read read-only and NEVER opened by a binary): the era's OWN
+chain+tag run reads **46550229033 SUCCESS** — CI **#64**, triggered via push 2026-12-01 **01:03:17Z**, **7 m 7 s**, head
+`9151565` = this record = the tag's target (verified through the remote's OWN `^{}` line: tag-obj `399d431…` 1 351 B
+payload → `9151565`, payload NEVER edited), ONE run id at that head, NO CANCELLED sibling (GitHub's OWN Actions page;
+per-job closes need an `actions:read` scope the CLI token lacks — said so); the fold WAITED until the run CLOSED before
+pushing (the observed ordering rule: a fresh push cancels a branch's in-flight run — never push while one flies).
+Post-tag witnesses on the PUSHED tree (local `rev-parse HEAD` == remote `refs/heads/main`, the audits rode the pushed
+tree itself): mirror of the LANDED 59-step block **60 commands rc `0`, ZERO NONZERO** (pin steps rc `0` at 39 / 10 /
+13 066 / 6 / 6 B, the TWO craft steps rc `0`, ZERO access-log bytes added during the LOCAL step windows, tallies PUT at
+**51 GETs / 17 recipe-file GETs ZERO ADDED**, category census PUT — the rebuilt driver's WORD-vs-PATH classifier split
+the `live-search tooltip` ask 9/2, recorded AND corrected, total PUT, said so); exit map **77 doors at the SAME totals
+`0`×47 · `2`×11 · `4`×19** — CRAFT TEN at `0`×6 · `2`×2 · `4`×2 (`Blacksmithing --limit 3` rc `0` 233 B md5 `ffa20ef0`,
+`First Aid` UNQUOTED rc `0` 229 B md5 `1d00e148` = quoted, `Nope` and the EMPTY-table ask the OWN rc `4` 103 B refusal,
+bare rc `2` 70 B, `--bogus` rc `2`) over PIN 26 PUT (`0`×16 · `2`×4 · `4`×6 — the driver caption printed 24/75 while the
+tally answered 26/77, a CAPTION, never a door, said so) and base 41 PUT at `0`×25 · `2`×5 · `4`×11; through-rides BYTE-
+EQUAL at 4 394 / 188 / 1 543 / 1 106 / 2 122 / 764 B (this window matched the pre-tag window's sizes — bytes ride each
+window's OWN seed, the identity and the rc totals do not); pinned pair vs the TAGGED `fd5e39f` frame **29/29 BYTE-IDENTICAL
++ PIN doors 4/4** (`pin list` 6 B md5 `2e208c00` · `pin add 132` 35 B md5 `b91915dd` — both binaries stamped the SAME
+second, said so · `recipes --pinned` 1 249 B md5 `0ce63a1c` · `pin drop 132` 6 B) **+ the era's OWN BEFORE witness on the
+SAME pair**: the craft asks DELTA exactly where the door is NEW (the tagged frame answers `unknown verb craft-profit
+(run help to see the verbs)` rc `2`, the new tree rc `0` 233 B / rc `4` per map — the contrast named, never faked) **+
+13/13 md5-equal** over fresh `cp` copies (user-copy `pin list` rc `0` 3 B `[]` · `recipes --pinned` rc `4` 103 B · `Cooking`
+103 B IDENTICAL on BOTH binaries — the pinned set STILL EMPTY today; PUT md5s `bbc17f2d` 4 293 B + `c1fe9d13` 21 090 B
+BOTH sides; ORIGINAL verified UNCHANGED — 44 023 808 B + mtime-ns `1 795 566 381 543 858 680`, IDENTICAL to the v0.20.0–v0.21.0
+windows: the user touched NOTHING since, a fact from the measurement). Pushed-tree grep/parse re-measures PUT: README
+line 8 = 62 890 B md5 `84f6f335` front `**v0.22.0`, ladder top row `v0.22.0`, paragraph counts v0.22.0 `1` + the demoted
+chain entry `v0.21.0` `2` + the four grown chain entries (v0.20.0 7 · v0.19.0 5 · v0.18.0 3 · v0.17.0 3 — older chain text
+VERBATIM, ADR 0036's rule kept); CI parse **59 step-lines + plant one** PUT (62 raw `cargo run --` file-wide — ZERO ci.yml
+line moved by the fold); UI grep PARSE-OK · 8 nameplate buttons · 17 `data-tab=` attrs · index 392 / app.js 1 688 / app.css
+519 · `tab-profit` 1/0/0 · `profit-hits` 1/3/4 · `btn-profit-read` 1/5/1 · `pin-off` 5/6/2 PUT · `show_tab` 2/7/2 PUT word-for-word
+(the DOM NEVER WITNESSED — the launch-audit rule); clippy **0 errors / 869 advice PUT** across the docs fold (the SET not
+moving IS the ZERO-code claim for the fold itself — the era's MOVE happened at the code commits); **remote tags 76 ls-remote
+lines · 38 tags · ZERO moved** (`v0.22.0^{}` → `9151565` = the tag's target · `v0.21.0^{}` → `1b70829` · `v0.20.0^{}` →
+`fd5e39f` · older anchors PUT). The fold's diff is **docs ONLY** — FIVE files (CHANGELOG, README, DEVLOG, DEVELOPMENT, ADR 0037's OWN appendix): ZERO Rust, ZERO UI, ZERO ci.yml, ZERO schema, ZERO SQL const, ZERO money line (`cargo build` rc
+`0` naming ZERO — the hard-link line being the FS-artifact class). The annotated tag `v0.22.0` stays PUT on `9151565`,
+payload never edited; **the fold's OWN push starts the run the NEXT era measures** (ADR 0011's ladder) — never chased here.
 
 ## v0.21.0 — the README's Status paragraph CATCHES UP with its own ladder (the front names the CURRENT release, the FOUR eras it had skipped enter the `Before it` chain in ONE edit point at the head, and NOTHING in the app moved — a PATCH era, banner PUT at `0.20.0`, the era's own pinned pair answers 29/29 + 4/4 + 13/13)
 

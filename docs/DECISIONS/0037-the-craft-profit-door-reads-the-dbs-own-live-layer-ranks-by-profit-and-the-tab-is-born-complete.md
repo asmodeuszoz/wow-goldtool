@@ -189,3 +189,39 @@ ZERO schema line, ZERO new table, ZERO new `meta` key, ZERO new column, ZERO new
 - **ADR 0036 RIDDEN:** the DOM census comment grew in the SAME commit that moved the DOM (EIGHT /
   NINE / 17 measured) — the census class stays closed.
 - **ADR 0029 RIDDEN:** the profit table's delegated handler shape is the THIRD table's — one opener.
+
+**FOLDED at v0.22.0 (this era's OWN fold, post-tag on the PUSHED tree at `9151565`):** the era's OWN chain+tag run
+measured **`46550229033` SUCCESS — CI #64, 2026-12-01T01:03:17Z, 7 m 7 s** — ONE run id at head `9151565` = this record
+= the tag's target (remote `v0.22.0^{}` → `9151565`, tag-obj `399d431…` 1 351 B payload NEVER edited), NO CANCELLED
+sibling, read off GitHub's OWN Actions page (per-job closes need an `actions:read` scope the CLI token lacks — said so);
+the fold WAITED until the run CLOSED before pushing (the ordering rule: a fresh push cancels a branch's in-flight run —
+never push while one flies). Fresh post-tag witnesses on the PUSHED tree (ports 10053 mirror / 10054 map DEAD 10055 /
+10056 pair DEAD 10057 vs a REBUILT worktree @ TAGGED `fd5e39f`, its OWN build green naming ZERO, local HEAD == remote
+main): mirror of the LANDED 59-step block **60 rc `0`, ZERO NONZERO** (pin steps 39 / 10 / 13 066 / 6 / 6 B, the TWO
+craft steps rc `0`, ZERO access-log bytes across the LOCAL windows, tallies PUT **51 GETs / 17 recipe GETs ZERO ADDED**,
+census PUT — the rebuilt driver's classifier 9/2 artifact recorded AND corrected, said so); exit map **77 doors at the
+SAME grown totals `0`×47 · `2`×11 · `4`×19** (CRAFT 10 = `0`×6 · `2`×2 · `4`×2 — the join fix's proof rode IN the map:
+`First Aid` UNQUOTED 229 B md5 `1d00e148` = quoted BYTE-EQUAL; `Nope` and the EMPTY-table ask the OWN rc `4` 103 B refusal;
+`--limit 0`/`-1` the SAME 233 B in an empty-ranked window (bounds launder NOTHING, `-1` rides the SQLite token SAID SO);
+`--pinned` BYTE-EQUAL `ffa20ef0` — no pinned semantics on this door, the flag claims NOTHING; `--bogus` rc `2` names the
+typo) over PIN 26 PUT (`0`×16 · `2`×4 · `4`×6 — the driver caption printed 24/75 while the tally answered 26/77, a CAPTION
+said so) and base 41 PUT; through-rides BYTE-EQUAL 4 394 / 188 / 1 543 / 1 106 / 2 122 / 764 B (bytes ride each window's
+OWN seed — this window matched the pre-tag window's sizes, a coincidence SAID SO, never a claim); pinned pair **29/29
+BYTE-IDENTICAL + PIN 4/4 + 13/13 md5-equal** — the era's OWN BEFORE witness rides the SAME pair (the tagged frame answers
+`unknown verb craft-profit (run help to see the verbs)` rc `2` for every craft ask vs the new tree's rc `0` / rc `4` per
+map — the DELTAS are EXACTLY where this era BORN its door, named rather than faked; the PIN doors answer PUT both sides
+because v0.20.0 BORN them); user-copy `pin list` `[]` 3 B / `recipes --pinned` rc `4` 103 B / Cooking 103 B IDENTICAL on
+BOTH binaries (the pinned set STILL EMPTY today — the conditional tab STILL shows NOTHING today), PUT md5s `bbc17f2d` 4
+293 B + `c1fe9d13` 21 090 B both sides, ORIGINAL UNCHANGED (44 023 808 B + mtime-ns `1 795 566 381 543 858 680`, IDENTICAL
+to the v0.20.0–v0.21.0 windows — the user touched NOTHING since, a fact from the measurement); pushed-tree greps PUT (README
+line 8 = 62 890 B md5 `84f6f335` front `v0.22.0` beside a ladder top row `v0.22.0` — the paragraph and its table AGREE,
+ADR 0036's class kept closed, older chain VERBATIM; CI 59 step-lines + plant one PUT, 62 raw; UI grep PARSE-OK · 8 nameplates
+· 17 attrs · 392/1 688/519 · `pin-off` 5/6/2 PUT · `show_tab` 2/7/2 PUT word-for-word, DOM NEVER WITNESSED); **remote tags
+76 ls-remote lines · 38 tags · ZERO moved** (`v0.22.0^{}` → `9151565` · `v0.21.0^{}` → `1b70829` · `v0.20.0^{}` → `fd5e39f`
+· older PUT — the TWO FORWARD fixes moved NO tag); clippy 0 errors / 869 advice PUT across the docs fold — the SET not
+moving IS the fold's ZERO-code claim (the era's MOVE 843 → 869 happened at the code commits). The fold's diff is **docs
+ONLY** — FIVE files (CHANGELOG, README, DEVLOG, DEVELOPMENT, this ADR's OWN appendix). The tag stays PUT on `9151565`;
+the fold's OWN push starts the run the NEXT era measures (ADR 0011's ladder), never chased here — and this ADR's own rule
+keeps the CRAFT-profit class open FORWARD: the profit door answers per job, the rank rides the stamps, and the NEXT era
+grows what this era DEFERRED and SAID SO (cross-job ranking, `--icons` on the profit rows, pinning profitable rows from
+the profit tab — every one measured against this ADR's table before it lands).
