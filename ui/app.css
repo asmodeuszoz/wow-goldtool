@@ -257,7 +257,11 @@ td.namecell a { color: var(--gold); text-decoration: none; font-size: 11px; marg
 td.iconcell { width: 34px; padding: 3px 6px; text-align: center; }
 .listicon { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; vertical-align: middle; }
 .noicon { color: var(--muted); font-size: 13px; }
-.no-cost { color: var(--muted); font-style: italic; }
+/* v0.27.0 (ADR 0042) grew a `.no-cost` look for a WORD in the materials cell; v0.28.0
+ * (ADR 0043) DIED it: the FISHING family has NO materials-cost column to answer, so
+ * there is no cell to style — an absent column IS the truth, a styled word in a kept
+ * column was only HALF of it (the ask's own words: it "makes no sense there"). ZERO
+ * other look moved; the census of ranked tables grew to FIVE (fish-hits JOINED above). */
 
 /* v0.17.0 (ADR 0031): the Search tab's row icons grow 24 -> 32 px ("a little
  * larger" - one notch, the card's 72 px are the next jump and the user asked
@@ -376,9 +380,14 @@ table.mini td.pricecell { text-align: right; color: var(--gold); }
 /* v0.20.0 (ADR 0035): the PINNED table rides the SAME look, JOINED not copied (the
  * frame joins selectors the same way its own `th.col-job, th.col-recipe, ...` header
  * rule joins): the pinned rows ARE the recipes door's narrowed rows, drawn by the
- * SAME row painter, so a second copy of a look would be a second source of truth. */
-table.recipehits, table.pinned-hits, table.profit-hits { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0; }
-th.col-job, th.col-recipe, th.col-learned, th.col-skill, th.col-mats, th.col-cost, th.col-cooked, th.col-profit, th.col-fee {
+ * SAME row painter, so a second copy of a look would be a second source of truth.
+ * v0.28.0 (ADR 0043): the FISHING family's OWN table `fish-hits` JOINED into these
+ * rules too — a FIFTH ranked table riding the frame's OWN row/table/header/opener
+ * looks (ZERO new look, ZERO copied look: the family split moved WHICH columns
+ * answer, not HOW they look; `th.col-zone` joined into the header rule beside the
+ * older column names — the zone is the FISH family's own first column). */
+table.recipehits, table.pinned-hits, table.profit-hits, table.fish-hits { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0; }
+th.col-job, th.col-recipe, th.col-learned, th.col-skill, th.col-mats, th.col-cost, th.col-cooked, th.col-profit, th.col-fee, th.col-zone {
   color: var(--parch);
   border-bottom: 1px solid var(--edge);
   padding: 5px 8px;
@@ -386,8 +395,8 @@ th.col-job, th.col-recipe, th.col-learned, th.col-skill, th.col-mats, th.col-cos
   font-weight: 600;
   text-align: left;
 }
-#recipe-hits tr td, #pinned-hits tr td, #profit-hits tr td { color: var(--muted); vertical-align: middle; }
-#recipe-hits tr:hover td, #pinned-hits tr:hover td, #profit-hits tr:hover td { background: var(--field-2); }
+#recipe-hits tr td, #pinned-hits tr td, #profit-hits tr td, #fish-hits tr td { color: var(--muted); vertical-align: middle; }
+#recipe-hits tr:hover td, #pinned-hits tr:hover td, #profit-hits tr:hover td, #fish-hits tr:hover td { background: var(--field-2); }
 .jobchip { display: inline-block; color: var(--parch); background: rgba(94, 72, 50, 0.55); border-radius: 6px; padding: 2px 7px; font-size: 11.5px; }
 .skillchip { display: inline-block; color: var(--gold); background: rgba(58, 44, 32, 0.5); border-radius: 6px; padding: 1px 6px; font-size: 11px; }
 .tierchip { display: inline-block; color: var(--parch); background: rgba(58, 44, 32, 0.5); border-radius: 6px; padding: 1px 6px; font-size: 10.5px; }
@@ -443,8 +452,11 @@ th.col-job, th.col-recipe, th.col-learned, th.col-skill, th.col-mats, th.col-cos
  * its own `th.col-job, th.col-recipe, ...` header rule joins): the recipe name
  * and the search name are ONE click shape, no second copy of a look anywhere.
  * The rule stays table-scoped on both halves - a row's look is scoped to the
- * table that owns it (the census above). */
-#recipe-hits tr td button.openrecipe, #pinned-hits tr td button.openrecipe, #profit-hits tr td button.openrecipe, #hits tr td button.pipbtn {
+ * table that owns it (the census above). v0.28.0 (ADR 0043): the FISHING family's OWN
+ * table joined the pipbtn half — its name cell rides the SAME ONE opener look as the
+ * search rows and the profit table (ZERO new opener rule; the profit table keeps its
+ * openrecipe half PUT, the fish rows LEFT it for `fish-hits`, said so at the handler). */
+#recipe-hits tr td button.openrecipe, #pinned-hits tr td button.openrecipe, #profit-hits tr td button.openrecipe, #hits tr td button.pipbtn, #fish-hits tr td button.pipbtn {
   color: var(--gold);
   background: none;
   border: none;

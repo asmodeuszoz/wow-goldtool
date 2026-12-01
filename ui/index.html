@@ -241,12 +241,15 @@
          pins the SHOWN rows' spell ids through the SAME pinRows machinery the Recipes tab's button rides
          (ONE pinned set, ONE writer — ADR 0035's namespace kept). v0.27.0 (ADR 0042) adds the TENTH option
          `fishing`: rows of the RAW stack (name law `Raw ...` UNION'd with every id a fish-zone fact NAMES)
-         ride the SAME six columns — the job cell carries the ZONE chip (a stated local fact, or the honest
-         word: the DB's OWN copies state no zone anywhere, measured 21/21, and upstream's FOUR doors never
-         did), the name cell rides the frame's OWN `pipbtn data-id` opener (the ITEM card, ADR 0030's shape),
-         the cost cell answers a WORD (fish are caught, not crafted — money never launders a zero), and
-         sell/fee/profit ride the SAME stamped-live/INTEGER-floor/NET law. Fishing rows do NOT pin (the PIN
-         namespace is spell ids — a second pinned set is exactly what ADR 0035 refuses, said so at ADR 0042). -->
+         ride the ZONE chip (a stated local fact, or the honest word: the DB's OWN copies state no zone
+         anywhere, measured 21/21, and upstream's FOUR doors never did), the frame's OWN `pipbtn data-id`
+         opener (the ITEM card, ADR 0030's shape), and the stamped-live/INTEGER-floor/NET law. v0.28.0
+         (ADR 0043) split the FAMILY SHAPES: the FISHING ranking moved to its OWN FIVE-column table
+         `fish-hits` inside the SAME section — the MATERIALS-COST column does NOT EXIST where rows are
+         CAUGHT, not crafted (the WORD placeholder cell died: an absent column IS the truth, the header
+         words name what rides; the door NEVER had a cost field — ZERO Rust moved); ONE section, TWO
+         family shapes, ZERO new nameplate/attr. Fishing rows do NOT pin (the PIN namespace is spell ids
+         — a second pinned set is exactly what ADR 0035 refuses, said so at ADR 0042). -->
     <section class="card wide tab-off" id="profit-card" data-tab="profit">
       <h2>Craft profit — where selling beats the cost (live AH layer, after the 5% cut)</h2>
       <div class="fields" id="profit-fields">
@@ -269,6 +272,12 @@
       <table class="profit-hits" id="profit-hits">
         <thead>
           <tr><th class="col-job">job</th><th class="col-recipe">recipe (click = card)</th><th class="col-cooked">crafted · live sell</th><th class="col-fee">AH cut (5%)</th><th class="col-cost">materials · live cost</th><th class="col-profit">profit (live, after cut)</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <table class="fish-hits" id="fish-hits">
+        <thead>
+          <tr><th class="col-zone">zone (stated local fact)</th><th class="col-recipe">catch (click = card)</th><th class="col-cooked">sell · live AH min</th><th class="col-fee">AH cut (5%)</th><th class="col-profit">profit (live, after cut)</th></tr>
         </thead>
         <tbody></tbody>
       </table>
