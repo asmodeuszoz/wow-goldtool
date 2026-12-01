@@ -64,6 +64,22 @@
            spell id is NOT an item id (measured: 651 of 1 240 spell ids land on item
            rows, only 20 of those on Recipe rows). -->
       <button class="tab pin-off" id="tab-pinned" data-tab="pinned" type="button">Pinned recipes</button>
+      <!-- v0.22.0 (ADR 0037): THE CRAFT-PROFIT nameplate — PERMANENT (a job's table can honestly
+           answer an EMPTY ranking; unlike the Pinned tab it never depends on a set being non-EMPTY,
+           so it rides only `tab-off`, the ONE truth's own class). The tab asks the LOCAL door
+           `craft-profit NAME`: cost rides the SAME craft_cost tally the Recipes tab's TOTAL COST
+           column shares (ADR 0032) and sell rides the crafted row's OWN live twin the price
+           stage wrote once per copied record EVER (ADR 0017) — the door asks ZERO requests, the
+           "pull live values" half of the ask rides the stage that ALREADY owns that rule, and
+           the Sync tab's Price button is the refresh (a door that fetched at click would launder
+           the once-EVER contract — rejected, ADR 0037 keeps the measure). Rows are ranked by
+           profit DESC (only where materials cost LESS than the sell — the ask's own cut) and the
+           SIX `skipped` counters name WHY the rest cannot answer a profit, never a silent zero.
+           Chosen BEFORE: the job comes from the tab's OWN select — no job chosen answers the
+           guard's words with ZERO requests (an "any job" ranking is refused on the measure:
+           356 profitable rows across EIGHT jobs today would mix eight tables into one the
+           selector named away). -->
+      <button class="tab" id="tab-profit" data-tab="profit" type="button">Craft profit</button>
       <!-- v0.12.0 (ADR 0025): the NINTH nameplate tab. Its rows are reached by
            CLICKING a recipe row's name in the tab above - the name cell is a button
            carrying that row's spell id - and by typing an id here. ONE door answers
@@ -197,6 +213,45 @@
         <tbody></tbody>
       </table>
       <div class="note" id="pinned-note"></div>
+    </section>
+
+    <!-- v0.22.0 (ADR 0037): the CRAFT-PROFIT card — the fourth half of the tab born WITH
+         its nameplate (h2 + fields + table + note, ADR 0034's four halves born TOGETHER:
+         a HALF-born tab is a lie just as a HALF-dead one is). Its rows are the door's
+         OWN ranked answer (`craft-profit NAME`, LOCAL, ZERO requests): job chip · recipe
+         NAME cell = the SAME opener button class `openrecipe` carrying the row's OWN
+         spell id (one delegated handler shape, a profit row's name opens that entry's
+         CARD window over THIS tab — ADR 0029/0014 kept), then the THREE money cells —
+         live SELL of the crafted row · live TOTAL COST (the ONE craft_cost tally, ADR
+         0032) · PROFIT = sell − cost, money beside EVERY copper, exact copper in the
+         hover (ADR 0015/0023 kept — the profit cell is money-shaped and NOTHING beside
+         a count here). `col-cooked`/`col-cost`/`col-job`/`col-recipe` ride the Recipes
+         table's OWN paint; `col-profit` is the ONE new look rule and app.css JOINES the
+         table to the recipes table's rules instead of copying them (ADR 0031/0035's
+         rule kept for a third table). -->
+    <section class="card wide tab-off" id="profit-card" data-tab="profit">
+      <h2>Craft profit — where selling beats the cost (live AH layer)</h2>
+      <div class="fields" id="profit-fields">
+        <select class="field" id="profit-profession">
+          <option value="">choose a job</option>
+          <option value="Alchemy">Alchemy</option>
+          <option value="Blacksmithing">Blacksmithing</option>
+          <option value="Cooking">Cooking</option>
+          <option value="Enchanting">Enchanting</option>
+          <option value="Engineering">Engineering</option>
+          <option value="First Aid">First Aid</option>
+          <option value="Leatherworking">Leatherworking</option>
+          <option value="Tailoring">Tailoring</option>
+        </select>
+        <button class="act" id="btn-profit-read" type="button">Rank the profit</button>
+      </div>
+      <table class="profit-hits" id="profit-hits">
+        <thead>
+          <tr><th class="col-job">job</th><th class="col-recipe">recipe (click = card)</th><th class="col-cooked">crafted · live sell</th><th class="col-cost">materials · live cost</th><th class="col-profit">profit (live)</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="note" id="profit-note"></div>
     </section>
 
     <section class="card tab-off" id="sync-card" data-tab="sync">

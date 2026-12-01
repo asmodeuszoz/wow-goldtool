@@ -36,13 +36,16 @@ var live_shown = false;
 // Nothing in here touches a verb: every still-visible button lands in the SAME
 // cli_ok(argv) path ADR 0014 locked (a click and a cargo line stay one code path).
 // v0.15.0 (ADR 0029): the TWO CARD WINDOWS are NOT in this truth any more - their
-// sections dropped data-tab with their nameplates, so this loop sees SEVEN
-// nameplates and EIGHT data-tab sections, never a card window. v0.20.0 (ADR 0035):
+// sections dropped data-tab with their nameplates, so this loop sees EIGHT
+// nameplates and NINE data-tab sections, never a card window. v0.20.0 (ADR 0035):
 // ONE of the SEVEN is CONDITIONAL (the Pinned nameplate and its card carry `pin-off`
 // while the pinned set answers NO ids, and app.css hides that class - show_tab's loop
 // never reads or writes it, ADR 0029's pip/pip-closed precedent kept for a tab that IS
 // an activity), so the loop counts the DOM and SIX or SEVEN are PAINTED, the pinned
-// half answering what the DB's OWN `pin list` says.
+// half answering what the DB's OWN `pin list` says. v0.22.0 (ADR 0037): the CRAFT-profit
+// tab is PERMANENT — an EMPTY ranking is a TRUTH its note counts, not a tab that may hide,
+// so it rides only `tab-off`; the loop sees EIGHT nameplates / NINE sections (measured by
+// grep off this tree — the honest census rides the era, as ADR 0036's class demands).
 // visibility is held by open_pip/close_pip alone (below): it floats OVER whatever
 // tab is already visible, and the tab machinery never hides or moves it.
 var active_tab = "overview";
@@ -670,6 +673,58 @@ async function unpinShown() {
 // count), and every gap names ITSELF (ADR 0004's no-invented-answers rule).
 // The click hands the door its id directly (the row's name button carries it);
 // typing an id into the field answers the same way. Both land in the SAME argv.
+// v0.22.0 (ADR 0037): the PROFIT row painter. It does NOT re-derive a single number:
+// cost/sell/profit copper + money words ALL arrive from the ONE door (the door rides the
+// SAME craft_cost tally the Recipes tab's TOTAL COST column shares, ADR 0032, and the
+// crafted live twin the price stage already wrote, ADR 0017/0023). Money cells ride the
+// frame's OWN money_cell (money in the cell, exact copper in the hover — ADR 0015's rule
+// kept); the name cell is the SAME `openrecipe` button shape carrying the row's OWN spell
+// id (one delegated handler, a profit row's name opens that entry's CARD window OVER
+// this tab — ADR 0014/0029 kept, never a second opener).
+function profit_row(one) {
+  return "<tr>"
+    + '<td class="col-job">' + chip_word(one.profession, "jobchip") + "</td>"
+    + '<td class="col-recipe"><button class="openrecipe" data-spell="' + esc(String(one.spell_id)) + '" type="button">' + esc(one.recipe_name || one.spell_id) + "</button></td>"
+    + '<td class="col-cooked">' + esc(one.crafted_name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
+    + '<td class="col-cost">' + money_cell(one.cost_money, one.cost_copper) + "</td>"
+    + '<td class="col-profit">' + money_cell(one.profit_money, one.profit_copper) + "</td>"
+    + "</tr>";
+}
+
+// THE CRAFT-PROFIT tab's read (v0.22.0, ADR 0037): the door needs a job word, so the
+// guard rides HERE (no job chosen: the note says so and ZERO requests and ZERO door
+// calls happen — ADR 0004's no-invented-answers half for the UI: an unasked door is
+// not asked from air). The answer is the door's OWN ranked JSON; the note counts EVERY
+// skip by name (the SIX `skipped` keys) so an empty table is a TRUTH about the job,
+// never a silent zero. The tab asks WITHOUT a bound (ADR 0028: the bound rides the
+// shell; the WHOLE ranked answer is shown and `shown` says so beside it).
+async function runCraftProfit() {
+  try {
+    document.getElementById("btn-profit-read").classList.add("running");
+    var word = document.getElementById("profit-profession").value;
+    if (word === "") {
+      set_note(document.getElementById("profit-note"), "choose a job first \u2014 the door answers ONE job word at a time (`craft-profit Blacksmithing`; `craft-profit First Aid` keeps its space on the whole-tail rule ADR 0009 set for live-search); ZERO requests are spent while no job is chosen, and an \u201cany job\u201d ranking is refused on the measure: the profitable rows today sit across EIGHT jobs (356 on the user's file, a census there said so), and mixing them into one table is a different question than the one the tab's OWN selector asks", true);
+      document.querySelector("#profit-hits tbody").innerHTML = "";
+      document.getElementById("btn-profit-read").classList.remove("running");
+      return;
+    }
+    var found = await cli_ok(["craft-profit", word]);
+    var rows = "";
+    for (var i = 0; i < found.rows.length; i = i + 1) {
+      rows = rows + profit_row(found.rows[i]);
+    }
+    document.querySelector("#profit-hits tbody").innerHTML = rows;
+    var sk = found.skipped;
+    var note = "ranked by profit DESC, spell id ASC on a tie (the recipe table answers DISTINCT spell ids, measured 1 240 rows / 1 240 ids, so a tie-break can never hide a row): the job answers `matching " + num(found.matching) + "` recipe rows \u2014 " + num(found.profitable) + " of them cost LESS than the live sell and ALL of them are shown (`shown " + num(found.shown) + "`; the tab asks WITHOUT a bound, ADR 0028's rule kept: a tab that bounds silently is a lie); money rides beside EVERY copper with the exact copper in the hover (ADR 0015/0032), and NOTHING was fetched at click: cost is the ONE craft_cost tally the Recipes tab's TOTAL COST column shares, sell is the crafted row's OWN live twin the price stage wrote once per copied record EVER (ADR 0017) \u2014 the Sync tab\u2019s Price button refreshes that layer and this tab only READS it";
+    note = note + " \u2014 the rest of the job cannot answer a profit and the counts say WHY, never a silent zero: " + num(sk.cost_incomplete) + " carry an INCOMPLETE material cost (some material has no live price — money answers ONLY a cost the WHOLE set of materials can price), " + num(sk.no_crafted_item) + " name NO crafted item (the set states an enchant as a slot effect, never an item in a bag), " + num(sk.crafted_no_auction) + " were checked and the AH offered NOTHING at the last ask, " + num(sk.crafted_not_fetched) + " never met the price stage (the TWO NULLs ride the stamps apart, ADR 0006's rule), " + num(sk.sell_below_cost) + " answer a sell that LOSES against the cost (the ask's OWN cut: materials must cost LESS), and " + num(sk.sell_equal_cost) + " answer a sell EXACTLY equal to it (\u201cless than\u201d refused by the ask's own words, counted honestly)";
+    set_note(document.getElementById("profit-note"), note, false);
+    document.getElementById("btn-profit-read").classList.remove("running");
+  } catch (problem) {
+    set_note(document.getElementById("profit-note"), problem.message, true);
+    document.getElementById("btn-profit-read").classList.remove("running");
+  }
+}
+
 async function runRecipeCard(from_click) {
   // v0.15.0 (ADR 0029): the card window is OPENED, not switched to - it floats
   // over the tab the click came from (ADR 0018's tab machinery never sees it:
@@ -1571,6 +1626,19 @@ document.getElementById("pinned-hits").addEventListener("click", function (event
 // PINNED rows are the recipes door's OWN rows, so their openers are the SAME
 // opener, never a copy of it. Anything else inside the table answers nothing.
 document.getElementById("pinned-hits").addEventListener("click", function (event) {
+  var node = event.target;
+  if (node.dataset.spell !== undefined) { runRecipeCard(node.dataset.spell); }
+});
+// v0.22.0 (ADR 0037): the PROFIT tab's read button lands the SAME cli_ok door the
+// cargo line takes (`craft-profit NAME` — a click and a `cargo run --` line stay
+// ONE code path, ADR 0014).
+document.getElementById("btn-profit-read").addEventListener("click", function () { runCraftProfit(); });
+// v0.22.0 (ADR 0037): the PROFIT table rides the SAME delegated handler shape with the
+// SAME class and the SAME landing as the recipes and pinned tables (a row's recipe
+// name carries its OWN spell id; the click fills the card door's id and the card
+// window floats OVER this tab — ADR 0029's word kept for a THIRD table, never a
+// second opener). Anything else inside the table answers nothing.
+document.getElementById("profit-hits").addEventListener("click", function (event) {
   var node = event.target;
   if (node.dataset.spell !== undefined) { runRecipeCard(node.dataset.spell); }
 });
