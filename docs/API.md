@@ -326,6 +326,52 @@ GET https://raw.githubusercontent.com/Nyte-fyre/ReagentRoute/main/data/{alchemy,
   file ETags, and the counts above are what the docs record — CI asserts only what it RUNS
   (ADR 0011's rule, kept in ADR 0021).
 
+## The NAME host — the THIRD source, the one that answers localized names (measured **2026-12-01**)
+
+`thewowdb.com` holds NO localized name ANYWHERE (measured FOUR ways the same day: `api/v1/de/item/25`
+answers 404 `unknown_version`, `api/v1/tooltip/de/item/25` answers 404 `Unknown version de`,
+`?locale=de` and `?lang=de` answer BYTE-IDENTICAL to the bare ask (the params are IGNORED), and
+`/de/wow-forever/item/…` answers 404). The second source that DOES name per record is
+[warcraftforever.com](https://warcraftforever.com) — the SDK-backed data host the app's own crawler
+now speaks ([ADR 0044](./DECISIONS/0044-a-german-item-name-is-a-stamped-local-copy-the-ask-paces-by-construction-and-the-switch-translates-only-authored-words.md)).
+
+```
+GET https://warcraftforever.com/api/data/v1/manifest                     # 758 B measured
+GET https://warcraftforever.com/api/data/v1/<dataset>/<locale>/items?ids=25,13889,39
+```
+
+* **The manifest names the CHANNELS and their dataset ids as VALUES**: `defaultChannel: live`,
+  `channels.live.datasets.items = gamedata-b20ef5233ec18307bab7` (build `1.60.1.71139`), EIGHT locales
+  (`enUS`, `deDE`, …), `limits.batch: 50`, `unavailable: quests/loot/npcs`. **The dataset id MOVES with
+  the game build**, so the stage reads it from the source EVERY run — a pinned id in the code would freeze
+  a dead path and ask nothing useful (the frame's OWN moving-fact rule, kept from a THIRD host).
+* **ONE ask carries AT MOST 50 ids** (`limits.batch: 50` measured in the manifest; the SDK refuses more),
+  so the WHOLE 19 258-row catalogue is ~386 asks, not 19 258 asks. The answer is
+  `{dataset, locale, coverage, source, data[], missingIds[]}` and every record carries **`nameLocale`**,
+  the source's OWN honesty marker: real German names measured live (id 25 → "Abgenutztes Kurzschwert",
+  13889 → "Roher Weißfschuppenlachs", 118 → "Schwacher Heiltrank" — the umlaut rides the wire).
+* **The corpus is PARTIAL, and that is a REAL state here**: a batch of 48 REAL catalogue ids answered
+  **31 records + 17 in `missingIds`** — an id the corpus has NO record for, so the tool marks it checked-gone
+  ONCE and never re-asks (the frame's OWN third-state law, ADR 0006's class re-rid as named / gone / never).
+  In THAT batch ZERO records fell back to `enUS` — but the shape still answers it (a `nameLocale` that is
+  NOT the asked locale means "the source states NO German half here"), so the tool stores the locale word
+  and NO German name and calls the state `fallback` rather than laundering an english name as a translation.
+* **Bad asks keep their own refusals:** an unknown locale answers 400 `invalid-options` ("Unsupported
+  dataset locale"), an unknown dataset answers 404 `not-found`, and a 404 on a DATASET PATH is the source
+  moving — the stage ERRS (rc 3) and NEVER launders a whole-path refusal into per-record checked-gone stamps.
+* **NO rate-limit headers AT ALL** (measured headers: `content-type`, `cache-control: immutable`, ZERO
+  `x-ratelimit-*` and no `Retry-After`) — and cache-immutable content cannot be revalidated, so a conditional
+  GET buys nothing here. THE PACING LAW FOR THIS HOST IS BY CONSTRUCTION, not by hope: one ask per 50-id
+  batch and ONE ask per record EVER (the stamped copy DRAINS the queue — measured: an identical second
+  press pays `requests 0`). Copying the first host's "two requests per second past the headroom" schedule
+  onto this host would be a claim about a wire it never sent (ADR 0011: the docs and CI state what is TRUE).
+
+Everything the tool writes from this host is a COPY this DB owns (`name_de` + `name_de_locale` +
+its TWO stamps, schema `9`'s FOUR additive columns) and every later read is local — the doors
+(`search` / `stats` / `fish` / `craft-profit` / `recipe` / `item --cached`) spend ZERO requests, and
+the ONLY reach that ever asks is `sync --stage names` (or the Sync tab's OWN `Names: copy the German
+names` button).
+
 ## Terms (we comply)
 
 * Free for any project, including commercial.

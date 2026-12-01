@@ -134,3 +134,5 @@ the PINNED table `table.pinned-hits` is JOINED to the recipes table's rules and 
 its cells cannot drift about a row. The era grew the trio's OWN id pass (`collect_spell_ids`) because `collect_ids`
 names the ITEM namespace in its usage words — the two namespaces stay APART (`watch` = item ids feeding a CRAWL,
 `pin` = spell ids feeding a DRAW, measured 651 of 1 240 spell ids landing on an item row, only 20 of them `Recipe`).
+
+**GROWN AT v0.29.0 ([ADR 0044](./0044-a-german-item-name-is-a-stamped-local-copy-the-ask-paces-by-construction-and-the-switch-translates-only-authored-words.md)):** ONE reader every door shares — `name_half_of` — answers the value plus a STATE word, and the row echo grew WITH its readers in the same commit (`Hit`+`name_de`/`name_de_state`, `Extreme`, `FishRow`, `ProfitRow.crafted_name_de/_state`, `RecipeRow.crafted_name_de/_state`, the card’s FOUR `name_de*` parts at ALL FOUR assembly sites); the honest shape echo kept: BOTH keys ride on EVERY rc-0 answer even where nothing is stated (`null` + `never`).

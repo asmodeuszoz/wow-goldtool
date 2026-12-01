@@ -251,3 +251,5 @@ so a row's learned answer CANNOT disagree between the two surfaces (reject list 
 landed INSIDE the name cell WITHOUT touching the opener (app.js `openrecipe` occurrences PUT 4, the delegated handler
 PUT, `skill_required` occurrences in db.rs PUT), and the card's OWN `skill N` chip is the SAME machinery the profit
 row's chip rode (the `#recipe-card .skillchip` size rule PUT) — ONE answer, THREE painters, ZERO copies.
+
+**GROWN AT v0.29.0 ([ADR 0044](./0044-a-german-item-name-is-a-stamped-local-copy-the-ask-paces-by-construction-and-the-switch-translates-only-authored-words.md)):** the no-invented-facts / no-silent-zero law re-rides at the WORD and NAME layers — the app AUTHORS its own UI words in both languages (NINE en↔de pairs) and NEVER machine-translates; a language code the app has NO authored words for REFUSES (`lang set fr` rc `2` 177 B naming the unauthored code, measured), a German PROFESSION word would be a claim about the GAME so it is refused and said so; an item name the source never stated keeps english BESIDE a state chip naming WHY (never a blank, never a guessed translation); and every absence is COUNTED by name (the FIVE-state name census).

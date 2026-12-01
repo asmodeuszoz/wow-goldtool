@@ -187,3 +187,5 @@ commit grew the Status FRONT (front `v0.24.0` — a math-change era still names 
 and demoted the whole v0.23.0 front WORD-FOR-WORD into the `Before it` chain, ONE edit point at the head; the
 frame census rode honest (index.html 392→397 because the profit table GREW a column — the census numbers ride the
 window, not the guess, and the profit header `profit (live, after cut)` says WHICH table the net numbers belong to).
+
+**GROWN AT v0.29.0 ([ADR 0044](./0044-a-german-item-name-is-a-stamped-local-copy-the-ask-paces-by-construction-and-the-switch-translates-only-authored-words.md)):** the front names **v0.29.0** ONCE beside a ladder whose TOP row is `v0.29.0` (AGREE — this ADR’s front half alive the EIGHTH time), the front grew the SAME breath the ladder row did, and the VOICE law was measured WHERE it ships: **ZERO “user” words file-wide** (136 lines / 27 rows).

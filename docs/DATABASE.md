@@ -28,6 +28,13 @@ from v0.9.6 by ADR 0017's producer), v1..v6 THIS build's stamp pair — `price_n
 `price_now_missing_at INTEGER` (ADR 0017: the price refresh stage's own three states) — and
 v1..v7 the v0.10.0's `CREATE TABLE recipe` + `CREATE INDEX recipe__crafted` (ADR 0021: one
 table, two doors — the dataset's rows arrive where a refusal would throw away a 19 258-row
+ THIS build adds an EIGHTH stale shape (v0.29.0, ADR 0044): a file saying `8` migrates to `9` through
+`SQL_MIGRATE_TO_V9` — FOUR additive `ALTER … ADD COLUMN` lines (`name_de`, `name_de_locale`,
+`name_de_at`, `name_de_missing_at`), so the catalogue, its stamps and its cursors keep their
+meaning across the hop and a 19 258-row file is NEVER thrown away on the excuse of a schema
+bump (the frame's OWN migration-chain law re-rid, not a new one). Measured BEFORE the hop existed:
+the new binary refused the user's OWN file shape with `database on disk uses schema 8, this build
+wants 9; delete the file to rebuild it` — and the hop answers that refusal in place, ZERO rows lost.
 catalogue on the excuse of a schema bump), with the `meta` stamp moving to `8` in the same
 breath (measured pre-tag on a schema-7 scratch copy: the table + index land, rows intact,
 a SECOND open re-migrates NOTHING). Refusing any file would throw
@@ -47,7 +54,7 @@ See [ADR 0006](./DECISIONS/0006-checked-missing-third-state.md),
 [ADR 0016](./DECISIONS/0016-the-price-homes.md) and
 [ADR 0021](./DECISIONS/0021-the-recipe-doors.md).
 
-## Schema (`schema_version = 8`)
+## Schema (`schema_version = 9` — v0.29.0's hop, FOUR additive columns)
 
 ```sql
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
@@ -84,6 +91,10 @@ CREATE TABLE item (
   price_trend_normal INTEGER,       --   homes reserved (no vendor-buy door/key, no trend door)
   price_now_at INTEGER,             -- the price refresh asked the LIVE door at this time (v0.9.6)
   price_now_missing_at INTEGER,     -- or checked: the AH offered NOTHING now (fields.price NULL)
+  name_de TEXT,                     -- v0.29.0 (ADR 0044): the STAMPED German-name COPY
+  name_de_locale TEXT,              --   the name host stated ONCE (its OWN `nameLocale` word rides
+  name_de_at INTEGER,               --   as the honesty marker: an english fallback carries the english
+  name_de_missing_at INTEGER,       --   word and NO German name) + the named stamp + the checked-gone
   raw_json TEXT                     -- verbatim detail payload, forward-compatible
 );
 
@@ -350,6 +361,8 @@ revalidation state per page under a key convention:
 | `list-page-<n>-count` | the page's `count` | the crawl keeps `total` honest across `304`s |
 | `recipe_etag_<file>` | last ETag of that recipe FILE | v0.10.0 (ADR 0021): the SECOND source's conditional GETs, one key per file (`alchemy_recipes.json` .. `tailoring_recipes.json`); a re-pull sends it back as `If-None-Match`, pays a real `304` and writes NOTHING |
 | `pin_recipe_<spell_id>` | the added-at stamp (an epoch SECOND, like `watch`'s `added_at`) | v0.20.0 (ADR 0035): the PIN — a user keeps a recipe. ONE key per pinned recipe, the key NAMES the row it pins (built by `pin_key` from the ONE `PIN_PREFIX` const, the id tail starting at `substr(key, 12)` = the prefix's 11 chars + 1); `pin add` writes it through `SQL_SET_META`'s upsert PUT — the SAME door the ETag and cursor writers already use — so re-pinning REFRESHES the stamp instead of doubling a key (`meta`'s PRIMARY KEY keeps doubling out of reach, measured: 35 B rc `0`, ONE row for that id, its value the NEW stamp). ZERO schema line, ZERO new table, ZERO new column: a per-record stamp on ONE key is ALREADY this table's vocabulary (the row above, `schema_version` beside it) |
+| `ui_language` | v0.29.0 (ADR 0044): the UI LANGUAGE — ONE key, stated by `lang set en|de`, read by EVERY painter at paint time. UNSET answers `language null` + `stated false` and the english words ride, said so (the app NEVER guesses a language from air, and `lang set fr` REFUSES with a usage error naming the unauthored code: a code the app has NO authored words for would make the switch claim words it never wrote). The WORDS it switches between are the app's OWN vocabulary (`T` in app.js, NINE authored en↔de pairs) — the app AUTHORS its UI words in both languages, it does NOT machine-translate, and the settings note COUNTS the unauthored labels by name (a NAMED gap, never a guessed word) |
+| `trans_de_<item_id>` | v0.29.0 (ADR 0044): the USER's stated German name for a row — the frame's OWN meta-key class (`pin_recipe_`/`fish_zone_`'s twin: the key NAMES the row it speaks of, built from the ONE `TRANSLATION_PREFIX`, the id tail read at `substr(key, 10)` = the 9-char prefix + 1). SET guarded by the row guard (`SQL_NAME_ROW_OF`, the twin of `pin add`'s and `fish-zone set`'s — an id with NO live row answers rc `4` 136 B, an ORPHAN written earlier is COUNTED by name, never laundered into a row); it rides OVER the fetched copy (merge-last, ADR 0035's law restated where the two layers meet) and the state word `stated` says WHICH half answered. NOTE the era's OWN naming slip: the key class was FIRST censed as `name_de_<id>`, which COLLIDED with the new column's name — the override moved to its OWN word FORWARD (the era's first code commit keeps its words in history at `4f6828d`, never silently rewritten), and the reader's `substr` offsets had to move WITH it (measured: the 9-char key read with 8-char offsets answered a SILENT `stated 0` for a fact the setter had just written — the class ADR 0039 refuses) |
 
 The PINNED draw reads that key set LOCALLY (ZERO requests, ZERO crawl): `pin list` answers the ids the
 keys NAME, in the DB's OWN NUMERIC order — `SQL_PINS_OF` asks an EXACT prefix test `substr(key, 1, 11) = ?`
@@ -652,6 +665,59 @@ not merely under-reach, it MIS-attaches (716 `Recipe`-typed rows all carry copie
 of them are named `Recipe:*`, and only 250 items anywhere are). No invented name, id or chip
 anywhere on this path (ADR 0004's no-invented-answers rule again).
 
+
+## The German-name layer (v0.29.0, ADR 0044) — the SOURCE answered ONCE and the copy rides FOREVER
+
+Two hosts, two truths (measured 2026-12-01, both named): thewowdb.com holds NO localized
+name ANYWHERE (its `de` paths answer 404 `unknown_version` / `Unknown version de`, its
+`?locale=de` and `?lang=de` params are IGNORED and answer BYTE-IDENTICAL to the bare ask, and
+the file itself keeps it true: 19 258 item names ALL pure ASCII, ZERO non-ASCII bytes, 4 602
+tooltip copies ZERO umlaut, the row's only name halves `name`/`name_lc`, `raw_json` the 14-key
+set with no locale key) — while warcraftforever.com DOES answer per record: `/api/data/v1/manifest`
+(`defaultChannel: live`, `datasets.items = gamedata-…` a MOVING id read from the source every run,
+NEVER baked into the code, `limits.batch: 50`) and `/api/data/v1/<dataset>/deDE/items?ids=` (at most
+FIFTY ids) answers `nameLocale` PER record with REAL German names (measured: id 25 → "Abgenutztes
+Kurzschwert", 13889 → "Roher Weißfschuppenlachs", 118 → "Schwacher Heiltrank"). The corpus is
+PARTIAL, and that is a REAL state here, not a formality: one live 48-id batch of REAL catalogue ids
+answered 31 records + 17 in `missingIds`.
+
+- **The queue (`SQL_PENDING_NAME`)**: a LIVE row (`deleted_at IS NULL` — ADR 0010 buries tombstones
+  from every read AND from the crawl), NOT a user-made row (`manual_at IS NULL` — upstream has no
+  such id, asking would spend a request about NOTHING and stamp a state about a fact upstream never
+  stated: the icons/tooltip queues' OWN rule), and NEITHER named NOR seen-missing. So the TWO stamps
+  DRAIN: `name_de_at` (named) and `name_de_missing_at` (checked-gone) both leave the row pending-false,
+  each id is asked AT MOST ONCE EVER, and the whole catalogue is ~386 asks for 19 258 rows (ONE ask
+  per FIFTY records) rather than 19 258 asks. The targeted walk (`--ids`) drains on the SAME law, in
+  SQL AND in the reader (`name_stamped_of`) — measured: an identical second press answers `requests 0`.
+- **THE row guard is NOT `has_row_of_id`** (measured defect, fixed FORWARD inside the era): the era's
+  first targeted shape asked ids the DB does not HOLD and the mark UPSERT INVENTED name-less rows
+  (a scratch copy grew 19 258 → 19 260 rows with TWO `name IS NULL`); the guard is
+  `SQL_NAME_ROW_OF` (`id = ? AND deleted_at IS NULL AND manual_at IS NULL`), asked BEFORE the wire —
+  measured after: `--ids 999999` answers `requests 0`, the file keeps 19 258 rows and ZERO `name IS NULL`.
+- **THREE write states, all honest:** a `nameLocale: deDE` record writes the German value + the locale
+  word + the named stamp; a record the source answered with its ENGLISH locale writes the english word
+  and NO German name (state `fallback` — the app never calls that half a translation, and the UI says
+  WHY english rides beside it); an id in `missingIds` writes the checked-gone stamp. A 404 on a DATASET
+  path ERRS (rc 3, network): a whole-path refusal NEVER launders into per-record checked-gone stamps.
+- **ONE reader every door shares: `name_half_of`** — the fetched copy with the USER's stated override
+  riding OVER it (merge-last, ADR 0035's OWN law restated where the two layers meet), answering the
+  value plus a STATE word `copy` / `stated` / `fallback` / `gone` / `never`. The row doors echo BOTH
+  halves (`name_de` + `name_de_state`) on EVERY rc-0 answer even where nothing is stated (`null` +
+  `never`), and the card echoes FOUR (`name_de` / `name_de_locale` / `name_de_state` / `name_de_at`).
+- **The census `lang get` answers is a PARTITION over the live rows (FIVE states, ADR 0039's counter
+  class re-rid):** `de_copies` (locale word `deDE`) + `fallback` (a stamp whose locale word is NOT
+  `deDE`, the NULL-locale half included — an ask that happened and named no German locale, so
+  calling it `never` would claim an unasked record as the reason english rides) + `gone` + `never`
+  (never asked AND askable) + `unaskable` (a live row this DB MADE ITSELF, which the stage will NEVER
+  ask about — calling it `never` would promise a copy that can never come). Measured on a fresh mirror:
+  `2 + 1 + 1 + 2 + 1 = 7 live rows`; the same key words ride the note the SETTINGS tab paints.
+
+ZERO door asks at a click: `search`/`stats`/`fish`/`craft-profit`/`recipe`/`item --cached` answer
+from these columns and the meta key, and the ONLY thing that ever asks the name host is
+`sync --stage names` (the CLI) or `btn-sync-names` (the Sync tab's OWN button, riding the frame's
+`runSync(stage)` chunk loop at the host's OWN 50-id batch ceiling). `pull-all` stays PUT — folding a
+SECOND host's ~386 asks into ONE click the ask never named is said so as a FORWARD option, not
+laundered into now.
 
 ## Query recipes
 

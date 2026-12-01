@@ -229,3 +229,5 @@ ONE era: door DATA first (commit 1: fee fields + `fee_killed`), UI PAINT second 
 + the net headers) — a column PAINTED from a re-derived number, or a fee ANSWERED but hidden from the tab, is the
 SAME lie this ADR refused for half-dead tabs, both directions (the profit table's PERMANENT truth rode PUT beside
 the new column — `show_tab` 2/7/2 word-for-word).
+
+**GROWN AT v0.29.0 ([ADR 0044](./0044-a-german-item-name-is-a-stamped-local-copy-the-ask-paces-by-construction-and-the-switch-translates-only-authored-words.md)):** the four-halves frame is GROWN honestly, not laundered: a NEW nameplate IS a new reach, so the census MOVES — nameplates 8 → 9 and `data-tab=` 17 → 19 (ONE nameplate button AND ONE section); the NAMES reach is a STAGE button inside the existing Sync section, so it grew NO nameplate. The frame keeps its OWN half: the settings tab owns TWO LOCAL facts (the language key + the census), ZERO stored upstream fact moved.

@@ -5,17 +5,24 @@ Forever** from the free [TheWoWDB](https://thewowdb.com/developers) JSON API and
 it in a local **SQLite** database, so browsing, filtering, searching and price-checking
 items works offline.
 
-Status: **v0.28.0 — the PROFIT table answers TWO families in their OWN shapes: CRAFTED rows ride SIX columns with their materials cost, CAUGHT rows ride FIVE without one.**
-Pick one of the EIGHT jobs, rank ACROSS all eight (`--all` — every row names its OWN
-job), or rank the FISHING stack: each family's table NAMES its OWN columns — the CRAFT
-table carries `materials · live cost` beside its money, the FISHING table has NO cost
-column at ALL (caught rows have NO materials, and an absent column IS the truth), every
-fishing row carries the ZONE (a local fact stated with `fish-zone set/list/drop` — the
-DB's OWN tooltip copies name no zones anywhere, and no door upstream ever did, measured;
-missing zones ride a NAMED counter and an honest word, NEVER an invented one), the live
-sell beside the AUCTION HOUSE'S 5% fee (INTEGER copper, the cut is the game's LAW), and
-the NET you actually get. Icons, money words and skill chips ride beside them from the
-DB's OWN copies: these doors spend ZERO requests.
+Status: **v0.29.0 — a SETTINGS tab switches the app's words between English and Deutsch, and item names answer in the selected language WHERE this DB OWNS a German copy.**
+Pick `English` or `Deutsch (German)` in the settings tab: the app's OWN labels re-paint
+(`Übersicht`, `Suche`, `Beruf`, `Rezept`… — the app AUTHORS its UI words in both languages,
+it NEVER machine-translates, and an un-authored label keeps english, counted by name beside
+the switch), and every item door answers its GERMAN half where the file holds one — a name
+the second host stated ONCE and this DB now STAMPS (`name_de` + its locale marker + its two
+stamps, schema `9`), so a row shows "Abgenutztes Kurzschwert" instead of "Worn Shortsword"
+and NOTHING is fetched at a click. A row with no German half keeps its english name BESIDE a
+state word naming WHY (the source fell back to english / the name corpus holds no record for
+that id / never asked yet): the app NEVER invents a translation. The ONE reach that ever
+asks the name host is the Sync tab's `Names: copy the German names` button (the host's OWN
+50-id batch ceiling, and the stamped copy DRAINS the queue — each record is asked AT MOST
+ONCE EVER, so the whole catalogue is ~386 asks for 19 258 rows, not 19 258 asks, and a
+second press pays ZERO). The ZONES of fishing rows still ride as local stated facts
+(`fish-zone set/list/drop`) with their NAMED counters, the CRAFT family still answers SIX
+columns and the FISHING family FIVE (an absent column IS the truth), and icons, money words,
+skill chips and the stamped live price twin all ride from the DB's OWN copies: these doors
+spend ZERO requests.
 The full audit trail of every release lives in [CHANGELOG.md](./CHANGELOG.md), the dated
 narrative in [docs/DEVLOG.md](./docs/DEVLOG.md), the measurement ladder in
 [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) and the decision records in
@@ -39,6 +46,7 @@ highest damage per second, most expensive vendor sell…).
 
 | Milestone | One short summary of what changed | State |
 | --------- | ----------------------------------- | ----- |
+| `v0.29.0` | a SETTINGS tab switches English ⇄ Deutsch over the app's OWN authored vocabulary, and item names answer their GERMAN half where this DB stamps one (`name_de` + locale marker + two stamps, schema hop v8→v9): the name stage asks the second host in 50-id batches ONCE PER RECORD EVER (the copy drains the queue — a second press pays ZERO asks), every door only READS, and an absent half keeps english beside a state word naming WHY — the app never machine-translates and never invents a name | done |
 | `v0.28.0` | the FISHING ranking sheds the MATERIALS-COST column (a ranked table's shape names its OWN family's columns: caught rows have no materials, an absent column is the truth), the fishing rows ride their OWN FIVE-column table beside the craft table's SIX, and the profit tab clears whichever family it did not answer | done |
 | `v0.27.0` | the PROFIT table gains the FISHING family: `fish` ranks the RAW stack by the NET you get (live sell − the AH's 5% fee, cost CAUGHT not crafted), `fish-zone` states WHERE you cast as a local fact (the catalogue's own copies name no zones — measured, counted by name, never invented), and the profit tab's TENTH option rides both | done |
 | `v0.25.0` | the PROFIT feature ships its THREE deferred items: `--all` ranks across the EIGHT jobs (every row names its OWN job), `--icons` rides the DB's own icon bytes (ZERO GETs added), and the profit tab pins its shown rows through the ONE generalized pin machinery | done |
