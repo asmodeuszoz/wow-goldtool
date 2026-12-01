@@ -9,7 +9,7 @@ use crate::errors::AppError;
 use crate::errors::AppResult;
 use crate::errors::ErrorKind;
 
-use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, has_row_of_id, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, RefreshTally, SyncState, unix_now};
+use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
 
 use crate::query::{Filter, Hit, empty_filter, search, count_matching};
 use crate::stats::{coverage, by_quality, cheapest, priciest, Coverage, QualityStat, Extreme};
@@ -27,7 +27,7 @@ use std::env::set_var;
 /// What the CLI can answer. Keeping the list here means an unknown verb becomes a
 /// usage error that names what the user actually typed.
 pub fn usage_text() -> String {
-    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
+    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
 }
 
 /// The verbs of one invocation plus its flags. Unknown flags are kept rather than
@@ -446,6 +446,160 @@ pub fn json_profit(rows: Vec<ProfitRow>) -> String {
         Err(_) => "[]".to_string(),
         Ok(text) => text,
     }
+}
+
+pub fn json_fish(rows: Vec<FishRow>) -> String {
+    match to_string(&rows) {
+        Err(_) => "[]".to_string(),
+        Ok(text) => text,
+    }
+}
+
+/// v0.27.0 (ADR 0042): THE FISHING door — LOCAL, ZERO requests (sell rides the stamped
+/// live twin ADR 0017 fetched once per copied record EVER; icons ride the icon stage's
+/// OWN copies; the zone rides the v0.8.0 manual layer's ONE rule via `set-item ID
+/// fish_zone=...` — there is NO new zone door: the generic FIELD=VALUE machinery of
+/// set-item ALREADY answers it, ADR 0014's ONE code path). The door takes NO words
+/// (the stack is the WHOLE answer; words rc 2 says so); an EMPTY stack answers rc 4
+/// like every filter of the frame (ADR 0025: a filter launders NOTHING). Counters NAME
+/// every state (ADR 0039's class): `no_live_sell` waits for the price stage; `zones`
+/// names stated vs missing — the app NEVER fabricates a zone (measured this era: the
+/// DB's 21 raw copies hold ZERO zone words, upstream's FOUR doors hold none either).
+pub fn cmd_fish(inv: &Invocation) -> AppResult<String> {
+    if inv.words.len() > 0 {
+        return Err(AppError::usage("fish answers the WHOLE stack — no words wanted: `fish`, `fish --limit 3`, `fish --icons` (zone FACTS ride `fish-zone SET ID \"where you cast\"`)".to_string()));
+    }
+    let conn: Connection = match open_at(inv) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let tally: FishTally = match fish_profit(&conn, inv.icons, inv.limit, inv.offset) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    if tally.matching == 0 && tally.zone_orphan == 0 {
+        return Err(AppError::not_found("no row is part of the RAW stack (name `Raw ...`) and no fish-zone fact is stated: run sync --stage list to fill the catalogue, or state one with fish-zone SET ID \"where you cast\" (ADR 0021's half for the crawl side)".to_string()));
+    }
+    let mut parts: Vec<String> = [].to_vec();
+    parts.push(fragment("matching".to_string(), format!("{}", tally.matching)));
+    parts.push(fragment("listed".to_string(), format!("{}", tally.listed)));
+    parts.push(fragment("shown".to_string(), format!("{}", tally.shown)));
+    let mut cut: Vec<String> = [].to_vec();
+    cut.push(fragment("no_live_sell".to_string(), format!("{}", tally.no_live_sell)));
+    cut.push(fragment("zone_orphan".to_string(), format!("{}", tally.zone_orphan)));
+    parts.push(fragment("skipped".to_string(), object(cut)));
+    let mut zparts: Vec<String> = [].to_vec();
+    zparts.push(fragment("stated".to_string(), format!("{}", tally.zone_stated)));
+    zparts.push(fragment("missing".to_string(), format!("{}", tally.zone_missing)));
+    parts.push(fragment("zones".to_string(), object(zparts)));
+    parts.push(fragment("rows".to_string(), json_fish(tally.rows.clone())));
+    return Ok(object(parts));
+}
+
+/// v0.27.0 (ADR 0042): the ZONE fact door — ADR 0035's meta-key class re-rid
+/// (`fish_zone_<item_id>`, the `pin_recipe_` shape). SET guards the id against the
+/// ITEM rows (`has_row_of_id`, the twin of the `pin add` row-guard: a fact about a
+/// row that isn't there is REFUSED, never orphaned into air — though an orphan key
+/// written earlier is still COUNTED by name at the fish door). LIST answers the
+/// stated set; DROP rides the PIN's OWN delete machinery. set-item REFUSED this
+/// field (measured: `fish_zone is not editable (name, quality...)`) — v0.8.0's
+/// editable set is column-shaped facts; a zone is a LOCAL KEY, the PIN's class.
+pub fn cmd_fish_zone(inv: &Invocation) -> AppResult<String> {
+    if inv.words.len() < 1 {
+        return Err(AppError::usage("fish-zone wants list | set ID \"where you cast\" | drop ID".to_string()));
+    }
+    let head: String = inv.words[0].clone();
+    let conn: Connection = match open_at(inv) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    match head == "list" {
+        true => {
+            let stated: Vec<(i64, String)> = match fish_zones_of(&conn) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            };
+            let mut parts: Vec<String> = [].to_vec();
+            parts.push(fragment("stated".to_string(), format!("{}", stated.len())));
+            let mut items: Vec<String> = [].to_vec();
+            for pair in stated.clone() {
+                let mut one: Vec<String> = [].to_vec();
+                one.push(fragment("item_id".to_string(), format!("{}", pair.0)));
+                one.push(fragment("zone".to_string(), json_text(pair.1.clone())));
+                items.push(object(one));
+            }
+            let mut joined: String = "[".to_string();
+            let mut first_item: bool = true;
+            for item in items.clone() {
+                match first_item {
+                    true => first_item = false,
+                    false => joined = joined + ",",
+                };
+                joined = format!("{}{}", joined, item);
+            }
+            joined = joined + "]";
+            parts.push(fragment("zones".to_string(), joined));
+            return Ok(object(parts));
+        },
+        false => {},
+    };
+    match head == "set" {
+        true => {
+            if inv.words.len() < 3 {
+                return Err(AppError::usage("fish-zone set wants an item id and the zone words: fish-zone set 6289 \"Stranglethorn Vale\"".to_string()));
+            }
+            let asked: Option<i64> = as_int(inv.words[1].clone());
+            match asked {
+                None => return Err(AppError::usage(format!("fish-zone set wants a numeric item id, got {}", inv.words[1]))),
+                Some(item_id) => {
+                    let mut rest: Vec<String> = [].to_vec();
+                    let mut index: usize = 2;
+                    while index < inv.words.len() {
+                        rest.push(inv.words[index].clone());
+                        index = index + 1;
+                    }
+                    let zone: String = join_tail(rest);
+                    match has_row_of_id(&conn, item_id) {
+                        Err(problem) => return Err(problem),
+                        Ok(false) => return Err(AppError::not_found("no item row to state a zone for: the id names nothing this DB holds (add-item first, or sync --stage list to fill the catalogue)".to_string())),
+                        Ok(true) => match meta_set(&conn, fish_zone_key(item_id), zone.clone()) {
+                            Err(problem) => return Err(problem),
+                            Ok(_) => {
+                                let mut parts: Vec<String> = [].to_vec();
+                                parts.push(fragment("item_id".to_string(), format!("{}", item_id)));
+                                parts.push(fragment("zone".to_string(), json_text(zone)));
+                                parts.push(fragment("stated".to_string(), "true".to_string()));
+                                return Ok(object(parts));
+                            },
+                        },
+                    };
+                },
+            };
+        },
+        false => {},
+    };
+    match head == "drop" {
+        true => {
+            if inv.words.len() < 2 {
+                return Err(AppError::usage("fish-zone drop wants an item id: fish-zone drop 6289".to_string()));
+            }
+            let asked: Option<i64> = as_int(inv.words[1].clone());
+            match asked {
+                None => return Err(AppError::usage(format!("fish-zone drop wants a numeric item id, got {}", inv.words[1]))),
+                Some(item_id) => match fish_zone_drop(&conn, item_id) {
+                    Err(problem) => return Err(problem),
+                    Ok(dropped) => {
+                        let mut parts: Vec<String> = [].to_vec();
+                        parts.push(fragment("item_id".to_string(), format!("{}", item_id)));
+                        parts.push(fragment("dropped".to_string(), format!("{}", dropped)));
+                        return Ok(object(parts));
+                    },
+                },
+            };
+        },
+        false => {},
+    };
+    return Err(AppError::usage("fish-zone wants list | set ID \"where you cast\" | drop ID".to_string()));
 }
 
 /// THE RECIPE CARD door (v0.12.0, ADR 0025): ONE entry of the fetched set, LOCAL,
@@ -1856,6 +2010,8 @@ pub fn dispatch(inv: Invocation) -> AppResult<String> {
     if inv.verb == "refresh-twins" { return cmd_refresh_twins(&inv); }
     if inv.verb == "recipes" { return cmd_recipes(&inv); }
     if inv.verb == "craft-profit" { return cmd_craft_profit(&inv); }
+    if inv.verb == "fish" { return cmd_fish(&inv); }
+    if inv.verb == "fish-zone" { return cmd_fish_zone(&inv); }
     if inv.verb == "recipe" { return cmd_recipe(&inv); }
     if inv.verb == "help" {
         eprintln!("{}", usage_text());

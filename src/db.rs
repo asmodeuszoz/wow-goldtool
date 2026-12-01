@@ -3353,6 +3353,281 @@ pub fn craft_profit(conn: &Connection, job: String, all: bool, with_icons: bool,
     return Ok(tally);
 }
 
+/// v0.27.0 (ADR 0042): the FISHING family on the profit table. The stack is the DB's OWN
+/// naming law (`name_lc LIKE 'raw %'` = the RAW stack) UNION'd with every row the USER
+/// stated a `fish_zone` fact for — the manual layer's ONE rule from v0.8.0 rides (the
+/// stored JSON, merge LAST), and the zone is PARSED at answer time: ZERO new column,
+/// ZERO schema hop. Zone facts EXIST NOWHERE else, MEASURED this era (all 21 raw tooltip
+/// copies in the user's file are FETCHED and state ZERO zone words; raw_json is the
+/// measured 28-key set; upstream's OWN door surface re-measured STILL FOUR — a zone
+/// endpoint 404s): the door NEVER fabricates a zone, and `zone_missing` NAMES the
+/// absence (ADR 0025's no-invented-answers class beside ADR 0039's named-counter class).
+/// Sell rides the stamped live twin (ADR 0017, ZERO fetches at the door); fee = sell * 5
+/// / 100 INTEGER floor (ADR 0039's law byte-for-byte); profit is the NET you GET with
+/// COST ZERO — fish are CAUGHT, not crafted: the reagent half never rides and the UI
+/// paints its OWN WORD in the cost cell (money beside EVERY copper UNMOVED — "nothing"
+/// is a word, never a 0c laundered lie). The rank rides the SAME key LAW craft_profit
+/// answers (profit DESC / id ASC on a tie — ids DISTINCT by construction); said so
+/// honestly: the LAW is re-rid over a DIFFERENT row shape, not one shared loop.
+pub const SQL_FISH_STACK: &str = "SELECT id, name, price_min_now, price_now_at FROM item WHERE deleted_at IS NULL AND name_lc LIKE 'raw %'";
+pub const SQL_FISH_ZONE_KEYS: &str = "SELECT key, value, substr(key, 11) FROM meta WHERE substr(key, 1, 10) = ? ORDER BY CAST(substr(key, 11) AS INTEGER) ASC";
+pub const SQL_FISH_ZONE_ROW: &str = "SELECT id, name, price_min_now, price_now_at FROM item WHERE deleted_at IS NULL AND id = ? ";
+
+pub const FISH_ZONE_PREFIX: &str = "fish_zone_";
+
+pub fn fish_zone_key(item_id: i64) -> String {
+    return format!("{}{}", FISH_ZONE_PREFIX.to_string(), item_id);
+}
+
+/// A stated fish-zone fact whose id has NO row (or a BURIED row) is an ORPHAN: the
+/// key exists, the row does not. `fish_zones_of` reads the KEYS (the tombstone guard
+/// rides the ROW read, SQL_FISH_ZONE_ROW); fish_profit counts the orphans by NAME —
+/// a fact about a row that is not there never launders into a row from air (ADR 0025).
+pub fn fish_zones_of(conn: &Connection) -> AppResult<Vec<(i64, String)>> {
+    let mut stmt = match conn.prepare(SQL_FISH_ZONE_KEYS) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut bounds: Vec<Value> = [].to_vec();
+    bounds.push(Value::Text(FISH_ZONE_PREFIX.to_string()));
+    struct RawFishZone {
+        key: String,
+        zone: Option<String>,
+        id_text: Option<String>,
+    }
+    let mapped = match stmt.query_map(params_from_iter(bounds), |row|
+        Ok(RawFishZone {
+            key: row.get(0)?,
+            zone: row.get(1)?,
+            id_text: row.get(2)?,
+        })
+    ) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut out: Vec<(i64, String)> = [].to_vec();
+    for item in mapped {
+        match item {
+            Err(problem) => return Err(AppError::db(format!("{}", problem))),
+            Ok(raw) => {
+                match raw.id_text {
+                    None => return Err(AppError::decode(format!("a fish-zone key carries no id tail the writer described: {}", raw.key))),
+                    Some(tail) => match tail.parse() {
+                        Err(_) => return Err(AppError::decode(format!("a fish-zone key's id tail is not a number the writer described: {}", raw.key))),
+                        Ok(number) => match raw.zone {
+                            None => return Err(AppError::decode(format!("a fish-zone key carries no zone text the writer described: {}", raw.key))),
+                            Some(cast_where) => out.push((number, cast_where.clone())),
+                        },
+                    },
+                }
+            },
+        }
+    }
+    return Ok(out);
+}
+
+/// DROP rides the PIN's OWN delete SQL (ONE machinery, ADR 0035's key class re-rid):
+/// `fish_zone_drop` deletes exactly the one key the id names.
+pub fn fish_zone_drop(conn: &Connection, item_id: i64) -> AppResult<usize> {
+    let mut single: Vec<Value> = [].to_vec();
+    single.push(Value::Text(fish_zone_key(item_id)));
+    return bind_sql(conn, SQL_PIN_DROP, single, 1);
+}
+
+#[derive(Serialize, Clone)]
+pub struct FishRow {
+    pub item_id: i64,
+    pub name: String,
+    pub zone: Option<String>,
+    pub sell_copper: i64,
+    pub sell_money: String,
+    pub fee_copper: i64,
+    pub fee_money: String,
+    pub profit_copper: i64,
+    pub profit_money: String,
+    pub live_at: Option<i64>,
+    pub icon_b64: Option<String>,
+    pub icon_at: Option<i64>,
+    pub icon_missing_at: Option<i64>,
+}
+
+#[derive(Serialize, Clone)]
+pub struct FishTally {
+    pub matching: i64,
+    pub listed: i64,
+    pub shown: i64,
+    pub no_live_sell: i64,
+    pub zone_stated: i64,
+    pub zone_missing: i64,
+    pub zone_orphan: i64,
+    pub rows: Vec<FishRow>,
+}
+
+pub fn fish_profit(conn: &Connection, with_icons: bool, limit: Option<i64>, offset: Option<i64>) -> AppResult<FishTally> {
+    // the stated zones ride ADR 0035's OWN meta-key class (`fish_zone_<item_id>`, the
+    // `pin_recipe_` shape re-rid): ONE reader both the door and the `fish-zone list`
+    // answer share (ADR 0014's ONE code path)
+    let stated: Vec<(i64, String)> = match fish_zones_of(conn) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let mut stmt = match conn.prepare(SQL_FISH_STACK) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut empty: Vec<Value> = [].to_vec();
+    let mapped = match stmt.query_map(params_from_iter(empty), |row|
+        Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+    ) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut whole_stack: Vec<(i64, String, Option<i64>, Option<i64>)> = [].to_vec();
+    for item in mapped {
+        match item {
+            Err(problem) => return Err(AppError::db(format!("{}", problem))),
+            Ok(entry) => whole_stack.push(entry),
+        };
+    }
+    // a stated fact WIDENS the stack honestly: a user-named id OUTSIDE the raw naming
+    // law rides through the tombstone-guarded row read; an id with NO row is an ORPHAN
+    // fact — counted by name, never laundered into a row from air (ADR 0025)
+    let mut zone_orphan: i64 = 0;
+    for pair in stated.clone() {
+        let asked: i64 = pair.0;
+        let mut known: bool = false;
+        for entry in whole_stack.clone() {
+            match entry.0 == asked {
+                true => known = true,
+                false => {},
+            };
+        }
+        match known {
+            false => {
+                let mut single: Vec<Value> = [].to_vec();
+                single.push(Value::Integer(asked));
+                let mut row_stmt = match conn.prepare(SQL_FISH_ZONE_ROW) {
+                    Err(problem) => return Err(AppError::db(format!("{}", problem))),
+                    Ok(value) => value,
+                };
+                let got = match row_stmt.query_map(params_from_iter(single), |row|
+                    Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+                ) {
+                    Err(problem) => return Err(AppError::db(format!("{}", problem))),
+                    Ok(value) => value,
+                };
+                let mut found: Vec<(i64, String, Option<i64>, Option<i64>)> = [].to_vec();
+                for item in got {
+                    match item {
+                        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+                        Ok(entry) => found.push(entry),
+                    };
+                }
+                match found.len() {
+                    0 => zone_orphan = zone_orphan + 1,
+                    _ => {
+                        for entry in found.clone() {
+                            whole_stack.push(entry);
+                        }
+                    },
+                };
+            },
+            true => {},
+        };
+    }
+    let mut tally: FishTally = FishTally {
+        matching: whole_stack.len() as i64,
+        listed: 0,
+        shown: 0,
+        no_live_sell: 0,
+        zone_stated: 0,
+        zone_missing: 0,
+        zone_orphan: 0,
+        rows: [].to_vec(),
+    };
+    tally.zone_orphan = zone_orphan;
+    let mut ranked: Vec<FishRow> = [].to_vec();
+    for entry in whole_stack.clone() {
+        let item_id: i64 = entry.0;
+        // the zone is looked up from the meta facts read ONCE above (ONE machinery)
+        let mut zone: Option<String> = None;
+        for pair in stated.clone() {
+            match pair.0 == item_id {
+                true => zone = Some(pair.1.clone()),
+                false => {},
+            };
+        }
+        match zone {
+            None => tally.zone_missing = tally.zone_missing + 1,
+            Some(_) => tally.zone_stated = tally.zone_stated + 1,
+        };
+        match entry.2 {
+            None => {
+                tally.no_live_sell = tally.no_live_sell + 1;
+                continue;
+            },
+            Some(sell) => {
+                // ADR 0039's fee law, byte-for-byte: INTEGER floor, NET profit
+                let fee: i64 = sell * 5 / 100;
+                let profit: i64 = sell - fee;
+                let icons: (Option<String>, Option<i64>, Option<i64>) = match with_icons {
+                    false => (None, None, None),
+                    true => {
+                        let b64: Option<String> = match icon_b64_of(conn, item_id.clone()) { Err(problem) => return Err(problem), Ok(value) => value };
+                        let at: Option<i64> = match icon_at_of(conn, item_id.clone()) { Err(problem) => return Err(problem), Ok(value) => value };
+                        let gone: Option<i64> = match icon_missing_at_of(conn, item_id.clone()) { Err(problem) => return Err(problem), Ok(value) => value };
+                        (b64.clone(), at.clone(), gone.clone())
+                    },
+                };
+                tally.listed = tally.listed + 1;
+                ranked.push(FishRow {
+                    item_id: item_id,
+                    name: entry.1,
+                    zone: zone,
+                    sell_copper: sell,
+                    sell_money: match money_of(Some(sell)) { None => "".to_string(), Some(text) => text },
+                    fee_copper: fee,
+                    fee_money: match money_of(Some(fee)) { None => "".to_string(), Some(text) => text },
+                    profit_copper: profit,
+                    profit_money: match money_of(Some(profit)) { None => "".to_string(), Some(text) => text },
+                    live_at: entry.3,
+                    icon_b64: icons.0,
+                    icon_at: icons.1,
+                    icon_missing_at: icons.2,
+                });
+            },
+        };
+    }
+    // the rank: profit DESC, item id ASC on a tie (item ids are DISTINCT by
+    // construction — the tie-break can never hide a row); the SAME key law craft_profit
+    let mut keyed: Vec<(i64, i64, i64)> = [].to_vec();
+    let whole: Vec<FishRow> = ranked.clone();
+    let mut counter: i64 = 0;
+    for row in whole.clone() {
+        keyed.push((-row.profit_copper, row.item_id, counter));
+        counter = counter + 1;
+    }
+    keyed.sort();
+    let from: i64 = match offset { None => 0, Some(v) => if v < 0 { 0 } else { v } };
+    let upto: i64 = match limit {
+        None => keyed.len() as i64,
+        Some(v) => match v < 0 {
+            true => keyed.len() as i64,
+            false => from + v,
+        },
+    };
+    let mut seen: i64 = 0;
+    for key in keyed.clone() {
+        match seen >= from && seen < upto {
+            false => {},
+            true => tally.rows.push(whole[key.2 as usize].clone()),
+        };
+        seen = seen + 1;
+    }
+    tally.shown = tally.rows.len() as i64;
+    return Ok(tally);
+}
+
 /// THE RECIPE CARD door (v0.12.0, ADR 0025): one entry of the fetched set, shown
 /// as far as the TWO sources this tool owns say it - nothing is invented here.
 /// The SET carries the entry's OWN words (job, name, skill band, materials) and
