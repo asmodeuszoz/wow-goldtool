@@ -55,7 +55,7 @@ ATTRIBUTION = {"name": "TheWoWDB", "url": "https://thewowdb.com"}
 
 LIST_PAGES = {
     "1": {
-        "count": 5,
+        "count": 6,
         "page": 1,
         "per_page": 3,
         "has_more": True,
@@ -84,7 +84,7 @@ LIST_PAGES = {
         ],
     },
     "2": {
-        "count": 5,
+        "count": 6,
         "page": 2,
         "per_page": 3,
         "has_more": False,
@@ -98,6 +98,7 @@ LIST_PAGES = {
                 "item_type": "Weapon",
             },
             {"id": 127555, "name": "Conjured Cocoa Choco-Frogo", "quality": "Common"},
+            {"id": 41, "name": "Raw Test Minnow", "quality": "Common", "item_level": 5},
         ],
     },
 }
