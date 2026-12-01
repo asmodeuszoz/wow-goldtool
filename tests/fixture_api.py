@@ -174,6 +174,19 @@ TOOLTIP_PAGES = {
         "quality": "Common",
         "version": "forever",
     },
+    "41": {
+        "attribution": ATTRIBUTION,
+        "build": "fixture-build",
+        "fields": {"price": {"available": 2, "market": 40, "min": 300 + int(RUN), "realms": 2, "region": "us", "scope": "fixture Normal Alliance", "updated_at": "2026-11-21T00:00:00+00:00"}},
+        "html": '<div class="twdb-card twdb-k-item"><div class="twdb-body">Raw Test Minnow Item Level 5 Trade Goods Sell Price: 2c</div></div>',
+        "icon_url": "https://render.worldofwarcraft.com/us/icons/56/inv_misc_fish_02.jpg",
+        "id": 41,
+        "kind": "item",
+        "links": {"api": "/api/v1/tooltip/forever/item/41", "html": "/forever/item/41"},
+        "name": "Raw Test Minnow",
+        "quality": "Common",
+        "version": "forever",
+    },
     "127555": {
         "attribution": ATTRIBUTION,
         "build": "fixture-build",
@@ -530,6 +543,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = dict(DETAIL_BASE)
             body["id"] = int(tail)
             body["name"] = "Fixture Detail {}".format(tail)
+            if int(tail) == 41:
+                # v0.27.0 (ADR 0042): the RAW naming law's fixture half must SURVIVE the
+                # detail re-naming law (v0.9.x's measured word: the detail door names OVER
+                # the list door, and the two answers cannot hide each other). Caught by the
+                # era's OWN audit (the generated name made `fish` answer rc 4 — the raw half
+                # had DIED in the fixture), fixed FORWARD inside the era, tag rides the fixed
+                # tree: this row's OWN name rides BOTH doors, so the naming law is answerable
+                body["name"] = "Raw Test Minnow"
             body["price"] = {"min": 15000 + int(RUN), "market": 12000 + int(RUN), "available": 12, "realms": 2}
             if int(tail) == MISSING_ICON_ITEM:
                 # the record answers WITH an icon_url; only the FILE is gone

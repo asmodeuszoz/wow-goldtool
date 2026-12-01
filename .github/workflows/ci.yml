@@ -371,10 +371,16 @@ jobs:
           # a `Raw Test Minnow` row (the raw naming law's OWN half) while the stated fact
           # WIDENS the stack with a NON-raw id — BOTH halves answer in ONE door; counters
           # name every state (`no_live_sell` for the never-priced minnow, `zones.stated/
-          # missing`), and the tallies MUST stay and DO stay PUT at 51 GETs / 17 recipe
-          # GETs — the tally IS the locality proof for the NEW verbs (ADR 0012's law kept
-          # visible; profit CONTENT rides the window's seed, CI asserts rc + shape NEVER
-          # numbers, ADR 0011).
+          # missing`), and the locality proof rides the EXACT arithmetic, NOT a PUT claim:
+          # the recipe-file half STAYS PUT at 17 (the fishing verbs touch NO recipe file);
+          # the THREE per-record stage halves move +1 EACH (detail 18->19, icon-file 5->6,
+          # tooltip 8->9 — block census 51 -> 54) because the fixture grew its OWN sixth
+          # row INTO the budget-SAMPLED crawl (ADR 0007's sampling half — a NEW fixture row
+          # MOVES the sampled census, the frame's own law); THAT +3-IS-the-whole-move IS the
+          # locality proof for the new verbs: a FETCHING fish door would move the census
+          # MORE than the row's own three sampled halves (said so, ADR 0012's law kept
+          # visible); profit CONTENT rides the window's seed, CI asserts rc + shape NEVER
+          # numbers (ADR 0011).
           cargo run -- fish-zone set 25 Ghostlands_Test_Water
           cargo run -- fish --limit 3
           cargo run -- fish --icons
