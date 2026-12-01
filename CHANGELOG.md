@@ -99,7 +99,48 @@ and the fold's OWN push starts the run the NEXT era measures; remote tags at rec
 moved** (`v0.24.0^{}` → `57df232` PUT — the fold push moved `main` ONLY · older anchors PUT); ZERO new code DEFECTS found by the
 audits — the DELTas are the era's OWN door faces, each NAMED against the frame (the contrast named rather than faked). Chain:
 `23d1659` feat(db,cli) (the faces) · `828ae8d` feat(ui) (the tab) · `0129d73` chore(ci) (the steps) · `62717d8` chore (banner) ·
-this record + tag `v0.25.0`.
+this record + tag `v0.25.0`. · **FOLDED post-tag on the PUSHED tree at `9392fff`** (the era's OWN chain+tag run reads
+**`46677711814` SUCCESS** — CI **#70**, 2026-12-01 **15:19:32Z**, **17 m 10 s** — ONE run id, watched INPROGRESS→CLOSED
+on the SAME id (no CANCELLED sibling), head `9392fff` = this record = the tag's target (verified through the remote's OWN
+`^{}` line: tag-obj `44d2e77d…` 6 655 B payload → `9392fff`, payload NEVER edited); the run measured LONGER than the
+era-next windows (17 m — the era's grown Rust, a cold CI build pays it, the number rides as MEASURED, not compared);
+**the fold WAITED until the run CLOSED before pushing** — the ordering rule, never push while one flies). Post-tag witnesses
+on the PUSHED tree (FRESH ports 10161 mirror · 10162 map with recipes-less B crawl 10163 · 10164 pair vs a REBUILT worktree
+@ TAGGED `57df232` (v0.24.0 frame, its OWN build green naming ZERO); fresh processes/DBs; ZERO real-host; the user's file
+read read-only via COPIES with EXPLICIT `WGT_DB` — the INVOCATION lesson kept CLEAN, ZERO slips this era): mirror of the
+LANDED 61-step block **62 commands rc `0`, ZERO NONZERO** (the FOUR craft steps rc `0` WITH the grown shapes, pin steps rc
+`0`, ZERO access-log bytes across the LOCAL windows, fixture tallies PUT at **51 GETs / 17 `/data/` recipe-file GETs ZERO
+ADDED** — the `--icons` face spent NOTHING, the tally IS the locality proof; category census PUT 18/5/8/3/17 total PUT);
+map **CRAFT FOURTEEN rc totals PUT `0`×9 · `2`×3 · `4`×2** (the era's OWN family: v0.24.0's TEN + FOUR new faces — `--all`
+rc `0` 240 B `ecdd7ec0` `matching 12` over the FIXTURE's whole table, cross-job honest on the fixture · `--all --icons`
+BYTE-EQUAL at 240 B — rows EMPTY, icons move bytes ONLY inside rows, said so · `Enchanting --icons` 247 B · conflict rc
+`2` 112 B · bare rc `2` 101 B GREW usage said so) + **PIN FOUR rc `0`×4 PUT** + through-rides BYTE-EQUAL at 4 399 / 188 /
+1 543 / 1 129 / 2 127 / 764 B (bytes ride each window's OWN seed — the IDENTITY and the rc totals are the claim, said
+so both ways); crawl B born WITHOUT the recipes stage: **34 GETs = 51 − 17 exactly** (the locality arithmetic visible);
+pinned pair on the user COPY: **11/14 EQUAL — the THREE DELTas EXACTLY at the faces this era grew** (`Blacksmithing --limit
+3` NEW rc `0` 1 627 B md5 `51379894` vs frame rc `0` 1 393 B md5 `05a20c48` — counters BYTE-STABLE `profitable 44` BOTH,
+the fee law UNMOVED, the THREE NULL icon fields grew the shape (the honest shape echo, Option fields serialize null — said
+so at the pair, never assumed); bare rc `2` err 71 → 101 B usage-message growth said so; `--all --icons --limit 1` NEW rc
+`0` 4 167 B md5 `290ebae5` `job null / matching 1 240 / profitable 333 / shown 1` — 3 460 chars of REAL icon bytes READ
+(ZERO fetched) vs frame rc `2` 47 B `unknown flag --all` — the face BORN this era, BEFORE/AFTER on REAL data named not
+faked) + the WHOLE PIN half PUT on the copy (`pin list` `[]` 3 B BOTH — pinned set STILL EMPTY · `pin add 132` rc `4` 109
+B BOTH — spell 132 NOT in the user's recipe table, the guard refusal honest BOTH binaries, said so · `recipes --pinned`
+rc `4` 104 B BOTH) + six base doors md5-equal BOTH, ORIGINAL verified UNCHANGED (size 44 023 808 B + mtime-ns `1 795 566
+381 543 858 680`, IDENTICAL to the v0.20.0–v0.24.0 windows — the user touched NOTHING since, a fact from the measurement).
+Pushed-tree greps PUT: README line 8 = 76 440 B md5 `07754a20`, front `**v0.25.0` beside a ladder whose top row carries
+`v0.25.0` — the paragraph and its table AGREE (ADR 0036's class kept closed the SIXTH time; paragraph counts grown v0.25.0
+`1` + the demoted chain v0.24.0 `4` / v0.23.0 `4` / v0.22.0 `6` / v0.21.0 `2` / v0.20.0 `9` / v0.19.0 `5`, older chain
+VERBATIM); CI parse **61 step-lines + plant one** PUT (64 raw `cargo run --` file-wide — ZERO ci.yml line moved by the
+fold); UI grep `node --check` PARSE-OK · 8 nameplate buttons · 17 `data-tab=` attrs · index 405 / app.js 1 728 / app.css
+520 · `btn-profit-pin` 2/1/1 · `profit_shown` 0/4 · `all jobs` 2/2 · `show_tab` 2/7/2 PUT word-for-word — the DOM NEVER
+WITNESSED (the launch-audit rule); clippy **0 errors / 882 PUT** across the docs fold — the SET not moving IS the fold's
+ZERO-code claim (the era's own MOVE 870 → 882 happened at the code commits, said so); **remote tags 82 ls-remote lines ·
+41 tags · ZERO moved** (`v0.25.0^{}` → `9392fff` = the tag's target · `v0.24.0^{}` → `57df232` · `v0.23.0^{}` → `ab3f042`
+· older anchors PUT). The fold's diff is **docs ONLY** — FIVE files (CHANGELOG, README, DEVLOG, DEVELOPMENT, ADR 0040's
+OWN appendix): ZERO Rust, ZERO UI, ZERO ci.yml, ZERO schema, ZERO SQL const, ZERO money line (`cargo build` rc `0` naming
+ZERO — the hard-link line being the FS-artifact class). The annotated tag `v0.25.0` stays PUT on `9392fff`, payload never
+edited; **the fold's OWN push starts the run the NEXT era measures** (ADR 0011's ladder — the row v0.26.0 will read) —
+never chased here.
 
 ## v0.24.0 — THE PROFIT TABLE honors the AH's 5% selling CUT: fee is INTEGER copper, profit answers the NET you actually GET, and the cut rides its OWN column fed by the door
 
