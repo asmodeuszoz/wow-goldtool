@@ -535,15 +535,19 @@ function recipe_row(one) {
 // table itself. The door's batch is ALL-OR-NOTHING (measured: the refusal stored
 // NOTHING, `pin list` answered the SAME bytes before and after), so a shown set with
 // one impossible id pins NOTHING rather than half of it.
-async function pinRecipes() {
-  if (recipes_shown.length === 0) {
-    set_note(document.getElementById("recipes-note"), "read the recipes first: there are no rows to pin", true);
+// v0.25.0 (ADR 0040): the pin-the-shown-rows machinery is ONE function for BOTH
+// tabs — it takes the ROWS and the NOTE to answer into, so the profit tab's pin
+// button rides the SAME path the Recipes tab's rides (a SECOND copy writing ONE
+// pinned set is ADR 0035's refusal class: "pinned" would mean two things).
+async function pinRows(rows, note) {
+  if (rows.length === 0) {
+    set_note(note, "read the recipes first: there are no rows to pin", true);
     return;
   }
   var argv = ["pin", "add"];
   var targets = 0;
-  for (var i = 0; i < recipes_shown.length; i = i + 1) {
-    var spell = Number(recipes_shown[i].spell_id);
+  for (var i = 0; i < rows.length; i = i + 1) {
+    var spell = Number(rows[i].spell_id);
     if (spell <= 0) { continue; }
     if (pinned_ids.indexOf(spell) >= 0) { continue; }
     var again = false;
@@ -555,16 +559,20 @@ async function pinRecipes() {
     targets = targets + 1;
   }
   if (targets === 0) {
-    set_note(document.getElementById("recipes-note"), "nothing new to pin \u2014 every shown recipe row is already pinned", true);
+    set_note(note, "nothing new to pin \u2014 every shown recipe row is already pinned", true);
     return;
   }
   try {
     await cli_ok(argv);
     await refresh_pin();
-    set_note(document.getElementById("recipes-note"), "pinned " + targets + " of the shown recipes \u2014 the Pinned recipes tab now holds ALL of them (its nameplate appears ONLY while the pinned set answers ids), and the Pinned tab's Unpin button drops exactly these", false);
+    set_note(note, "pinned " + targets + " of the shown recipes \u2014 the Pinned recipes tab now holds ALL of them (its nameplate appears ONLY while the pinned set answers ids), and the Pinned tab's Unpin button drops exactly these", false);
   } catch (problem) {
-    set_note(document.getElementById("recipes-note"), problem.message, true);
+    set_note(note, problem.message, true);
   }
+}
+
+async function pinRecipes() {
+  pinRows(recipes_shown, document.getElementById("recipes-note"));
 }
 
 // The PINNED tab's OWN truth, read by the DB's OWN local door: `pin list` answers
@@ -673,6 +681,11 @@ async function unpinShown() {
 // count), and every gap names ITSELF (ADR 0004's no-invented-answers rule).
 // The click hands the door its id directly (the row's name button carries it);
 // typing an id into the field answers the same way. Both land in the SAME argv.
+// v0.25.0 (ADR 0040): the profit tab's SHOWN rows (the SAME `pin add` machinery the
+// Recipes tab's pin button rides — `pinRows(profit_shown, profit-note)` — the pin
+// affordance is ONE path for BOTH tabs, never a per-tab copy writing ONE set).
+var profit_shown = [];
+
 // v0.22.0 (ADR 0037): the PROFIT row painter. It does NOT re-derive a single number:
 // cost/sell/profit copper + money words ALL arrive from the ONE door (the door rides the
 // SAME craft_cost tally the Recipes tab's TOTAL COST column shares, ADR 0032, and the
@@ -702,7 +715,7 @@ function profit_row(one) {
   return "<tr>"
     + '<td class="col-job">' + chip_word(one.profession, "jobchip") + "</td>"
     + '<td class="col-recipe"><button class="openrecipe" data-spell="' + esc(String(one.spell_id)) + '" type="button">' + esc(one.recipe_name || one.spell_id) + "</button>" + skill + "</td>"
-    + '<td class="col-cooked">' + esc(one.crafted_name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
+    + '<td class="col-cooked">' + esc(one.crafted_name || "\u2014") + " " + recipe_icon(one.crafted_icon_b64, one.crafted_icon_at, one.crafted_name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
     + '<td class="col-fee">' + money_cell(one.fee_money, one.fee_copper) + "</td>"
     + '<td class="col-cost">' + money_cell(one.cost_money, one.cost_copper) + "</td>"
     + '<td class="col-profit">' + money_cell(one.profit_money, one.profit_copper) + "</td>"
@@ -721,12 +734,17 @@ async function runCraftProfit() {
     document.getElementById("btn-profit-read").classList.add("running");
     var word = document.getElementById("profit-profession").value;
     if (word === "") {
-      set_note(document.getElementById("profit-note"), "choose a job first \u2014 the door answers ONE job word at a time (`craft-profit Blacksmithing`; `craft-profit First Aid` keeps its space on the whole-tail rule ADR 0009 set for live-search); ZERO requests are spent while no job is chosen, and an \u201cany job\u201d ranking is refused on the measure: the profitable rows today sit across EIGHT jobs (356 on the user's file, a census there said so), and mixing them into one table is a different question than the one the tab's OWN selector asks", true);
+      set_note(document.getElementById("profit-note"), "choose a job first \u2014 the door answers ONE job word at a time (`craft-profit Blacksmithing`; `craft-profit First Aid` keeps its space on the whole-tail rule ADR 0009 set for live-search) \u2014 or pick `all jobs`: the door then answers `craft-profit --all` ACROSS the eight jobs and EVERY ranked row names its OWN job chip, so nothing mixes silently (measured today: 333 profitable rows sit across EIGHT jobs on the user's file, a census said so); ZERO requests are spent while no option is chosen", true);
       document.querySelector("#profit-hits tbody").innerHTML = "";
       document.getElementById("btn-profit-read").classList.remove("running");
       return;
     }
-    var found = await cli_ok(["craft-profit", word]);
+    // v0.25.0 (ADR 0040): the tab ASKS icons (its rows are recipe rows, the cooked cell
+    // shows the crafted item's OWN bytes) and `all jobs` rides the door's bare `--all`
+    // (ONE argv shape, ADR 0014: a click and a `cargo run -- craft-profit --all` line)
+    var argv = word === "ALL" ? ["craft-profit", "--all", "--icons"] : ["craft-profit", word, "--icons"];
+    var found = await cli_ok(argv);
+    profit_shown = found.rows;
     var rows = "";
     for (var i = 0; i < found.rows.length; i = i + 1) {
       rows = rows + profit_row(found.rows[i]);
@@ -1633,6 +1651,10 @@ document.getElementById("pinned-hits").addEventListener("click", function (event
 // cargo line takes (`craft-profit NAME` — a click and a `cargo run --` line stay
 // ONE code path, ADR 0014).
 document.getElementById("btn-profit-read").addEventListener("click", function () { runCraftProfit(); });
+// v0.25.0 (ADR 0040): the PROFIT tab's pin button rides the SAME pinRows machinery the
+// Recipes tab's rides (the door's OWN `pin add` argv over the SHOWN rows' spell ids —
+// ONE pinned set, ONE writer, ADR 0035's namespace kept; profit rows ARE recipe rows).
+document.getElementById("btn-profit-pin").addEventListener("click", function () { pinRows(profit_shown, document.getElementById("profit-note")); });
 // v0.22.0 (ADR 0037): the PROFIT table rides the SAME delegated handler shape with the
 // SAME class and the SAME landing as the recipes and pinned tables (a row's recipe
 // name carries its OWN spell id; the click fills the card door's id and the card

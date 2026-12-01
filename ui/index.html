@@ -233,7 +233,13 @@
          0031's ONE place kept for a SIXTH column, never a copy); `col-cooked`/`col-cost`/`col-job`/`col-recipe` ride the Recipes
          table's OWN paint; `col-profit` is the ONE new look rule and app.css JOINES the
          table to the recipes table's rules instead of copying them (ADR 0031/0035's
-         rule kept for a third table). -->
+         rule kept for a third table). v0.25.0 (ADR 0040) grows the SAME section THREE honest halves: the
+         select's NINTH option `all jobs (ranked across the EIGHT)` rides the door's bare `--all` (every
+         row names its OWN job chip, so nothing mixes silently — the census beside the note says so), the
+         rows ask `--icons` and the cooked cell rides the frame's OWN recipe_icon helper (icon bytes are
+         the DB's, the icon stage fetched them once-EVER, ZERO requests at the door), and btn-profit-pin
+         pins the SHOWN rows' spell ids through the SAME pinRows machinery the Recipes tab's button rides
+         (ONE pinned set, ONE writer — ADR 0035's namespace kept). -->
     <section class="card wide tab-off" id="profit-card" data-tab="profit">
       <h2>Craft profit — where selling beats the cost (live AH layer, after the 5% cut)</h2>
       <div class="fields" id="profit-fields">
@@ -247,8 +253,10 @@
           <option value="First Aid">First Aid</option>
           <option value="Leatherworking">Leatherworking</option>
           <option value="Tailoring">Tailoring</option>
+          <option value="ALL">all jobs (ranked across the EIGHT)</option>
         </select>
         <button class="act" id="btn-profit-read" type="button">Rank the profit</button>
+        <button class="act" id="btn-profit-pin" type="button">Pin these recipes</button>
       </div>
       <table class="profit-hits" id="profit-hits">
         <thead>
