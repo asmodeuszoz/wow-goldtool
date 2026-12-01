@@ -379,6 +379,10 @@ pub fn json_recipe_card(card: RecipeCard) -> String {
 /// the rank — `matching`/`profitable` answer the sets and `shown` the page (ADR 0009's
 /// "showing 40 of 1 250" rule kept). The cut counts ride in `skipped` so NOTHING about
 /// a job is silent (Enchanting names no crafted item: 133 of 1 240 rows, measured).
+/// v0.24.0 (ADR 0039): profit is NET of the AH's 5% selling cut — fee = sell * 5 / 100 in INTEGER
+/// copper (floor, the frame's OWN law, floats NEVER ride money), fee rides fee_copper + fee_money
+/// and `fee_killed` names the rows the cut KILLED; the fee is the game's LAW, not a knob — ZERO
+/// new flag, a `--no-fee` half is REJECTED and SAID SO (the ask named honoring it, not toggling it).
 pub fn cmd_craft_profit(inv: &Invocation) -> AppResult<String> {
     if inv.words.len() < 1 {
         return Err(AppError::usage("craft-profit wants a job word, for example: craft-profit Blacksmithing".to_string()));
@@ -413,6 +417,10 @@ pub fn cmd_craft_profit(inv: &Invocation) -> AppResult<String> {
     cut.push(fragment("crafted_not_fetched".to_string(), format!("{}", tally.crafted_not_fetched)));
     cut.push(fragment("sell_below_cost".to_string(), format!("{}", tally.sell_below_cost)));
     cut.push(fragment("sell_equal_cost".to_string(), format!("{}", tally.sell_equal_cost)));
+    // v0.24.0 (ADR 0039): the 5% AH CUT's OWN counter — rows that live RAW (sell beats cost) but
+    // DIE by the cut (net sell no longer beats it); the sets stay a partition: profitable +
+    // fee_killed + sell_equal_cost + sell_below_cost + the THREE skip halves = `matching`
+    cut.push(fragment("fee_killed".to_string(), format!("{}", tally.fee_killed)));
     parts.push(fragment("skipped".to_string(), object(cut)));
     parts.push(fragment("rows".to_string(), json_profit(tally.rows.clone())));
     return Ok(object(parts));

@@ -3136,6 +3136,8 @@ pub fn recipes_count(conn: &Connection, profession: Option<String>, pinned: bool
 /// RANKED answer AFTER the rank (a SQL bound would cap by the recipe table's OWN
 /// skill order BEFORE profit is even computed — the door's whole point would die);
 /// `matching`/`profitable` answer the sets, `shown` the page (ADR 0009's rule kept).
+/// v0.24.0 (ADR 0039): profit is NET of the AH's 5% selling cut — fee rides its OWN TWO fields
+/// beside its OWN copper, and `fee_killed` names the rows the cut KILLED so the 5% is NEVER silent.
 #[derive(Serialize, Clone)]
 pub struct ProfitRow {
     pub spell_id: i64,
@@ -3148,6 +3150,8 @@ pub struct ProfitRow {
     pub cost_money: String,
     pub sell_copper: i64,
     pub sell_money: String,
+    pub fee_copper: i64,
+    pub fee_money: String,
     pub profit_copper: i64,
     pub profit_money: String,
     pub crafted_at: Option<i64>,
@@ -3164,6 +3168,7 @@ pub struct ProfitTally {
     pub crafted_not_fetched: i64,
     pub sell_below_cost: i64,
     pub sell_equal_cost: i64,
+    pub fee_killed: i64,
     pub rows: Vec<ProfitRow>,
 }
 
@@ -3189,6 +3194,7 @@ pub fn craft_profit(conn: &Connection, job: String, limit: Option<i64>, offset: 
         crafted_not_fetched: 0,
         sell_below_cost: 0,
         sell_equal_cost: 0,
+        fee_killed: 0,
         rows: [].to_vec(),
     };
     let mut ranked: Vec<ProfitRow> = [].to_vec();
@@ -3218,12 +3224,37 @@ pub fn craft_profit(conn: &Connection, job: String, limit: Option<i64>, offset: 
                         continue;
                     },
                     Some(sell) => {
-                        let profit: i64 = sell - cost;
+                        // v0.24.0 (ADR 0039): THE 5% AUCTION HOUSE CUT is honored — selling at
+                        // the AH costs the game's 5% of the buyout, so the gold you ACTUALLY
+                        // GET is (sell - fee), fee = sell * 5 / 100 in INTEGER copper (division
+                        // truncates = floor; the frame's OWN law, floats NEVER ride money). The
+                        // ±1c rounding class is MEASURED and NAMED, never hidden: 515 of the 877
+                        // computable rows on the user's file today sit where floor != ceil of the
+                        // 5% (207 of them raw-profitable) — profit answers the OPTIMISTIC honest
+                        // edge, never more than ONE copper from the other rule. The ask's cut
+                        // moves WITH the fee: a row answers ONLY when the NET sell beats the cost
+                        // (materials cost LESS than what you actually GET), and rows that lived
+                        // RAW but die by the cut ride their OWN counter `fee_killed` — the 5% is
+                        // NEVER silent (measured today: 23 of 356 raw-profitable rows die by the
+                        // cut, the answer keeps 333).
+                        let fee: i64 = sell * 5 / 100;
+                        let net: i64 = sell - fee;
+                        let profit: i64 = net - cost;
                         match profit > 0 {
                             false => {
-                                match profit == 0 {
-                                    true => tally.sell_equal_cost = tally.sell_equal_cost + 1,
-                                    false => tally.sell_below_cost = tally.sell_below_cost + 1,
+                                // the RAW relations keep their v0.22.0 words (sell vs cost) and
+                                // fee_killed names EXACTLY the rows the cut killed — so the sets
+                                // stay a partition: profitable + fee_killed + sell_equal_cost +
+                                // sell_below_cost + the THREE skip halves = matching (measured on
+                                // the user's file: 333 + 23 + 2 + 519 + 94 + 133 + 136 = 1 240)
+                                match sell > cost {
+                                    true => tally.fee_killed = tally.fee_killed + 1,
+                                    false => {
+                                        match sell == cost {
+                                            true => tally.sell_equal_cost = tally.sell_equal_cost + 1,
+                                            false => tally.sell_below_cost = tally.sell_below_cost + 1,
+                                        };
+                                    },
                                 };
                                 continue;
                             },
@@ -3238,6 +3269,8 @@ pub fn craft_profit(conn: &Connection, job: String, limit: Option<i64>, offset: 
                                 cost_money: match one.cost_money.clone() { None => "".to_string(), Some(text) => text },
                                 sell_copper: sell,
                                 sell_money: match one.crafted_price_now_money.clone() { None => "".to_string(), Some(text) => text },
+                                fee_copper: fee,
+                                fee_money: match money_of(Some(fee)) { None => "".to_string(), Some(text) => text },
                                 profit_copper: profit,
                                 profit_money: match money_of(Some(profit)) { None => "".to_string(), Some(text) => text },
                                 crafted_at: one.crafted_now_at.clone(),
