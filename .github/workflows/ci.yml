@@ -333,6 +333,19 @@ jobs:
           cargo run -- recipes --pinned --icons --costs --learned
           cargo run -- pin drop 202
           cargo run -- pin list
+          # v0.22.0 (ADR 0037): the CRAFT-PROFIT door's OWN steps — LOCAL, ZERO requests
+          # (cost rides the ONE craft_cost tally the Recipes tab's TOTAL COST column already
+          # shares, ADR 0032; sell rides the crafted row's live twin the price stage wrote
+          # once-EVER, ADR 0017 — a step that FETCHED at the door would launder that rule,
+          # rejected). profit CONTENT rides the window's OWN price seed, so CI asserts the
+          # rc + shape, never a number (ADR 0011's rule kept). Blacksmithing answers the job's
+          # rows with whatever cut the seed allows (skipped counters say WHY honestly either way);
+          # the Enchanting step lands the OTHER half of the truth: the fixture's OWN enchanting
+          # rows name NO crafted item (`no_crafted_item 2` in `skipped`, rows [] — the set states
+          # an enchant as a slot effect, not an item in a bag — measured: 133 of 1 240 on the
+          # user's file, the same shape here).
+          cargo run -- craft-profit Blacksmithing --limit 3
+          cargo run -- craft-profit Enchanting
           # v0.14.0 (ADR 0028): the RECIPES TAB asks this door WITHOUT a bound, so this
           # next step is the tab's OWN argv - `recipes --icons`, ZERO requests. The bound
           # that capped the tab's rows lived in the tab (a pager select feeding `--limit`
