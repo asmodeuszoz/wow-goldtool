@@ -708,6 +708,27 @@ var profit_shown = [];
 // cut is" answered by DATA, never re-derived in the painter); profit cells are NET of the fee
 // because the DOOR says so (the painter NEVER recomputes — one code path, ADR 0014).
 function profit_row(one) {
+  if (one.item_id !== undefined && one.item_id !== null && (one.spell_id === undefined || one.spell_id === null)) {
+    // v0.27.0 (ADR 0042): the FISHING row shape on the SAME six columns (ZERO new column):
+    // the job cell carries the ZONE (a stated local fact via fish-zone SET, or the honest
+    // word — the DB's copies state NO zone, measured 21/21, and the app NEVER fabricates
+    // one, ADR 0025's class); the name cell rides the frame's OWN `pipbtn data-id` opener
+    // (v0.16.0's shape — the ITEM card, `item ID --cached`, ZERO new affordance); the cost
+    // cell answers a WORD (fish are CAUGHT, not crafted — money beside EVERY copper UNMOVED,
+    // a 0c laundered through money_cell would be the frame's money-law lie); sell/fee/profit
+    // ride money_cell byte-shape (fee = sell*5/100 INTEGER, profit = the NET, ADR 0039 UNMOVED).
+    var zone_chip = (one.zone === null || one.zone === undefined)
+      ? chip_word("zone not stated \u2014 state it: fish-zone SET ID \"where you cast\"", "jobchip")
+      : chip_word(one.zone, "jobchip");
+    return "<tr>"
+      + '<td class="col-job">' + zone_chip + "</td>"
+      + '<td class="col-recipe"><button class="pipbtn" data-id="' + esc(String(one.item_id)) + '" type="button">' + esc(one.name || one.item_id) + "</button></td>"
+      + '<td class="col-cooked">' + esc(one.name || "\u2014") + " " + recipe_icon(one.icon_b64, one.icon_at, one.name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
+      + '<td class="col-fee">' + money_cell(one.fee_money, one.fee_copper) + "</td>"
+      + '<td class="col-cost"><span class="no-cost">nothing \u2014 caught, not crafted</span></td>'
+      + '<td class="col-profit">' + money_cell(one.profit_money, one.profit_copper) + "</td>"
+      + "</tr>";
+  }
   var skill = "";
   if (one.skill_required !== null && one.skill_required !== undefined) {
     skill = " " + chip_word("skill " + String(one.skill_required), "skillchip");
@@ -741,8 +762,10 @@ async function runCraftProfit() {
     }
     // v0.25.0 (ADR 0040): the tab ASKS icons (its rows are recipe rows, the cooked cell
     // shows the crafted item's OWN bytes) and `all jobs` rides the door's bare `--all`
-    // (ONE argv shape, ADR 0014: a click and a `cargo run -- craft-profit --all` line)
-    var argv = word === "ALL" ? ["craft-profit", "--all", "--icons"] : ["craft-profit", word, "--icons"];
+    // (ONE argv shape, ADR 0014: a click and a `cargo run -- craft-profit --all` line).
+    // v0.27.0 (ADR 0042): `fishing` rides the door's OWN verb — a click and a
+    // `cargo run -- fish --icons` line stay ONE code path (ADR 0014 re-rid).
+    var argv = word === "ALL" ? ["craft-profit", "--all", "--icons"] : word === "FISH" ? ["fish", "--icons"] : ["craft-profit", word, "--icons"];
     var found = await cli_ok(argv);
     profit_shown = found.rows;
     var rows = "";
@@ -751,8 +774,17 @@ async function runCraftProfit() {
     }
     document.querySelector("#profit-hits tbody").innerHTML = rows;
     var sk = found.skipped;
-    var note = "ranked by profit DESC, spell id ASC on a tie (the recipe table answers DISTINCT spell ids, measured 1 240 rows / 1 240 ids, so a tie-break can never hide a row): the job answers `matching " + num(found.matching) + "` recipe rows \u2014 " + num(found.profitable) + " of them cost LESS than the live sell and ALL of them are shown (`shown " + num(found.shown) + "`; the tab asks WITHOUT a bound, ADR 0028's rule kept: a tab that bounds silently is a lie); money rides beside EVERY copper with the exact copper in the hover (ADR 0015/0032), and NOTHING was fetched at click: cost is the ONE craft_cost tally the Recipes tab's TOTAL COST column shares, sell is the crafted row's OWN live twin the price stage wrote once per copied record EVER (ADR 0017) \u2014 the Sync tab\u2019s Price button refreshes that layer and this tab only READS it";
+    var note = "";
+    if (word === "FISH") {
+      // v0.27.0 (ADR 0042): the FISH note counts EVERY state by name (ADR 0039's counter
+      // class re-rid) and names the zone law HONESTLY: the DB's OWN copies state no zone
+      // (measured: all 21 raw copies fetched, ZERO zone words), upstream's FOUR doors never
+      // did either — a zone is a LOCAL stated fact (fish-zone SET), never a fabricated claim
+      note = "the FISHING stack answers `matching " + num(found.matching) + "` rows: the RAW naming law (`Raw \u2026`) UNION\u2019d with every row a `fish-zone` fact NAMES (a stated fact WIDENS the set honestly \u2014 no `Raw` prefix is REQUIRED for a stated fish); " + num(found.listed) + " carry a live sell and are RANKED by the NET you GET (sell \u2212 the AH\u2019s 5% cut \u2014 cost is ZERO: fish are CAUGHT, not crafted, and the cost cell answers a WORD, money never launders a zero); " + num(sk.no_live_sell) + " wait for the Sync tab\u2019s Price button (the live twin is the price stage\u2019s OWN once-per-copied-record EVER, ADR 0017 \u2014 this tab only READS). ZONES: " + num(found.zones.stated) + " name WHERE you cast (LOCAL stated facts \u2014 the DB\u2019s OWN copies state NO zone anywhere (measured: every raw copy fetched, ZERO zone words), upstream\u2019s FOUR doors never did, and the app NEVER fabricates one: ADR 0025\u2019s word), " + num(found.zones.missing) + " answer the honest chip word; " + num(sk.zone_orphan) + " stated facts name NO row (orphans, counted by name \u2014 never laundered into a row from air)";
+    } else {
+    note = "ranked by profit DESC, spell id ASC on a tie (the recipe table answers DISTINCT spell ids, measured 1 240 rows / 1 240 ids, so a tie-break can never hide a row): the job answers `matching " + num(found.matching) + "` recipe rows \u2014 " + num(found.profitable) + " of them cost LESS than the live sell and ALL of them are shown (`shown " + num(found.shown) + "`; the tab asks WITHOUT a bound, ADR 0028's rule kept: a tab that bounds silently is a lie); money rides beside EVERY copper with the exact copper in the hover (ADR 0015/0032), and NOTHING was fetched at click: cost is the ONE craft_cost tally the Recipes tab's TOTAL COST column shares, sell is the crafted row's OWN live twin the price stage wrote once per copied record EVER (ADR 0017) \u2014 the Sync tab\u2019s Price button refreshes that layer and this tab only READS it";
     note = note + " \u2014 the rest of the job cannot answer a profit and the counts say WHY, never a silent zero: " + num(sk.cost_incomplete) + " carry an INCOMPLETE material cost (some material has no live price — money answers ONLY a cost the WHOLE set of materials can price), " + num(sk.no_crafted_item) + " name NO crafted item (the set states an enchant as a slot effect, never an item in a bag), " + num(sk.crafted_no_auction) + " were checked and the AH offered NOTHING at the last ask, " + num(sk.crafted_not_fetched) + " never met the price stage (the TWO NULLs ride the stamps apart, ADR 0006's rule), " + num(sk.sell_below_cost) + " answer a sell that LOSES against the cost (the ask's OWN cut: materials must cost LESS), and " + num(sk.sell_equal_cost) + " answer a sell EXACTLY equal to it (\u201cless than\u201d refused by the ask's own words, counted honestly)" + " \u2014 and the 5% AUCTION HOUSE CUT is HONORED throughout: every sale you POST loses the game's 5% (fee = sell * 5 / 100 INTEGER copper, its OWN cell beside its OWN money words, exact copper in the hover), profit answers the NET you ACTUALLY GET (sell \u2212 fee \u2212 cost \u2014 the ask's \u201creflective of real sales conditions\u201d), and " + num(sk.fee_killed) + " rows that looked profitable on the RAW sell DIED exactly by the cut \u2014 they are NOT listed, the 5% is NEVER silent (the sets stay a PARTITION: profitable + fee_killed + the equal + the losing + the THREE skip halves = matching)";
+    }
     set_note(document.getElementById("profit-note"), note, false);
     document.getElementById("btn-profit-read").classList.remove("running");
   } catch (problem) {
@@ -1654,15 +1686,30 @@ document.getElementById("btn-profit-read").addEventListener("click", function ()
 // v0.25.0 (ADR 0040): the PROFIT tab's pin button rides the SAME pinRows machinery the
 // Recipes tab's rides (the door's OWN `pin add` argv over the SHOWN rows' spell ids —
 // ONE pinned set, ONE writer, ADR 0035's namespace kept; profit rows ARE recipe rows).
-document.getElementById("btn-profit-pin").addEventListener("click", function () { pinRows(profit_shown, document.getElementById("profit-note")); });
+// v0.27.0 (ADR 0042): a FISHING answer guards BEFORE the machinery — fish rows carry
+// item ids, NOT spell ids: the PIN namespace is recipes (ADR 0035), and a second pinned
+// set is EXACTLY what that ADR refuses; the guard SAYS SO instead of pinning nothing
+// quietly (a silent zero is the frame's refusal class).
+document.getElementById("btn-profit-pin").addEventListener("click", function () {
+  if (profit_shown.length > 0 && profit_shown[0].item_id !== undefined && profit_shown[0].item_id !== null) {
+    set_note(document.getElementById("profit-note"), "the PIN rides the DB\u2019s spell-id namespace (ADR 0035): FISHING rows are NOT recipes \u2014 their name cells open the ITEM card, and a pinned-fish set would be a SECOND namespace exactly what that ADR refuses (said so at ADR 0042); to profit AND pin, read a job", true);
+    return;
+  }
+  pinRows(profit_shown, document.getElementById("profit-note"));
+});
 // v0.22.0 (ADR 0037): the PROFIT table rides the SAME delegated handler shape with the
 // SAME class and the SAME landing as the recipes and pinned tables (a row's recipe
 // name carries its OWN spell id; the click fills the card door's id and the card
 // window floats OVER this tab — ADR 0029's word kept for a THIRD table, never a
-// second opener). Anything else inside the table answers nothing.
+// second opener). v0.27.0 (ADR 0042): FISHING rows ride the SEARCH list's OWN opener
+// CLASS inside the SAME table — a `pipbtn data-id` name cell lands the SAME
+// `runCard_from_row` the search rows already rode (ONE machinery for the item card,
+// ADR 0014; the openrecipe half stays PUT word-for-word beside it). Anything else
+// inside the table answers nothing.
 document.getElementById("profit-hits").addEventListener("click", function (event) {
   var node = event.target;
   if (node.dataset.spell !== undefined) { runRecipeCard(node.dataset.spell); }
+  if (node.dataset.id !== undefined && node.classList.contains("pipbtn")) { runCard_from_row(node); }
 });
 document.getElementById("btn-card-db").addEventListener("click", function () { runCard(false); });
 document.getElementById("btn-card-live").addEventListener("click", function () { runCard(true); });

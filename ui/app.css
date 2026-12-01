@@ -257,6 +257,7 @@ td.namecell a { color: var(--gold); text-decoration: none; font-size: 11px; marg
 td.iconcell { width: 34px; padding: 3px 6px; text-align: center; }
 .listicon { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; vertical-align: middle; }
 .noicon { color: var(--muted); font-size: 13px; }
+.no-cost { color: var(--muted); font-style: italic; }
 
 /* v0.17.0 (ADR 0031): the Search tab's row icons grow 24 -> 32 px ("a little
  * larger" - one notch, the card's 72 px are the next jump and the user asked
