@@ -101,7 +101,46 @@ measures; remote tags at record time **85 ls-remote lines · 43 tags · ZERO mov
 — #73's cancelled macOS half moved NOTHING in git, tags never moved, payloads never edited). ZERO NEW CODE DEFECTS
 beyond the era's OWN fixture half (caught, fixed FORWARD inside the era, said so above). Chain: `26d1cce` feat(db,cli)
 · `5d9671e` feat(ui) · `8f0e6fc` chore(ci) · `483b33a` fix(tests,ci) (the fixture half rides BOTH doors) · `7e0150a`
-chore(ci) (comment truth to the measured census) · `eb34fc5` chore (banner) · this record + tag `v0.27.0`.
+chore(ci) (comment truth to the measured census) · `eb34fc5` chore (banner) · this record + tag `v0.27.0`. · **FOLDED post-tag on the PUSHED tree at `94e8993`** (the era's OWN chain+tag run reads
+**`46707187107` — CI #74 — FAILURE**, 2026-12-01 **17:47:11Z**, **15 m 3 s**, head `94e8993` = this record = the tag's
+target (tag-obj `4f5620d7…` 7 739 B payload PUT, `^{}` → `94e8993`; ONE run id watched INPROGRESS→CLOSED); **the WHY,
+from the run's OWN job records via `gh api`** (the Actions page hides job conclusions — said so): `test` (the fixture
+server + the WHOLE grown smoke block, the FOUR fish steps INCLUDED) = **SUCCESS**, `quality` = SUCCESS, linux build =
+SUCCESS — and the two halves that failed/moved are ENVIRONMENT, NAMED: the windows job died AT `Check out the tree`
+(every build step SKIPPED — the tree was NEVER compiled there, ZERO build inputs touched), and the macOS job came back
+CANCELLED with ZERO steps (never started — GitHub's OWN cascade after a sibling failure, on top of #73's earlier macOS
+cancel: TWO consecutive runs with runner halves, the class measured not assumed); the pushed tree's OWN local gates
+measured green (mirror **66 rc 0 ZERO NONZERO**, `cargo build` rc 0 naming ZERO, clippy **0 errors / 923 PUT** across
+the fold — the era's OWN SET, the ~270-line MOVE happened at the code commits); recorded FORWARD honestly, NOT chased,
+NOT re-pushed-to-force-a-run (the frame never forces CI; an era that NEEDS the windows/macOS halves re-measures at
+THAT era). Post-tag witnesses on the PUSHED tree (FRESH ports 10211 mirror · 10212 map with recipes-less B crawl
+10213 · 10214 pair vs the REBUILT worktree @ TAGGED `6b2ccab` (v0.26.0 frame, its build green naming ZERO, its binary
+answers `unknown verb fish` rc `2` 46 B — the BEFORE witness NAMED); fresh processes/DBs; user file read read-ONLY
+via COPY with EXPLICIT `WGT_DB` — invocation lesson kept CLEAN, ZERO slips): mirror of the LANDED 65-step block
+**66 commands rc `0` ZERO NONZERO**, access census **55 GETs** with the era's OWN +4-arithmetic re-measured PUT
+(detail 19 / icon-file 6 / tooltip 10 / live-search 3 PUT / recipe-file 17 PUT — the fixture row's sampled quartet,
+the fishing verbs NOTHING); map: fish faces rc `0` (`fish` 393 B `897120db` — bytes ride the window's seed, the
+SHAPE + rc totals are the claim, said so both ways: `matching 1 / listed 1 / shown 1` · `fish --icons` 2 993 B REAL
+icon bytes · refusals rc `2` 145/57 B) beside the CRAFT faces PUT (`0`×12 · `2`×5 · `4`×2 over the era's OWN 19-face
+family — driver caption class said so, the TALLY answers 19) + PIN FOUR rc `0`×4 PUT + through-rides BYTE-EQUAL
+4 399 / 188 / 1 543 / 1 129 / 2 127 / 764 B; crawls A 66/55 / B 63/**38 = 55 − 17 exactly**; pinned pair on the
+user COPY: **14/16 EQUAL — the TWO fish faces BORN each NAMED, md5-stable ACROSS windows** (`fish --limit 3`
+NEW rc `0` 898 B `04882541` BOTH pre/post-tag vs frame rc `2` 46 B `unknown verb fish`; `fish-zone list` NEW
+rc `0` 27 B `0aa7d02c` BOTH vs frame rc `2` 51 B) + the WHOLE craft family + PIN half + base doors BYTE-FOR-BYTE;
+user ORIGINAL verified UNCHANGED (44 023 808 B + mtime-ns `1 795 566 381 543 858 680`, IDENTICAL since v0.20.0 —
+the user touched NOTHING). Pushed-tree greps PUT (README ON THE REMOTE): **11 128 B / 126 lines md5 `1624d36c`** —
+front `**v0.27.0` ONCE beside a ladder top row `v0.27.0` (paragraph and table AGREE — ADR 0036's front half alive),
+**25 rows / longest 354 B**, and **ZERO "user" words file-wide (the VOICE law measured WHERE it SHIPPED — the
+GitHub front is the app's own voice, feature-state first)**; CI parse **65 step-lines + plant one** PUT (68 raw
+`cargo run --`); UI grep `node --check` PARSE-OK · 413 / 1 775 / 521 · 8 nameplates · 17 `data-tab=` PUT · DOM
+NEVER WITNESSED (the launch-audit rule); banner `0.27.0` (measured `strings -a` on BOTH binaries — era tree AND
+the rebuilt v0.26.0 frame carries `0.25.0;`, the docs era's PUT word-for-word); **remote tags 86 ls-remote lines ·
+43 tags · ZERO moved** (`v0.27.0^{}` → `94e8993` PUT — and #74/#73's runner halves moved NOTHING in git: tags
+NEVER moved, payloads NEVER edited — an environment failure never launders a tag). The fold's diff is **docs ONLY —
+FOUR files** (CHANGELOG · DEVLOG · DEVELOPMENT · ADR 0042's OWN appendix; **README UNMOVED at the fold — said so:
+the CLEAN app-voice front stays the front, fold numbers ride the RECORD homes**): ZERO Rust, ZERO UI, ZERO ci.yml,
+ZERO schema, ZERO money line. The annotated tag `v0.27.0` stays PUT on `94e8993`, payload never edited; **the fold's
+OWN push starts the run v0.28.0 measures** (ADR 0011's ladder — never chased here).
 
 ## v0.26.0 — the README FRONT rides one short summary per version: the audit wall dies BY USER REQUEST, the detail keeps its four homes, and the v0.25.0 frame answers the SAME doors — a docs era's ZERO-delta proof
 
