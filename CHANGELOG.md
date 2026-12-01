@@ -44,7 +44,7 @@ decision, the TEN rejects with measures (built-in zone table = provenance-free c
 (measured: the page names no waters) / `set-item` refused by measure / new column vs the meta-key precedent / fish
 JOINING `--all` launders WHICH-table / claiming RAW=fish / pinning fish = ADR 0035's refusal / `0c` money-launder /
 fishing-skill ranking on a fact that does not exist / cooking join already answered) and the pointers:
-[ADR 0042](./DECISIONS/0042-the-profit-table-answers-a-second-family-fishing-rows-rank-the-raw-stack-by-the-net-you-get-zones-are-local-facts-the-db-and-upstream-never-state-one-and-the-app-never-invents-and-the-zone-door-rides-the-pins-meta-key-machinery.md).
+[ADR 0042](./DECISIONS/0042-the-fishing-family-on-the-profit-table.md).
 
 Added
 
