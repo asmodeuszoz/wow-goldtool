@@ -6,6 +6,63 @@ All notable changes to **WoW Goldtool** are documented here, following
 sections. The full narrative of *why* each change was made lives in
 [docs/DEVLOG.md](./docs/DEVLOG.md); each entry below points at the matching log entry and git tag.
 
+## v0.26.0 — the README FRONT rides one short summary per version: the audit wall dies BY USER REQUEST, the detail keeps its four homes, and the v0.25.0 frame answers the SAME doors — a docs era's ZERO-delta proof
+
+The user's eighteenth ask — "clean up the front of the github page … one short summary of change
+per each version number … a total of 24" — taken EXACTLY: the README front is what every reader sees,
+and it had outgrown being readable: the `Status:` chain paragraph (84 427 B over physical lines 8–91,
+md5 `52fd0e56` before) plus the 41-row ladder table whose recent cells grew to 10–14 KB each (v0.25.0
+row 10 372 B, v0.24.0 14 613 B — whole README 231 877 B / 211 lines) became a COMPACT front block +
+a **24-row table, ONE short summary per release** (11 161 B / 129 lines, longest row 280 B, 24 DISTINCT
+rows `v0.2.0` … `v0.25.0`). The user's "24" read honestly against the census: **25 majors minus the
+`v0.1.0` scaffold = 24 releases that CHANGED behavior**; the 16 patch releases (`v0.5.1`–`v0.5.3`,
+`v0.8.1`, `v0.9.1`–`v0.9.9`, `v0.10.1`, `v0.11.1`, `v0.12.1`) keep their names and their FULL records
+in the CHANGELOG — the front POINTS there and never duplicates audit numbers. NOTHING is deleted from
+the repo: every word of history still rides word-for-word in its FOUR homes (CHANGELOG.md · docs/DEVLOG.md
+dated narrative · docs/DEVELOPMENT.md measurement ladder · docs/DECISIONS/ ADRs) — the chain commit's
+diff is README.md ONLY (45/127, said so at the commit), ZERO tag moved, ZERO git object moved. The
+front NAMES the CURRENT release (ADR 0036's front half KEPT: `**v0.26.0` in the paragraph beside a
+table whose top row is `v0.25.0` — paragraph and table AGREE); its **"Before it:" chain half DIES BY
+REQUEST** and ADR 0041 records WHICH half died and where its facts live (the DEVELOPMENT ladder keeps
+the full chain word-for-word — docs eras grow THAT ladder at the record, the same breath rule). Rows
+ride the eras' OWN CHANGELOG headings at POINTER level: no number lost, no number invented, no rewrite
+from memory; the `done` column KEPT (the roadmap's honest word); `v0.26.0` gets PROSE in the front,
+NOT a 25th row (double-naming one release is the refusal class). The era moves NOTHING that answers:
+**ZERO code line, ZERO ci.yml line, ZERO schema, ZERO money rule, ZERO request** — `cargo build` rc `0`
+naming ZERO, banner PUT at `0.25.0` (PATCH-class docs era, v0.21.0's precedent: docs eras never move it;
+the frame's OWN witness: `strings -a` reads `wow-goldtool 0.25.0;` in BOTH the era binary and the REBUILT
+frame @ TAGGED `9392fff`), clippy **0 errors / 882 PUT across the era** — the SET not moving IS the
+ZERO-code claim. ADR 0041 keeps the decision, the EIGHT rejects with measures, and the pointers:
+[ADR 0041](./DECISIONS/0041-the-readme-front-rides-one-short-summary-per-version-the-audit-wall-dies-by-user-request-and-the-detail-keeps-its-four-homes.md).
+
+Changed
+
+- **THE README FRONT** (`docs(readme) 40bba7a`, ONE file, 45 ins / 127 del): the 76 440 B chain paragraph
+  replaced by the compact current-release block; the 41-row ladder table replaced by 24 short rows
+  (one pointer sentence per behavior-changing release) + the patch/scaffold pointer line. ZERO other file
+  in THIS commit (chain rule: ADR 0041 + the era's records land in the record commit, NEXT).
+
+Measured (this era's own witnesses — fresh ports 10171 mirror / 10172 map with the recipes-less B crawl
+on 10173 / 10174 pair vs a REBUILT worktree @ TAGGED `9392fff` (the v0.25.0 record — its tag's OWN target;
+its build green naming ZERO, its binary's `USER_AGENT` still reads `0.25.0;` — the BEFORE frame for the
+docs era's ZERO-delta proof); fresh processes/DBs; ZERO real-host; the user's file read read-ONLY via a
+COPY with EXPLICIT `WGT_DB` — the INVOCATION lesson kept CLEAN, ZERO slips): filled at the record once
+the audits land — expected and ONLY-possible shape: mirror **62 rc 0 ZERO NONZERO** with tallies PUT
+**51 GETs / 17 recipe GETs** (a docs era CANNOT move the access census — and the tally IS the proof), map
+**CRAFT FOURTEEN rc totals PUT `0`×9 · `2`×3 · `4`×2** + **PIN FOUR PUT** (the v0.25.0 era's OWN family
+re-rode — every face identical), through-rides BYTE-EQUAL, and the pinned pair **14/14 EQUAL, ZERO DELTas**
+— the era moved ZERO code line, so a DELTA would MEAN the splice touched a door; it did not (the diff is
+README.md ONLY); crawl B **34 GETs = 51 − 17**; the user's ORIGINAL verified UNCHANGED (44 023 808 B +
+mtime-ns `1 795 566 381 543 858 680`, IDENTICAL since v0.20.0 — the user touched NOTHING); **ladder row
+OWED HERE and MEASURED: the v0.25.0 FOLD push's own run reads `46683313308` SUCCESS — CI #71**, 2026-12-01
+15:47:25Z, **17 m 52 s**, head `448cd59` = that fold commit on `refs/heads/main`, ONE run id, NO CANCELLED
+sibling (GitHub's OWN Actions page; per-job closes need the `actions:read` scope the token lacks — said so);
+the era's OWN chain+tag run lands POST-TAG in the fold (ADR 0011, never chased here) and the fold's OWN
+push starts the run the NEXT era measures; remote tags at record time **83 ls-remote lines · 41 tags · ZERO
+moved** (`v0.25.0^{}` → `9392fff` PUT — the fold push moved `main` ONLY; the fold's push then rode, measured
+CLOSED above; older anchors PUT). ZERO new code DEFECTS (the era moved ZERO code — the audits' claim is the
+IDENTITY itself). Chain: `40bba7a` docs(readme) (the front) · this record + tag `v0.26.0`.
+
 ## v0.25.0 — the PROFIT feature ships its THREE DEFERRED items: `--all` ranks across the EIGHT jobs through the SAME filter law, `--icons` READS the DB's OWN icon bytes (ZERO GETs added), and the profit tab PINS its shown rows through the ONE generalized pin machinery
 
 The user's seventeenth ask — "go ahead", taken as the era's OWN forward words: ADR 0037 DEFERRED and SAID SO cross-job
