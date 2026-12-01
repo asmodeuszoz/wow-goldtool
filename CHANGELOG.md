@@ -6,6 +6,103 @@ All notable changes to **WoW Goldtool** are documented here, following
 sections. The full narrative of *why* each change was made lives in
 [docs/DEVLOG.md](./docs/DEVLOG.md); each entry below points at the matching log entry and git tag.
 
+## v0.27.0 — the PROFIT table answers a SECOND family: FISHING rows rank the RAW stack by the NET you GET, and zones are LOCAL facts (the DB and upstream NEVER state one — measured four ways — the app NEVER invents one)
+
+The ask (the nineteenth): fishing beside the craft-profit tab — "find all fishes, with zones where to catch and
+sell prices with auction house cut". CENSUS FIRST, and it moved the SHAPE of the ask: the naive hope ("the tooltip copies
+name the waters") is FALSE on the user's file — ZERO items hold `Fishing:` anywhere, and ALL 21 `Raw *` items have
+FETCHED tooltip copies, NONE of which states a zone (the fetched catfish copy printed whole says so); the raw_json is
+the measured 28-key set (v0.9.6's word re-rode — no zone/source key); one upstream item PAGE probe (138 KB) has no
+where-to-catch half for fish (`Dropped by`/`Contained in` name creatures/objects, not waters); and the dev door surface
+re-measured STILL FOUR (`forever/zones|zone|areas` 404×3). ADR 0042's answer, honest: **the RAW stack is the DB's OWN
+naming law** (`name_lc LIKE 'raw %'` — 21 rows)** UNION every id a `fish-zone` fact NAMES** (so a prefix-less `Mudfish`
+JOINS by stated fact — and the app NEVER CLAIMS any row is "a fish": naming-law membership is the DB's, fished-ness is
+the USER's local fact — the ask's "find all fishes" half answered as a LAW + a WIDENING, said so); **zones ride ADR
+0035's meta-key class** (`fish_zone_<item_id>`, `fish-zone set/list/drop` — SET guarded by `has_row_of_id`, the twin of
+`pin add`'s row-guard, measured refusal rc `4` 116 B; an orphan key is COUNTED by name `zone_orphan`; `set-item` was
+the first guess and is MEASURED-REFUSED — `fish_zone is not editable (name, quality, …)`): the ABSENCE rides as named
+counters + chip words, NEVER an invented fact; **the profit law rides UNMOVED**: sell = the stamped live twin (ADR
+0017, ZERO fetches at the door), fee = `sell * 5 / 100` INTEGER floor (ADR 0039 byte-for-byte — probes answer 398c →
+19c), profit = the NET with COST ZERO (fish are CAUGHT, not crafted — the cost cell answers the WORD "nothing —
+caught, not crafted", money beside EVERY copper UNMOVED, ADR 0015: a laundered 0c is the frame's money-law lie); the
+rank re-rides the SAME key LAW (profit DESC / id ASC) over the DIFFERENT row shape, said so honestly (the LAW re-rode,
+this is NOT one shared loop). THE TAB grew its TENTH option `fishing` (argv ["fish","--icons"] — click ≡ cargo, ADR
+0014); fish rows ride the SAME six columns (ZERO new column): the job cell = the ZONE chip, the name cell = the frame's
+OWN `pipbtn data-id` opener (the delegated profit handler grew the search list's SAME routing line, `runCard_from_row`
+UNMOVED — ONE item-card machinery, THIRD table re-rid); `btn-profit-pin` GUARDS before the machinery on a fish answer:
+fish carry item ids NOT spell ids, a pinned-fish set would be a SECOND namespace exactly what ADR 0035 refuses — the
+guard SAYS SO (silent zero refused). **The era ALSO adopted a VOICE law FORWARD (the twentieth ask):** the README front
+reads as the APP speaks — feature-state first, ZERO ask narratives, ZERO "user" words (measured file-wide ZERO after),
+the audit trail riding ONE pointer paragraph to its FOUR homes; the internal records keep the era narrative.
+The era caught ONE of ITS OWN defects and fixed it FORWARD inside the era (the frame's v0.22.0 class): the fixture's
+new `Raw Test Minnow` row had DIED in the fixture — the generated DETAIL name (`Fixture Detail 41`) OVERWROTE the list
+name (v0.9.x's re-naming law re-rode: the two doors cannot hide each other), so `fish` answered rc `4` on the fixture
+window; fixed at `483b33a` (the row's OWN detail half) + `7e0150a` (the block comment's tally promise corrected from the
+era's first +3 guess to the MEASURED +4/55 arithmetic — detail/icon +1 each, tooltip +2 (the row's copy fetch AND its
+price-stage live ask — ADR 0017 HOLDING on the new row), live-search + recipe-file halves PUT). ADR 0042 keeps the
+decision, the TEN rejects with measures (built-in zone table = provenance-free claims refused / page-scrape refused
+(measured: the page names no waters) / `set-item` refused by measure / new column vs the meta-key precedent / fish
+JOINING `--all` launders WHICH-table / claiming RAW=fish / pinning fish = ADR 0035's refusal / `0c` money-launder /
+fishing-skill ranking on a fact that does not exist / cooking join already answered) and the pointers:
+[ADR 0042](./DECISIONS/0042-the-profit-table-answers-a-second-family-fishing-rows-rank-the-raw-stack-by-the-net-you-get-zones-are-local-facts-the-db-and-upstream-never-state-one-and-the-app-never-invents-and-the-zone-door-rides-the-pins-meta-key-machinery.md).
+
+Added
+
+- **THE DOORS** (`feat(db,cli) 26d1cce`, TWO Rust files, 433/2): `fish [--limit] [--offset] [--icons]` (no words — the
+  stack is the WHOLE answer; words rc `2`; empty stack rc `4`) answering the RAW law UNION stated facts with live sell /
+  INTEGER fee / NET, icons via the frame's OWN readers (ZERO requests — the bytes are the icon stage's copies), counters
+  `matching/listed/shown/skipped.no_live_sell+zone_orphan/zones.stated+missing` (every state NAMED); `fish-zone set ID
+  WORDS | list | drop ID` riding ADR 0035's meta keys + the PIN's OWN delete SQL + `has_row_of_id` row-guard; FishRow
+  grew its OWN shape (zone Option + item_id) — said so honestly at the pair: the CRAFT family answers BYTE-FOR-BYTE
+  (FishRow is a SIBLING, the null-triple echo class did NOT recur here).
+- **THE TAB GROWS** (`feat(ui) 5d9671e`, THREE UI files 62/6): tenth select option `fishing` → `["fish","--icons"]`;
+  `profit_row` FISH branch on the SAME six columns (zone chip / honest word, `pipbtn` item opener, WORD cost cell
+  `nothing — caught, not crafted`, `.no-cost` ONE joined css line 520→521); the note branches by family and counts
+  EVERY state (listed / no_live_sell / zones stated+missing / zone_orphan) with the measured absence words; the pin
+  guard says so; census PUT word-for-word 8 nameplates · 17 attrs · `show_tab` 2/7/2 — the tab grew WITHIN its section.
+- **FOUR smoke steps for the family** (`chore(ci) 8f0e6fc` → 65 step-lines + plant, 68 raw; corrections `483b33a`
+  fixture half + `7e0150a` comment truth): `fish-zone set 25 Ghostlands_Test_Water` (FICTIONAL water — no real fish
+  ever CLAIMED by a test), `fish --limit 3`, `fish --icons`, `fish-zone drop 25`; the fixture grew its OWN `Raw Test
+  Minnow` row (id 41, count 5→6 BOTH pages — list pages stay TWO, list GETs PUT) with its OWN detail + tooltip halves
+  (the detail name law RE-RID: the row keeps its name on BOTH doors — the era's own defect, caught at the audit, fixed
+  FORWARD before the tag).
+- **Banner `0.25.0 → 0.27.0`** (`chore eb34fc5`, lock SAME commit 2/2 — FEATURE era; the JUMP class re-rid honest:
+  `v0.26.0` left the banner PUT (docs era, v0.21.0's precedent), so the banner never read 0.26.0 — measured:
+  `strings -a` of THIS tree reads `wow-goldtool 0.27.0; data source: thewowdb.com`).
+
+Measured (this era's own witnesses — fresh ports 10191–10194 PRE-fix (the fixture half caught HERE: map `fish` rc
+`4`, a.sqlite census named the re-named row `Fixture Detail 41`), re-run FRESH ports 10201–10204 POST-fix: mirror
+**66 commands rc `0`, ZERO NONZERO**, census **51 → 55 GETs** with the +4-IS-THE-WHOLE-MOVE locality proof (detail
++1 / icon-file +1 / tooltip +2 = the fixture row's OWN sampled quartet — its copy fetch AND its price-stage live ask,
+ADR 0017 HOLDING on it; live-search PUT 3 / **recipe-file PUT 17** — the new verbs touch NEITHER); map: CRAFT faces
+PUT word-for-word + **FIVE fish faces BORN** (`fish`/`--limit 2` rc `0` 389 B `edf022bf` `matching 1 / listed 1` ·
+`fish --icons` rc `0` 2 989 B REAL icon bytes at a THIRD door face · `fish Minnow` rc `2` 145 B · `fish-zone` rc `2`
+57 B), PIN FOUR PUT, through-rides BYTE-EQUAL 4 399/188/1 543/1 129/2 127/764 B (identity + rc totals the claim,
+said so both ways), crawls A 66/55 B 63/**38 = 55 − 17 exactly**; pinned pair vs the REBUILT worktree @ TAGGED
+`6b2ccab` (v0.26.0 record; its binary answers `unknown verb fish` rc `2` 46 B — the BEFORE witness NAMED): **14/16
+EQUAL — the TWO fish faces BORN** (`fish --limit 3` NEW rc `0` 898 B `04882541`; `fish-zone list` NEW rc `0` 27 B
+`0aa7d02c`) with the WHOLE craft family + PIN half + six base doors EQUAL byte-for-byte (`51379894`/`290ebae5`/101
+B/104 B both sides — the fishing era moved NO shared door); user-COPY probes with EXPLICIT `WGT_DB` (invocation lesson
+kept CLEAN, ZERO slips): `fish` answers `matching 21 / listed 20 / shown 20 / no_live_sell 1 / zone_orphan 0 / zones
+0-of-21` ranked NET desc `379>171>156>138>125>119` (top `Raw Whitescale Salmon` 398c · 19c · NET 3s 79c — fee law
+re-rode SAME numbers); `fish-zone set 6289 "Stranglethorn Vale"` → zones 1-of-21 + the row `2c · 0c · NET 2c`;
+drop restores; orphan guard rc `4` 116 B; user ORIGINAL verified UNCHANGED (44 023 808 B + mtime-ns `1 795 566
+381 543 858 680`, IDENTICAL since v0.20.0); UI parse/grep ONLY (`node --check` PARSE-OK, DOM NEVER WITNESSED):
+index 405→413 · app.js 1 728→1 775 · css 520→521; README front measured NEUTRAL: ZERO "user" words file-wide (the
+VOICE law re-rode at the front it ships); clippy **0 errors / 923 — SET MOVED 882 → 923, THE CLAIM OF AN ERA WHOSE
+RUST GREW ~270 LINES** (honest contrast: v0.26.0 left it PUT at 882 — that era grew ZERO); **ladder row OWED HERE
+and MEASURED WITH THE DEFECT NAMED: the v0.26.0 FOLD push's run `46693057949` — CI #73 — reads FAILURE, head
+`61476f7`: the macOS build job came back CANCELLED with ZERO steps (never started — first cancelled job in the
+repo's history, measured via `gh api` job records because the Actions page hides job conclusions), while test/quality
+/CI/windows/linux rode SUCCESS on the fold tree — an ENVIRONMENT half on a README-only fold whose own tree gates
+measured green (cargo build rc 0 naming ZERO, clippy 0/882 PUT); recorded honestly, NOT chased, NOT re-pushed**;
+the era's OWN chain+tag run lands POST-TAG in the fold (ADR 0011), the fold's OWN push starts the run v0.28.0
+measures; remote tags at record time **85 ls-remote lines · 43 tags · ZERO moved** (`v0.26.0^{}` → `6b2ccab` PUT
+— #73's cancelled macOS half moved NOTHING in git, tags never moved, payloads never edited). ZERO NEW CODE DEFECTS
+beyond the era's OWN fixture half (caught, fixed FORWARD inside the era, said so above). Chain: `26d1cce` feat(db,cli)
+· `5d9671e` feat(ui) · `8f0e6fc` chore(ci) · `483b33a` fix(tests,ci) (the fixture half rides BOTH doors) · `7e0150a`
+chore(ci) (comment truth to the measured census) · `eb34fc5` chore (banner) · this record + tag `v0.27.0`.
+
 ## v0.26.0 — the README FRONT rides one short summary per version: the audit wall dies BY USER REQUEST, the detail keeps its four homes, and the v0.25.0 frame answers the SAME doors — a docs era's ZERO-delta proof
 
 The user's eighteenth ask — "clean up the front of the github page … one short summary of change

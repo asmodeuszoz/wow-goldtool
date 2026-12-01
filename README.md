@@ -5,23 +5,19 @@ Forever** from the free [TheWoWDB](https://thewowdb.com/developers) JSON API and
 it in a local **SQLite** database, so browsing, filtering, searching and price-checking
 items works offline.
 
-Status: **v0.26.0 — the README front cleans up after itself (ADR 0041 — the user's
-eighteenth ask named the target: "one short summary of change per each version number,
-a total of 24"). The front of the GitHub page no longer rides an audit wall: the 76 440
-B "Before it:" chain paragraph and the 41-row ladder table (whose recent cells grew to
-10–14 KB each) became ONE short summary per release — the 24 lines below name every
-release that changed behavior, v0.2.0 … v0.25.0.** NOTHING is deleted from the repo:
-every word of history still rides word-for-word in [CHANGELOG.md](./CHANGELOG.md), the
-dated narrative in [docs/DEVLOG.md](./docs/DEVLOG.md), the measurement ladder in
+Status: **v0.27.0 — the PROFIT table now answers TWO families: CRAFTED and CAUGHT.**
+Pick one of the EIGHT jobs, rank ACROSS all eight (`--all` — every row names its OWN
+job), or rank the FISHING stack: every row carries the ZONE (a local fact stated with
+`fish-zone set/list/drop` — the DB's OWN tooltip copies name no zones anywhere, and no
+door upstream ever did, measured; missing zones ride a NAMED counter and an honest word,
+NEVER an invented one), the live sell beside the AUCTION HOUSE'S 5% fee (INTEGER copper,
+the cut is the game's LAW), and the NET you actually get (cost is zero for fish: they are
+caught, not crafted — the cost cell answers a WORD). Icons, money words and skill chips
+ride beside them from the DB's OWN copies: these doors spend ZERO requests.
+The full audit trail of every release lives in [CHANGELOG.md](./CHANGELOG.md), the dated
+narrative in [docs/DEVLOG.md](./docs/DEVLOG.md), the measurement ladder in
 [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) and the decision records in
-[docs/DECISIONS](./docs/DECISIONS/); the scaffold `v0.1.0` and the 16 patch releases
-(`v0.5.1`–`v0.5.3`, `v0.8.1`, `v0.9.1`–`v0.9.9`, `v0.10.1`, `v0.11.1`, `v0.12.1`) keep
-their names in the CHANGELOG. **The app is CURRENT on the profit feature** (ADR 0040):
-pick a job OR rank across the EIGHT with `--all` (every row names its OWN job), see the
-crafted item's OWN icon bytes (`--icons` reads the DB's copies — never fetches at the
-door), the AH's 5% fee beside the sell, the skill beside the name — and PIN what profits
-through the DB's ONE pinned set (ADR 0035).
-See the short milestone table below — one line per release — and the dated narrative in [docs/DEVLOG.md](./docs/DEVLOG.md).
+[docs/DECISIONS](./docs/DECISIONS/).
 
 ```
 cargo build          # works from RustRover straight away, no Tauri CLI needed
@@ -41,6 +37,7 @@ highest damage per second, most expensive vendor sell…).
 
 | Milestone | One short summary of what changed | State |
 | --------- | ----------------------------------- | ----- |
+| `v0.27.0` | the PROFIT table gains the FISHING family: `fish` ranks the RAW stack by the NET you get (live sell − the AH's 5% fee, cost CAUGHT not crafted), `fish-zone` states WHERE you cast as a local fact (the catalogue's own copies name no zones — measured, counted by name, never invented), and the profit tab's TENTH option rides both | done |
 | `v0.25.0` | the PROFIT feature ships its THREE deferred items: `--all` ranks across the EIGHT jobs (every row names its OWN job), `--icons` rides the DB's own icon bytes (ZERO GETs added), and the profit tab pins its shown rows through the ONE generalized pin machinery | done |
 | `v0.24.0` | THE PROFIT math honors the AH's 5% selling CUT: fee is INTEGER copper, profit answers the NET you actually get, and the cut-killed rows ride their OWN named counter | done |
 | `v0.23.0` | the PROFIT rows SHOW the recipe's OWN skill chip beside the name (a DISPLAY era — the door already answered the field) | done |
@@ -92,10 +89,10 @@ Full per-era detail — every measurement, commit anchor and decision — rides 
   [ADR 0008](./docs/DECISIONS/0008-icon-storage-third-stage.md)) and v0.8.0 adds the fourth,
   [ADR 0010](./docs/DECISIONS/0010-manual-layer-and-tooltip-copy.md) — `sync --stage tooltip`,
   same budget, same cancel, same resume. From v0.5.0
-  stage 2 also takes **targets**: `--ids 25,40` and `--watch` fetch exactly what the user
+  stage 2 also takes **targets**: `--ids 25,40` and `--watch` fetch exactly what the ids and the watch list name
   asked for, and the UI drives them in slices of 20 so Cancel stays meaningful between
   slices. Re-asking for an id that already has a record revalidates (`304`, nothing written).
-* **The card answers offline — and answers for the rows the user MADE.** `item ID --cached` reads
+* **The card answers offline — and answers for the rows ADDED BY HAND.** `item ID --cached` reads
   the stored `raw_json` and sends no request; the card prints when that record was fetched, draws
   the price **trend** from the `price_history` ledger, and shows the description copy as upstream's
   own markup printed as **escaped text** (rendering an upstream body would let upstream write the
@@ -104,7 +101,7 @@ Full per-era detail — every measurement, commit anchor and decision — rides 
   cannot know the id, so the live door short-circuits before building a client (ZERO requests).
 * **The manual layer is one rule.** `manual_overrides` is one JSON array per row of `{field, value, at}`
   entries, and every write path — the list stage's upsert, the detail stage's, the tooltip stage's,
-  and both card reads — applies it AFTER the payload binds, so a field the user stated survives the
+  and both card reads — applies it AFTER the payload binds, so a field stated by hand survives the
   next crawl while the columns the crawl owns keep refreshing. DELETE is a mark (`deleted_at`), not
   an erase: the list stage UPSERTs every id upstream still lists, so a hard delete would be
   resurrected. `visible_clause()` is one clause pushed first, so search, its count and the card

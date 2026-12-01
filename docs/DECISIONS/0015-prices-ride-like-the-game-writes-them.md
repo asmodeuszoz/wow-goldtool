@@ -1,0 +1,2 @@
+
+**RIDDEN AT v0.27.0 ([ADR 0042](./0042-the-profit-table-answers-a-second-family-fishing-rows-rank-the-raw-stack-by-the-net-you-get-zones-are-local-facts-the-db-and-upstream-never-state-one-and-the-app-never-invents-and-the-zone-door-rides-the-pins-meta-key-machinery.md)):** the SECOND family has NO cost to price (fish are caught, not crafted): the cost cell answers a WORD ("nothing — caught, not crafted", `.no-cost` ONE joined rule) — money rode ONLY REAL copper (sell/fee/NET), a 0c beside an unasked cost would be this ADR's own lie-class, refused by measure at the painter.

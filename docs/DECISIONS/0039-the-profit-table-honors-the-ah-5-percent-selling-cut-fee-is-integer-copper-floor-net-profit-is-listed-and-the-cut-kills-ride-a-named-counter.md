@@ -132,3 +132,5 @@ UNCHANGED across ALL THREE new faces — probes answer the SAME fee money (`50g 
 the SEVEN-counter partition (with `fee_killed`) STILL adds up cross-job (333+23+4+540+94+133+136 = 1 240 measured on a fresh
 COPY); icons are NOT money and ride their OWN machinery (ADR 0015/0032 UNMOVED — the fee cells byte-stable); this ADR's forward
 words kept the class open: every NEXT profit question rides the NET law, never re-litigated.
+
+**RIDDEN AT v0.27.0 ([ADR 0042](./0042-the-profit-table-answers-a-second-family-fishing-rows-rank-the-raw-stack-by-the-net-you-get-zones-are-local-facts-the-db-and-upstream-never-state-one-and-the-app-never-invents-and-the-zone-door-rides-the-pins-meta-key-machinery.md)):** the fee law rode UNMOVED across the SECOND family: fishing probes answer the SAME INTEGER floor (398c → fee 19c → NET 3s 79c); the cut-kills half became the NAMED `no_live_sell`+`zone_orphan` counters of the fish tally (the counter class re-rid); and the ask's OWN law visible again: cost ZERO for CAUGHT rows rides as a WORD in the UI, never a 0c laundered past this ADR's money law.
