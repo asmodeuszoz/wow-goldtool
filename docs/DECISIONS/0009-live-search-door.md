@@ -153,3 +153,12 @@ v0.20.0 `--pinned` filter answers `matching 2` over two pins and `matching 2` wh
 the narrowed count never the page. The door's ZERO-DB fact also stays the contrast the PIN doors ride beside: `live-search`
 opens NO DB, the pin doors open ONLY `meta` and `recipe`, LOCALLY, ZERO requests (the fixture's tallies stayed PUT at 51
 GETs / 17 recipe-file GETs with ZERO ADDED across the FIVE pin steps — ADR 0012's locality proof).
+
+**GROWN AT v0.22.0 ([ADR 0037](./0037-the-craft-profit-door-reads-the-dbs-own-live-layer-ranks-by-profit-and-the-tab-is-born-complete.md)):** the WHOLE-TAIL rule this ADR set was MEASURED for the FIRST time and found HALF-TRUE:
+v0.7.0's `join_tail` appended every tail word TWICE (measured on a probe DB: `craft-profit First Aid` UNQUOTED
+echoed `{"job": "First AidAid"}` — the doubled word was INSIDE the filter; and the live-search door SENT `?q=First%20AidAid`
+against a DEAD port 9, ZERO real host — the URL echo is the wire truth). `fix(cli) bcad4f2` takes the row (one append
+per word, the space BETWEEN words): after, unquoted = quoted BYTE-EQUAL (`{"job": "First Aid", "matching": 1}`,
+229 B md5 `1d00e148` re-measured in the map) and the dead-port URL reads `?q=First%20Aid`; single-word tails moved
+ZERO bytes (`search sword --limit 4` still 185 B — every window this ADR's door measured stays VALID, said so; the
+v0.7.0 tag stayed PUT — fixed FORWARD from the era that FOUND it). The profit door's job word rides the SAME rule.

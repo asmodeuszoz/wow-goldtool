@@ -169,3 +169,9 @@ ONLY — FIVE files (CHANGELOG, README, DEVLOG, DEVELOPMENT, this ADR's OWN appe
 `1b70829`; the fold's OWN push starts the run the NEXT era measures (ADR 0011's ladder), never chased here —
 and ADR 0036's own rule keeps the paragraph class CLOSED from this era FORWARD: the NEXT era's record grows the
 Status front the same breath it grows the ladder table.
+
+**RIDDEN AT v0.22.0 ([ADR 0037](./0037-the-craft-profit-door-reads-the-dbs-own-live-layer-ranks-by-profit-and-the-tab-is-born-complete.md)):** the rule this ADR locked kept ITSELF closed — the README Status front GREW in the
+RECORD commit the same breath the ladder table grew (front `v0.21.0` demoted into the `Before it` chain, `v0.22.0` named, the
+CRAFT-profit frame census grown EIGHT nameplates / NINE sections / 17 attrs re-measured by grep off the shipped tree in
+the SAME commit that moved the DOM), and every older chain entry rode WORD-FOR-WORD (the v0.20.0 PIN era's entry and its
+measured 28/28 pair numbers, its fold verdict — PUT: history never moves, numbers ride the window they rode).

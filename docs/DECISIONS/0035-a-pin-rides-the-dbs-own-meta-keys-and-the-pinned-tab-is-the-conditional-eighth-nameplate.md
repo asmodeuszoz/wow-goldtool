@@ -271,3 +271,12 @@ files (CHANGELOG, README, DEVLOG, DEVELOPMENT, this ADR's OWN appendix): ZERO Ru
 rule, ZERO schema line, ZERO SQL const; the TWO recorded defects stay recorded, ZERO new on the pushed tree. The tag
 `v0.20.0` stays PUT on `fd5e39f`; the fold's OWN push starts the run the NEXT era measures (ADR 0011's ladder), never
 chased here.
+
+**GROWN AT v0.22.0 ([ADR 0037](./0037-the-craft-profit-door-reads-the-dbs-own-live-layer-ranks-by-profit-and-the-tab-is-born-complete.md)):** the era's OWN grep census caught THIS ADR's birth landing the PINNED listener block
+TWICE (v0.20.0's feat(ui) `1368f12` wrote the comment + the `btn-pinned-read`/`btn-pinned-unpin` listeners + the delegated
+handler of `pinned-hits` TWO times — measured on shipped trees ever since: all three counts answer 2; addEventListener
+ADDS, so a pinned READ ran `runPinned()` twice (two LOCAL door calls, two paints of one table) and a pinned row's click
+ran `runRecipeCard` twice — the frame's OWN words forbid it, ONE delegated handler per table, "anything else inside the
+table answers nothing"); the duplication died BY NAME at `fix(ui) c72f747` in v0.22.0's chain (FOUND here, FIXED FORWARD —
+v0.20.0's tag `fd5e39f` stayed PUT, and the PIN machinery itself moved ZERO byte: the pair still answers 29/29 + PIN 4/4
++ 13/13 vs the tagged frame). The CONDITIONAL nameplate truth rode PUT word-for-word beside the new PERMANENT one.

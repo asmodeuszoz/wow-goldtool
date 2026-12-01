@@ -5,6 +5,126 @@ WoW Goldtool. The changelog records *what* shipped; this file records *why*.
 
 ---
 
+## 2026-11-30 · v0.22.0 — THE CRAFT-PROFIT era: a door that READS the live layer and RANKS by profit is born, the tab is born COMPLETE, and the era's OWN doors catch TWO latent defects born in older eras — both fixed FORWARD, no tag moved
+
+**The ask (verbatim, typos kept):** "Lets work on the main feature this app will have. The ability to find a
+way to generate gold. Lets start with the easier side. We have live pricing we can pull from our API, we also
+have recipes for jobs. Make a new tab, that lets you choose a job, once you choose a job, it will pull live
+values for all items used in the recipes as well as for the items we can craft with those recipes. It will then
+see where the materials cost less than the sell price of the item, then list them from most to least profit."
+
+**The census BEFORE one line moved** (read-only, the user's OWN file, 2026-11-30): the join the ask needs ALREADY
+EXISTS in pieces — eight job words answer Alchemy 113 · Blacksmithing 250 · Cooking 81 · Enchanting 152 · Engineering
+161 · First Aid 15 · Leatherworking 232 · Tailoring 236 (1 240 rows); over the LIVE layer (price stage's OWN twin,
+once-EVER fetched, ADR 0017) the profit cut answers **356 rows where materials cost LESS** (LW 92 · Tailoring 71 ·
+Engineering 55 · BS 52 · Cooking 42 · Alchemy 35 · First Aid 7 · Enchanting 2) beside 519 that LOSE, 2 EXACTLY equal
+("less than" refuses equality — counted, never listed), 133 with NO crafted item (all Enchanting — the set states an
+enchant as a slot effect), 94 with an INCOMPLETE material cost, and 136 whose crafted row has no live price (the TWO
+NULLs ride the stamps apart, ADR 0006); 1 107 rows name a crafted id → 884 have an ALIVE row with a live price;
+reagents 416 distinct / 3 778 mentions → 415 rows / 392 live-priced; the top row today profits 4 338 028 c = 433 g
+(Blacksmithing 27834). The basis question was MEASURED, not guessed: `vendor_sell` sits on 4 231 items, and on SIX
+of the top profitable rows vendor vs live answer 243/252 · 150/250 · 181/300 · 689/950 · 15/306 · 25/395 — ratios
+1.0×–20.4×: a vendor-basis ranking answers a DIFFERENT table; the ask named the LIVE layer ("we have live pricing we
+can pull from our API"), and selling for gold IS the AH's min. The tab machinery counts before: SEVEN nameplates /
+15 `data-tab=` attrs / index 337 · app.js 1 638 · app.css 518, CI block 57 step-lines, clippy 843.
+
+**The decision (ADR 0037 — TWELVE rejects with measures):** the door `craft-profit NAME [--limit N] [--offset N]` is
+LOCAL — ZERO requests: cost is the ONE `craft_cost` tally the `--costs` column shares (ADR 0032, its THIRD rider),
+sell is the crafted row's OWN live twin (ADR 0017/0023's reader, tombstone guard included). The ask's "pull live
+values" half rides the stage that ALREADY owns the pull — a door fetching at click would launder ADR 0017's measured
+once-EVER rule (measured BEFORE: a second price press asks ZERO) and make the same tab answer different bytes on the
+second read; the Sync tab's Price button is the refresh and the profit tab's note NAMES it beside the cells (locality
+proof re-confirmed: the fixture's access log adds ZERO GETs across the new steps). The rank is the door's: profit only
+EXISTS after the joins, so Rust ranks (SQL would need the reagent arithmetic inside the SELECT — one rule in two places,
+ADR 0014's refusal — AND a SQL bound would cap by skill order BEFORE profit is computed, the door's point dying, measured
+on Blacksmithing); `matching`/`profitable` answer the sets and `shown` the page (ADR 0009's count rule kept for a
+ranked door), tie-break spell id ASC honest because the ids are DISTINCT (1 240/1 240 measured). The job word rides the
+whole verb tail (`join_tail`, ADR 0009's live-search shape). The tab is PERMANENT (an EMPTY ranking is a TRUTH its
+note counts — unlike v0.20.0's CONDITIONAL Pinned nameplate) and BORN COMPLETE: nameplate + section + function +
+listeners in ONE commit — ADR 0034's word cut BOTH ways: a HALF-born tab lies as much as a HALF-dead one. The DOM
+census comment grew in the SAME commit that moved the DOM (ADR 0036's class kept closed). Money contract rides the
+THIRD money surface (cost/sell/profit words beside EVERY copper via the ONE formatter, exact copper in the hover, NEVER
+money beside the `skipped` counts). ZERO schema line, ZERO new table, ZERO new `meta` key: a profit is a COMPUTED fact
+over stamped values — a stored profit column would freeze what the AH said at one ask and rot the moment the twin
+refreshes.
+
+**The chain (ONE logical change per commit, `cargo build` rc `0` naming ZERO at every one):**
+1. `feat(cli,db) 5c9ea3a` — the door born (TWO Rust files, 222 ins / 2 del; measured on a seeded probe: bare rc `2`
+   71 B, unknown job rc `4` 104 B with the recipes door's OWN refusal words, `Blacksmithing --limit 2` rc `0` `matching
+   2 / profitable 0`, `Enchanting` `no_crafted_item 2`); ZERO UI/CI line
+2. `feat(ui) eea5132` — the tab born COMPLETE, all FOUR halves (THREE UI files 132 ins / 8 del; `node --check` PARSE-OK,
+   the DOM NEVER WITNESSED; app.css JOINES for the THIRD table, ONE new running rule; census comment grown EIGHT/NINE/17
+   measured off this tree); ZERO Rust line
+3. `fix(ui) c72f747` — THE DUPLICATED PINNED LISTENERS die BY NAME: this era's OWN grep census caught the shipped tree
+   answering `getElementById("pinned-hits").addEventListener` ×2 (born at v0.20.0's feat(ui) `1368f12`, riding its tag PUT
+   — found HERE, fixed FORWARD, never smuggled behind `v0.20.0`'s tag): addEventListener ADDS, so a pinned READ ran
+   `runPinned()` TWICE (two LOCAL door calls, two paints of one table) and a pinned click ran `runRecipeCard` twice;
+   the fix DROPS the second copy of the block — after: ALL THREE counts answer 1, app.js 1 706 → 1 688, PARSE-OK, ZERO
+   mute, ZERO rename
+4. `chore(ci) 7ceb968` — the smoke block grows the door's OWN argv TWICE (57 → 59 step-lines + plant one, 62 raw
+   `cargo run --` file-wide; LOCAL steps, ZERO requests — profit CONTENT rides the seed so CI asserts rc + shape, NEVER
+   a number, ADR 0011's rule)
+5. `chore 10826c3` — banner `0.20.0 → 0.22.0` + lock's OWN line SAME commit (v0.21.0 left it PUT — a PATCH era; this is
+   the FEATURE era that moves the change; measured consequence: `USER_AGENT` moves across the era's two binaries,
+   `strings -a`, ZERO requests touched by the door)
+6. `fix(cli) bcad4f2` — `join_tail`'s DOUBLED append dies BY NAME: the era's OWN door ECHOED its job word and caught
+   the v0.7.0 shape appending EVERY tail word twice — BEFORE measured on a seeded probe DB: `craft-profit First Aid`
+   UNQUOTED → `{"job": "First AidAid"}` (matching came out of the WRONG filter), and the SAME latent shape sent
+   `live-search First Aid --fixture <DEAD 9>` as `?q=First%20AidAid` (dead port, ZERO real host — ADR 0009's "whole
+   verb tail as ONE query" claim, MEASURED for the first time, was HALF-TRUE); the fix takes the row (one append per
+   word, space BETWEEN): AFTER, the SAME probe DB answers `{"job": "First Aid", "matching": 1}` BYTE-EQUAL to the QUOTED
+   form (229 B md5 `1d00e148`) and the dead-port URL reads `?q=First%20Aid`; single-word tails moved ZERO bytes (`search
+   sword --limit 4` still 185 B — every earlier window's measures stay VALID, said so; v0.7.0's tag stays PUT, fixed
+   FORWARD from here)
+7. this record + annotated tag `v0.22.0`
+
+**The witnesses (fresh 10051/10052 mirror · 10061/10072 map (B born WITHOUT the recipes stage, DEAD ports 10062/10073
+nothing bind) · 10071/10081 pair vs a REBUILT worktree @ TAGGED `fd5e39f`, its OWN build green naming ZERO — fresh
+processes/DBs, the real host saw NOTHING, the user's file read read-only and NEVER opened by a binary):**
+- Mirror of the LANDED 59-step block: **60 commands rc `0`, ZERO NONZERO** — the FIVE pin steps at 39 / 10 / 13 066/13
+  070 / 6 / 6 B (bytes ride the window), the TWO craft steps answered rc `0` (fixture.sqlite had its rows), ZERO access-log
+  bytes added during the LOCAL step windows, tallies PUT at **51 GETs / 17 `/data/` recipe-file GETs with ZERO GETs ADDED**
+  — the category census PUT detail 18 · icon-file 5 · tooltip 8 · live-search 3 · recipe files 17 (the rebuilt driver's
+  WORD-before-PATH classifier split the `live-search tooltip` ask 9/2 in EVERY window it ran — recorded, corrected, total
+  PUT, said so); the map's own B-crawl flags the craft steps rc `4` there — the door's OWN refusal over the EMPTY-recipe
+  DB, the honest half of the map, NOT a crawl failure.
+- Exit map GROWN **77 doors `0`×47 · `2`×11 · `4`×19**: CRAFT TEN at `0`×6 · `2`×2 · `4`×2 (bare usage rc `2` 70 B; unknown
+  job rc `4` 103 B — the recipes door's OWN filter-empty words, a job word launders NOTHING; `Blacksmithing --limit 3` rc
+  `0` 233 B md5 `ffa20ef0` `matching 2 / profitable 0 / cost_incomplete 2`; `Enchanting` rc `0` 230 B `matching 2 / no_crafted_item
+  2`; `First Aid` UNQUOTED rc `0` 229 B md5 `1d00e148` `matching 1` = quoted BYTE-EQUAL (the join fix's proof, re-measured
+  in the map); `--limit 0` / `--limit -1` answer the SAME 233 B md5 `ffa20ef0` — this window's ranked set is EMPTY so a
+  bound cuts NOTHING, and `-1` mirrors the recipes door's measured SQLite token, SAID SO; `--pinned` through-ride BYTE-
+  EQUAL — this door has NO pinned semantics, the flag launders NOTHING; over EMPTY b.sqlite the OWN refusal rc `4` 103 B;
+  `--bogus` rc `2` names the typo), the PIN family PUT (26 = `0`×16 · `2`×4 · `4`×6 — its label caption printed 24, the
+  tally answers 26, said so both eras), the base 41 PUT at `0`×25 · `2`×5 · `4`×11; through-rides BYTE-EQUAL with ZERO
+  pins stored: `item 25 --cached` 4 394 == 4 394 · `search sword` 188 == 188 · `stats --limit 3` 1 543 == 1 543 · `status`
+  1 106 == 1 106 · `recipe 132` 2 122 == 2 122 (the CARD door ignores the flags) · `search sword --where description` 764
+  == 764 (bytes ride each window's OWN seed; the identity and the rc totals do not move).
+- Pinned pair **29/29 BYTE-IDENTICAL + PIN 4/4 + 13/13 md5-equal** (the user's file copies: `pin list` `[]` 3 B / `recipes
+  --pinned` rc `4` 103 B on BOTH binaries — the pinned set STILL EMPTY today; PUT md5s `bbc17f2d` 4 293 B + `c1fe9d13`
+  21 090 B both sides; ORIGINAL UNCHANGED 44 023 808 B + mtime-ns `1 795 566 381 543 858 680`, IDENTICAL to the v0.20.0/v0.21.0
+  windows — the user touched NOTHING since, a fact from the measurement): the PIN doors answer PUT both sides (v0.20.0 BORN
+  them), and the era's OWN BEFORE witness rides here — the tagged frame answers `unknown verb craft-profit (run help to see
+  the verbs)` rc `2` for EVERY craft ask while the new tree answers rc `0` / rc `4` refusals-per-map: the craft DELTAs are
+  EXACTLY where this era BORN its door, the contrast named rather than faked.
+- UI grep census after: EIGHT nameplate buttons · NINE `section[data-tab]` · 17 attrs · index 392 / app.js 1 688 / app.css
+  519 · `tab-profit` 1/0/0 · `profit-hits` 2/3/4 · `btn-profit-read` 1/5/1 · `profit-profession` 1/1/0 · `col-profit` 2/1/1
+  · `pin-off` PUT 5/6/2 · `show_tab` 2/7/2 PUT word-for-word; `node --check` PARSE-OK, the DOM NEVER WITNESSED.
+- Gates: `cargo build` rc `0` naming ZERO at every commit (the hard-link line being the FS-artifact class, NEVER a named
+  warning); clippy **0 errors / 869 advice (869 arrows, warm 869 + 869)** — the SET MOVED from v0.21.0's 843 and that IS
+  the claim of an era whose Rust GREW ~230 lines (said so; ZERO new ERROR).
+- Ladder row owed HERE and MEASURED: the v0.21.0 FOLD push's own run reads **46538128218 SUCCESS** — CI **#63**, 2026-11-30
+  23:36:36Z, **11 m 10 s**, head `1a2c918` = that fold commit, ONE run id, no CANCELLED sibling (GitHub's OWN Actions page;
+  per-job closes need an `actions:read` scope the CLI token lacks — said so). The era's OWN chain+tag run lands POST-TAG in
+  the fold (ADR 0011's ladder, never chased here); the fold's OWN push starts the run the NEXT era measures.
+
+**Measured defects: TWO caught, both recorded and FIXED FORWARD-in-this-chain, ZERO smuggled:** (1) the PINNED listener
+block born TWICE at v0.20.0's `feat(ui)` — close at `c72f747` above; (2) `join_tail`'s doubled append born at v0.7.0 (ADR
+0009's whole-tail claim measured for the FIRST time and HALF-TRUE) — close at `bcad4f2`; both older tags stay PUT (v0.7.0
+`944b5103…`, v0.20.0 `fd5e39f` — the fixes ride FORWARD, never a tag move). The README Status front GREW in this record the
+same breath the ladder grew (ADR 0036's class kept closed: front `v0.22.0`, v0.21.0 demoted into the chain, history riding
+byte-for-byte).
+
 ## 2026-11-30 · v0.21.0 — the README catches up with its OWN ladder: the Status front names the CURRENT release, the FOUR eras it skipped enter the `Before it` chain in ONE edit point at the head, history rides word-for-word, and the pinned v0.20.0 frame answers the SAME bytes — a DOCS era's ZERO-delta proof
 
 **No ask opened this era — a recorded defect did.** v0.20.0's record measured defect (2): "README's

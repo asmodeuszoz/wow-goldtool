@@ -129,3 +129,13 @@ quality 1 m 40 s · test 4 m 37 s · linux 5 m 14 s · macos 6 m 39 s · windows
 no supersession; the fold waited (staying LOCAL while the branch flew) and GREW with this verdict
 before pushing, so only the CI fold's OWN push lands FORWARD in the next record. Tags stay put
 (`v0.9.5` → `23ceb4e`, `v0.9.6` → `4ced794`).
+
+**RIDDEN AT v0.22.0 ([ADR 0037](./0037-the-craft-profit-door-reads-the-dbs-own-live-layer-ranks-by-profit-and-the-tab-is-born-complete.md)):** the once-EVER live-ask rule owns the CRAFT-PROFIT door's "pull live values" half —
+the door asks ZERO requests and READS the `price_min_now` twin + its stamp pair this stage wrote (measured locality
+proof on the pushed tree: the mirror's access log added ZERO GETs across the TWO new craft steps, tallies PUT at
+51 GETs / 17 recipe-file GETs); the refresh the user's ask implies rides the Sync tab's OWN Price button (ADR 0019's
+stage buttons), NAMED in the profit tab's note beside the money cells. A door FETCHING at click was rejected on the
+measure that has existed since this ADR shipped: a second price press asks ZERO, and a click-fetch would launder
+that contract AND make the SAME tab answer different bytes on the second read — the profit rank rides the stamps,
+never a fresh ask (ADR 0006's TWO NULLs keep checked-price-less apart from never-refreshed inside the door's
+`crafted_no_auction` vs `crafted_not_fetched` counters).

@@ -136,3 +136,10 @@ painter with the SAME `col-*` classes and the SAME delegated handler shape (`dat
 busy-paint lines (`#btn-recipes-pin.running`, `#btn-pinned-read.running`) and the `.pin-off` hide are new rules; the
 money cells ride the frame's OWN `moneycell`/`listicon`/`noicon` machinery unchanged. Measured parse/grep ONLY:
 `pinned-hits` 1/3/4 across `index.html`/`app.js`/`app.css`, `node --check` PARSE-OK, the DOM NEVER WITNESSED.
+
+**RIDDEN AT v0.22.0 ([ADR 0037](./0037-the-craft-profit-door-reads-the-dbs-own-live-layer-ranks-by-profit-and-the-tab-is-born-complete.md)):** "a list row owns its look in ONE place" is what the THIRD table rides: `table.profit-hits`
+is JOINED (`table.recipehits, table.pinned-hits, table.profit-hits` share the width rule, `th.col-profit` joins the header
+rule, `#recipe-hits tr td, #pinned-hits tr td, #profit-hits tr td` and the hover share, and `#profit-hits tr td
+button.openrecipe` joins the ONE click shape) — ZERO copied rules; the profit rows' money cells ride the frame's OWN
+`money_cell` machinery (money where EVERY copper has its words, exact copper in the hover — ADR 0015/0023's contract
+kept for the THIRD money surface, ZERO money rule moved).

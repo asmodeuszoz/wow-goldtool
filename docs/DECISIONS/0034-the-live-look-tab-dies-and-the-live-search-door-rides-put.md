@@ -214,3 +214,12 @@ read read-only and NEVER opened by a binary)
   so a PERMANENT pinned nameplate would paint a seventh activity whose door answers the refusal rc `4` at 103 B
   inside it). ADR 0034's OWN verdict stayed PUT: the live-search DOOR moved ZERO line and the CI block's THREE
   live-search steps rode into the v0.20.0 era's OWN run (the era grew FIVE PIN steps, 52 → 57 step-lines).
+
+**RIDDEN AT v0.22.0, INVERTED ([ADR 0037](./0037-the-craft-profit-door-reads-the-dbs-own-live-layer-ranks-by-profit-and-the-tab-is-born-complete.md)):** the word "a HALF-dead tab is a LIE" cuts BOTH ways — the CRAFT-profit
+tab landed its FOUR halves (nameplate, section, function, listeners) in ONE COMMIT because a HALF-born tab is as much a
+lie as a HALF-dead one (a nameplate to a section no function paints, a button over an absent function). The CONDITIONAL
+vs PERMANENT half also rides here: v0.20.0's Pinned nameplate is CONDITIONAL (the pinned set can be — and today IS —
+EMPTY, measured), the Craft-profit nameplate is PERMANENT (its table can honestly answer an EMPTY RANKING — the job's
+rows exist, NONE sells above cost — and the note COUNTS that truth; hiding a table that has something to say would be
+the same lie with the signs flipped). `show_tab` stayed PUT word-for-word for both truths (the profit tab rides only
+`tab-off`, the ONE truth's own class).

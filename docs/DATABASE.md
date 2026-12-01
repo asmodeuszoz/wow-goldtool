@@ -380,6 +380,20 @@ today, and asking the door for it answers the door's OWN filter-empty refusal at
 "(for this filter)" — a filter never launders a set and never launders a REFUSAL). The 1 240 recipe rows carry 1 240
 DISTINCT spell ids, so a pin ALWAYS names a real row and the guard can refuse nothing the tab shows.
 
+The CRAFT-PROFIT door (v0.22.0, ADR 0037) stores NOTHING new: it READS these SAME layers — the `recipe` table's rows
+WHERE the ONE `recipes_where` helper (its THIRD rider) binds the job word, each reagent and the crafted id through
+`SQL_LIVE_NAME_PRICE`/`live_name_price_of` (the tombstone guard included), and the cost through the ONE `craft_cost`
+tally the `--costs` column shares — profit is a COMPUTED difference (live sell − Σ live materials × counts) over STAMPED
+values, so freshness IS the twin's `price_now_at`/`price_now_missing_at` pair the price stage wrote (ADR 0017's once-EVER
+fetch owns the pull; the door asks ZERO requests and this file's tallies prove it: the mirror's access log added ZERO GETs
+across the craft steps): ZERO column, ZERO `meta` key, ZERO schema line — a STORED profit would freeze what the AH said at
+one ask and rot the moment the twin refreshes. The answer keeps SIX `skipped` counters (`cost_incomplete` /
+`no_crafted_item` / `crafted_no_auction` vs `crafted_not_fetched` — the TWO NULLs ride the stamps apart, ADR 0006 —
+`sell_below_cost` / `sell_equal_cost` — "less than" refuses equality) so an empty job table is a TRUTH, never a silent
+zero (measured on the user's OWN file 2026-11-30: 356 profitable of 1 240 · 519 lose · 2 equal · 133 name no crafted
+item · 94 incomplete cost · 136 crafted without a live price).
+
+
 Targeted detail runs (v0.5.0) keep the same rules and add two readers: `item ID --cached`
 answers the card from `raw_json` with **no request at all** (`not-found` when the row has no
 stored copy), and `sync --stage detail --ids …` / `--watch` visit those ids instead of the

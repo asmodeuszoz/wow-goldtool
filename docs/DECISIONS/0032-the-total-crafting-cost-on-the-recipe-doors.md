@@ -186,3 +186,12 @@ refusal shape for the pin filter was measured and DROPPED, never landed: it woul
 0032's cost machinery (`cost_cell` / `live_cell` / the money contract) rode PUT word-for-word: the PINNED table
 rides the SAME `recipe_row` painter, and the pin era moved ZERO money line (money beside EVERY copper, NEVER beside
 a count).
+
+**GROWN AT v0.22.0 ([ADR 0037](./0037-the-craft-profit-door-reads-the-dbs-own-live-layer-ranks-by-profit-and-the-tab-is-born-complete.md)):** `craft_cost` now answers a THIRD door — the CRAFT-PROFIT rank (`craft-profit NAME`): the
+profit is (crafted live min − the SAME complete-only tally), and the money contract rides unchanged (words beside
+EVERY copper — cost/sell/profit each carry the ONE formatter's words, exact copper in the hover; NEVER money beside
+a count — the profit door's SIX `skipped` counters answer WORDS only, measured: `--limit 0`/`-1` in an empty-ranked
+window answer the SAME bytes, a bound launders NOTHING). ADR 0032's "a flag cannot launder a refusal" re-rode: an
+unknown job word on the profit door answers the recipes door's OWN filter-empty refusal rc `4` at 103 B (measured
+`craft-profit Nope`), and the profit door PARSED-and-IGNORED the `--pinned` through-ride (BYTE-EQUAL md5 `ffa20ef0` —
+this door has NO pinned semantics, and the flag claims NOTHING there).
