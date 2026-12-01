@@ -3434,6 +3434,106 @@ pub fn fish_zone_drop(conn: &Connection, item_id: i64) -> AppResult<usize> {
     return bind_sql(conn, SQL_PIN_DROP, single, 1);
 }
 
+/// v0.29.0 (ADR 0044): the UI language is a LOCAL SETTING fact on the frame's OWN
+/// meta-key class — ONE key `ui_language` (ADR 0035's shape re-rid for the THIRD
+/// time: the PIN rode `pin_recipe_`, the fish zones rode `fish_zone_`, the language
+/// rides ONE key). ABSENT means the app's OWN default `en`, said so by name: the
+/// app NEVER guesses which language a reader wants, it answers the absence.
+pub const UI_LANG_KEY: &str = "ui_language";
+
+pub fn ui_lang_of(conn: &Connection) -> AppResult<Option<String>> {
+    return meta_get(conn, UI_LANG_KEY.to_string());
+}
+
+pub fn ui_lang_set(conn: &Connection, code: String) -> AppResult<usize> {
+    return meta_set(conn, UI_LANG_KEY.to_string(), code);
+}
+
+/// The GERMAN item NAME is a LOCAL stated fact, NEVER a claim — the era's OWN census
+/// measured the ABSENCE of any localized name on EVERY side that could own one: the
+/// user's file holds 19 258 item names and ALL of them are pure ASCII (ZERO non-ASCII
+/// char anywhere, so not ONE umlaut in the catalogue), the 4 602 fetched tooltip
+/// copies hold ZERO umlauts, `raw_json` carries NO locale key (14 keys measured on a
+/// stored row, ZERO lang/locale among them), the item rows' 59 columns hold only
+/// `name`/`name_lc`, and upstream's FOUR doors hold NO locale (measured probes:
+/// `api/v1/de/item/25` 404 `unknown_version` ("Version must be one of: forever,
+/// retail"), `api/v1/tooltip/de/item/25` 404 `Unknown version de`, and `?locale=de`
+/// / `?lang=de` on a REAL record ask answer BYTE-IDENTICAL to the bare ask — the
+/// params are IGNORED, not localized). So a German name is a fact the USER states —
+/// on the SAME meta-key class as the fish zones (`name_de_<item_id>`, the trio's
+/// twin) — and the app NEVER fabricates one (ADR 0025's no-invented-answers rule at
+/// its FICCIEST face again: a built-in EN→DE name table would be provenance-free
+/// claims with no stamps and no way to correct them from the DB, refused).
+pub const TRANSLATION_PREFIX: &str = "name_de_";
+
+/// The row guard's twin of `pin add`'s and `fish-zone set`'s: stating a German name
+/// for an id the DB has NO live row for is REFUSED, never orphaned into air (an
+/// orphan key written EARLIER is still COUNTED by name — ADR 0025's class).
+pub fn translation_key(item_id: i64) -> String {
+    return format!("{}{}", TRANSLATION_PREFIX.to_string(), item_id);
+}
+
+pub const SQL_TRANSLATION_KEYS: &str = "SELECT key, value, substr(key, 9) FROM meta WHERE substr(key, 1, 8) = ? ORDER BY CAST(substr(key, 9) AS INTEGER) ASC";
+
+/// ONE reader for the stated translation set: `translate list` and every row door
+/// that echoes a `name_de` share it (ADR 0014's ONE code path, the fish reader's
+/// twin). The tombstone guard rides the ROW read (`has_row_of_id` guards the setter
+/// and the orphan census reads the live rows), so a buried row's fact is COUNTED as
+/// an orphan and never launders into a row.
+pub fn translations_of(conn: &Connection) -> AppResult<Vec<(i64, String)>> {
+    let mut stmt = match conn.prepare(SQL_TRANSLATION_KEYS) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut bounds: Vec<Value> = [].to_vec();
+    bounds.push(Value::Text(TRANSLATION_PREFIX.to_string()));
+    struct RawTranslation {
+        key: String,
+        name: Option<String>,
+        id_text: Option<String>,
+    }
+    let mapped = match stmt.query_map(params_from_iter(bounds), |row|
+        Ok(RawTranslation {
+            key: row.get(0)?,
+            name: row.get(1)?,
+            id_text: row.get(2)?,
+        })
+    ) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut out: Vec<(i64, String)> = [].to_vec();
+    for item in mapped {
+        match item {
+            Err(problem) => return Err(AppError::db(format!("{}", problem))),
+            Ok(raw) => {
+                match raw.id_text {
+                    None => return Err(AppError::decode(format!("a translation key carries no id tail the writer described: {}", raw.key))),
+                    Some(tail) => match tail.parse() {
+                        Err(_) => return Err(AppError::decode(format!("a translation key's id tail is not a number the writer described: {}", raw.key))),
+                        Ok(number) => match raw.name {
+                            None => return Err(AppError::decode(format!("a translation key carries no name text the writer described: {}", raw.key))),
+                            Some(named) => out.push((number, named.clone())),
+                        },
+                    },
+                }
+            },
+        }
+    }
+    return Ok(out);
+}
+
+pub fn translation_set(conn: &Connection, item_id: i64, text: String) -> AppResult<usize> {
+    return meta_set(conn, translation_key(item_id), text);
+}
+
+/// DROP rides the PIN's OWN delete SQL (the fish trio's twin, ADR 0035's key class).
+pub fn translation_drop(conn: &Connection, item_id: i64) -> AppResult<usize> {
+    let mut single: Vec<Value> = [].to_vec();
+    single.push(Value::Text(translation_key(item_id)));
+    return bind_sql(conn, SQL_PIN_DROP, single, 1);
+}
+
 #[derive(Serialize, Clone)]
 pub struct FishRow {
     pub item_id: i64,

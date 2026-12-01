@@ -9,7 +9,7 @@ use crate::errors::AppError;
 use crate::errors::AppResult;
 use crate::errors::ErrorKind;
 
-use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
+use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, ui_lang_of, ui_lang_set, translations_of, translation_set, translation_drop, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
 
 use crate::query::{Filter, Hit, empty_filter, search, count_matching};
 use crate::stats::{coverage, by_quality, cheapest, priciest, Coverage, QualityStat, Extreme};
@@ -27,7 +27,7 @@ use std::env::set_var;
 /// What the CLI can answer. Keeping the list here means an unknown verb becomes a
 /// usage error that names what the user actually typed.
 pub fn usage_text() -> String {
-    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
+    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | lang (get | set en|de) | translate (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
 }
 
 /// The verbs of one invocation plus its flags. Unknown flags are kept rather than
@@ -600,6 +600,213 @@ pub fn cmd_fish_zone(inv: &Invocation) -> AppResult<String> {
         false => {},
     };
     return Err(AppError::usage("fish-zone wants list | set ID \"where you cast\" | drop ID".to_string()));
+}
+
+/// v0.29.0 (ADR 0044): THE LANGUAGE door — a LOCAL setting fact on the frame's OWN
+/// meta-key class (ONE key `ui_language`, ADR 0035's shape re-rid for the THIRD time:
+/// the PIN rode `pin_recipe_`, the fish zones rode `fish_zone_`, the language rides ONE
+/// key). `get` answers the STATED code or `null` + the counters of the German-name set
+/// (the app NEVER guesses a language: the ABSENCE rides as `stated false` + `language
+/// null` and the UI rides its OWN default words, said so); `set` accepts ONLY the codes
+/// the app authors words for (`en`/`de` — measured: the app's OWN word surface, see ADR
+/// 0044's census) and REFUSES any other code rc 2 by name (an unauthored language would
+/// make the switch answer words it cannot answer — the frame's refusal class, said so).
+/// Every half of this door is LOCAL: ZERO requests, ZERO stored upstream facts.
+pub fn cmd_lang(inv: &Invocation) -> AppResult<String> {
+    if inv.words.len() < 1 {
+        return Err(AppError::usage("lang wants get | set en|de".to_string()));
+    }
+    let head: String = inv.words[0].clone();
+    let conn: Connection = match open_at(inv) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    match head == "get" {
+        true => {
+            if inv.words.len() > 1 {
+                return Err(AppError::usage("lang get answers the WHOLE setting — no extra words wanted".to_string()));
+            }
+            let found: Option<String> = match ui_lang_of(&conn) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            };
+            let stated: Vec<(i64, String)> = match translations_of(&conn) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            };
+            let mut orphans: i64 = 0;
+            for pair in stated.clone() {
+                match has_row_of_id(&conn, pair.0) {
+                    Err(problem) => return Err(problem),
+                    Ok(false) => orphans = orphans + 1,
+                    Ok(true) => {},
+                };
+            }
+            let mut parts: Vec<String> = [].to_vec();
+            match found {
+                None => {
+                    parts.push(fragment("language".to_string(), "null".to_string()));
+                    parts.push(fragment("stated".to_string(), "false".to_string()));
+                },
+                Some(code) => {
+                    parts.push(fragment("language".to_string(), json_text(code.clone())));
+                    parts.push(fragment("stated".to_string(), "true".to_string()));
+                },
+            };
+            let mut cut: Vec<String> = [].to_vec();
+            cut.push(fragment("stated".to_string(), format!("{}", stated.len())));
+            cut.push(fragment("orphan".to_string(), format!("{}", orphans)));
+            parts.push(fragment("translations".to_string(), object(cut)));
+            return Ok(object(parts));
+        },
+        false => {},
+    };
+    match head == "set" {
+        true => {
+            if inv.words.len() < 2 {
+                return Err(AppError::usage("lang set wants ONE code the app authors words for: lang set de".to_string()));
+            }
+            let code: String = inv.words[1].clone();
+            match code == "en" || code == "de" {
+                false => return Err(AppError::usage(format!("lang set answers ONLY the codes the app authors words for (en, de): `{}` would make the switch claim words the app never wrote (ADR 0044's census of the app's OWN word surface)", code))),
+                true => match ui_lang_set(&conn, code.clone()) {
+                    Err(problem) => return Err(problem),
+                    Ok(_) => {
+                        let mut parts: Vec<String> = [].to_vec();
+                        parts.push(fragment("language".to_string(), json_text(code)));
+                        parts.push(fragment("stated".to_string(), "true".to_string()));
+                        return Ok(object(parts));
+                    },
+                },
+            };
+        },
+        false => {},
+    };
+    return Err(AppError::usage("lang wants get | set en|de".to_string()));
+}
+
+/// THE TRANSLATION door (v0.29.0, ADR 0044): the German item name is a LOCAL stated
+/// fact on the frame's OWN meta-key class (`name_de_<item_id>`, the fish-zone trio's
+/// TWIN — SET guarded by `has_row_of_id` (the THIRD window over that guard: `pin add`,
+/// `fish-zone set`, here: a fact about a row that is not there is REFUSED rc 4, never
+/// orphaned into air, and an orphan written EARLIER is still COUNTED by name), LIST
+/// shares the ONE reader `translations_of` with every row door, DROP rides the PIN's
+/// OWN `SQL_PIN_DROP`). The era's census measured WHY the facts are the reader's and
+/// NOT the app's: the DB holds 19 258 names ALL pure ASCII (ZERO non-ASCII anywhere —
+/// not one umlaut), the 4 602 fetched tooltip copies hold ZERO German words, `raw_json`
+/// carries NO locale key, and upstream's FOUR doors hold NO locale (probes measured:
+/// `de` version 404 `unknown_version` ×2, `?locale=de`/`?lang=de` answered BYTE-IDENTICAL
+/// to the bare ask — the params are IGNORED). So the app NEVER fabricates a German name
+/// (ADR 0025's no-invented-answers class at its FICCIEST face: a built-in EN→DE table
+/// would be provenance-free claims with no stamps, no way to correct them from the DB,
+/// and no source to cite) — stating one is the READER's fact, and the ABSENCE rides as
+/// the english name UNCHANGED + a named counter, never a laundered blank.
+pub fn cmd_translate(inv: &Invocation) -> AppResult<String> {
+    if inv.words.len() < 1 {
+        return Err(AppError::usage("translate wants list | set ID \"the name in German\" | drop ID".to_string()));
+    }
+    let head: String = inv.words[0].clone();
+    let conn: Connection = match open_at(inv) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    match head == "list" {
+        true => {
+            if inv.words.len() > 1 {
+                return Err(AppError::usage("translate list answers the WHOLE stated set — no extra words wanted".to_string()));
+            }
+            let stated: Vec<(i64, String)> = match translations_of(&conn) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            };
+            let mut orphans: i64 = 0;
+            let mut items: Vec<String> = [].to_vec();
+            for pair in stated.clone() {
+                match has_row_of_id(&conn, pair.0) {
+                    Err(problem) => return Err(problem),
+                    Ok(false) => orphans = orphans + 1,
+                    Ok(true) => {},
+                };
+                let mut one: Vec<String> = [].to_vec();
+                one.push(fragment("item_id".to_string(), format!("{}", pair.0)));
+                one.push(fragment("name_de".to_string(), json_text(pair.1.clone())));
+                items.push(object(one));
+            }
+            let mut joined: String = "[".to_string();
+            let mut first_item: bool = true;
+            for item in items.clone() {
+                match first_item {
+                    true => first_item = false,
+                    false => joined = joined + ",",
+                };
+                joined = format!("{}{}", joined, item);
+            }
+            joined = joined + "]";
+            let mut parts: Vec<String> = [].to_vec();
+            parts.push(fragment("stated".to_string(), format!("{}", stated.len())));
+            parts.push(fragment("orphan".to_string(), format!("{}", orphans)));
+            parts.push(fragment("names".to_string(), joined));
+            return Ok(object(parts));
+        },
+        false => {},
+    };
+    match head == "set" {
+        true => {
+            if inv.words.len() < 3 {
+                return Err(AppError::usage("translate set wants an item id and the name words: translate set 25 \"Worn Shortsword German\"".to_string()));
+            }
+            let asked: Option<i64> = as_int(inv.words[1].clone());
+            match asked {
+                None => return Err(AppError::usage(format!("translate set wants a numeric item id, got {}", inv.words[1]))),
+                Some(item_id) => {
+                    let mut rest: Vec<String> = [].to_vec();
+                    let mut index: usize = 2;
+                    while index < inv.words.len() {
+                        rest.push(inv.words[index].clone());
+                        index = index + 1;
+                    }
+                    let name: String = join_tail(rest);
+                    match has_row_of_id(&conn, item_id) {
+                        Err(problem) => return Err(problem),
+                        Ok(false) => return Err(AppError::not_found("no item row to state a German name for: the id names nothing this DB holds (add-item first, or sync --stage list to fill the catalogue)".to_string())),
+                        Ok(true) => match translation_set(&conn, item_id, name.clone()) {
+                            Err(problem) => return Err(problem),
+                            Ok(_) => {
+                                let mut parts: Vec<String> = [].to_vec();
+                                parts.push(fragment("item_id".to_string(), format!("{}", item_id)));
+                                parts.push(fragment("name_de".to_string(), json_text(name)));
+                                parts.push(fragment("stated".to_string(), "true".to_string()));
+                                return Ok(object(parts));
+                            },
+                        },
+                    };
+                },
+            };
+        },
+        false => {},
+    };
+    match head == "drop" {
+        true => {
+            if inv.words.len() < 2 {
+                return Err(AppError::usage("translate drop wants an item id: translate drop 25".to_string()));
+            }
+            let asked: Option<i64> = as_int(inv.words[1].clone());
+            match asked {
+                None => return Err(AppError::usage(format!("translate drop wants a numeric item id, got {}", inv.words[1]))),
+                Some(item_id) => match translation_drop(&conn, item_id) {
+                    Err(problem) => return Err(problem),
+                    Ok(dropped) => {
+                        let mut parts: Vec<String> = [].to_vec();
+                        parts.push(fragment("item_id".to_string(), format!("{}", item_id)));
+                        parts.push(fragment("dropped".to_string(), format!("{}", dropped)));
+                        return Ok(object(parts));
+                    },
+                },
+            };
+        },
+        false => {},
+    };
+    return Err(AppError::usage("translate wants list | set ID \"the name in German\" | drop ID".to_string()));
 }
 
 /// THE RECIPE CARD door (v0.12.0, ADR 0025): ONE entry of the fetched set, LOCAL,
@@ -2012,6 +2219,8 @@ pub fn dispatch(inv: Invocation) -> AppResult<String> {
     if inv.verb == "craft-profit" { return cmd_craft_profit(&inv); }
     if inv.verb == "fish" { return cmd_fish(&inv); }
     if inv.verb == "fish-zone" { return cmd_fish_zone(&inv); }
+    if inv.verb == "lang" { return cmd_lang(&inv); }
+    if inv.verb == "translate" { return cmd_translate(&inv); }
     if inv.verb == "recipe" { return cmd_recipe(&inv); }
     if inv.verb == "help" {
         eprintln!("{}", usage_text());
