@@ -537,6 +537,67 @@ jobs:
           # line stays one.
           cargo run -- recipe 467 --costs
           cargo run -- recipe 132 --icons --costs
+          # v0.29.0 (ADR 0044): THE NAME stage + the LANGUAGE doors — and the LOCALITY proof
+          # visible IN CI (the ask's own "make sure once a german name is pulled it is also
+          # stored local so as to not overwhelm the API"). tests/fixture_api.py now ALSO speaks
+          # the name host's doors in the shape measured LIVE on warcraftforever.com 2026-12-01
+          # (manifest 758 B: `defaultChannel: live`, `datasets.items = gamedata-<hex>` MOVING with
+          # the build, `limits.batch: 50`; ONE batched items ask `/api/data/v1/<dataset>/deDE/items?ids=`
+          # with `nameLocale` PER record and `missingIds` for unknown ids — measured live: a 48-id
+          # batch of REAL catalogue ids answered 31 records + 17 missing, so the corpus is PARTIAL and
+          # all THREE states are REAL states here, never formalities). The fixture does NOT gate these
+          # doors: the host sent NO rate headers at all (measured headers: content-type, cache-control
+          # immutable, ZERO `x-ratelimit-*`), so pacing is BY CONSTRUCTION and a gate would claim a
+          # wire the host never sent (ADR 0011's rule: CI runs what is true). The THREE fixture grounds,
+          # named where they live: id 25 answers the LIVE measured German name "Abgenutztes Kurzschwert"
+          # (a copy), id 40 answers `nameLocale: enUS` (the source states NO German half — the stage
+          # stores the locale word and NO German name, and the state word `fallback` says WHY english
+          # rides: a NAMED state, never laundered as a translation), id 12809 answers in `missingIds`
+          # (checked-gone: marked ONCE, NEVER asked again). Measured on a fresh mirror (this very block,
+          # the 65 steps above + these 13): the FIRST press answers `requests 2 · pages 1 · items 3 ·
+          # written 2 · missing 1 · complete true` — TWO asks for THREE records (ONE manifest ask per run,
+          # whose dataset id the stage reads FROM the source and never bakes in, plus ONE 50-id-batch ask)
+          # — and the message SPLITS the stamps by name (`1 GERMAN copies`, `1 English FALLBACKS`, `1 checked-gone`),
+          # because `written` counts EVERY stamp and calling all of them German names would be a lie. THE
+          # PROOF THE COPY RIDES LOCALLY: the IDENTICAL press a second time answers `requests 0 · pages 0 ·
+          # written 0 · complete true` (measured) — the queue drains on `name_de_at` AND `name_de_missing_at`,
+          # on the targeted walk too (measured and FIXED forward inside the era: the first shape re-asked
+          # named rows and paid the whole ask again), so the catalogue's ~386 asks for 19 258 rows are
+          # ONE ask per FIFTY records and ONE ask per record EVER, not one ask per record per run. The
+          # whole-queue press `--budget 1` answers `requests 2 · pages 1 · items 1 · written 1 · complete
+          # false · 2 ids left pending` (the frame's OWN chunk law: a bounded press, the queue resumes).
+          # The targeted walk ALSO drains on the row guard (measured: `--ids 999999` answers `requests 0`
+          # and the DB keeps 0 name-less rows — the frame's mark law re-rid, an id this DB does not HOLD
+          # is NEVER asked about and no name-less row is invented; the guard is `SQL_NAME_ROW_OF`, NOT
+          # `has_row_of_id`, because a USER-MADE row exists and must still not be asked: upstream has no
+          # such id). `lang get` then echoes the census as a PARTITION (`de_copies 2 + fallback 1 + gone 1
+          # + never 2 + unaskable 1 = 7 live rows`, the manual row the `add-item` step above created named
+          # apart — it can NEVER be asked, so calling it `never` would promise a copy that cannot come).
+          # `lang set de` answers the stated word, `lang get` rides it again, and `translate set 25 …` +
+          # `translate list` + `translate drop 25` + `translate list` exercise the USER's override layer
+          # (measured: `stated 1 · orphan 0` listed then `dropped 1` then `stated 0` — the era's OWN slip
+          # the key word's move fixed HERE: the reader's `substr` offsets rode the OLD 8-char word, so a
+          # 9-char `trans_de_` key answered a SILENT `stated 0` for a fact the setter had just written,
+          # exactly the class ADR 0039 refuses; the offsets moved WITH the key and the fix is recorded).
+          # The THREE door steps after them (item/stats/fish) are the ZERO-ask READS (the German halves
+          # ride the answers: `item 25 --cached` echoes `name_de` + `name_de_locale` + `name_de_state` +
+          # `name_de_at`, `fish --icons` carries row 41's German name WITH its umlaut — "Deutsche Test
+          # Gegen ß" — beside `name_de_state copy`), so the fixture's `names` tallies CANNOT move across
+          # them and a green replay IS the proof the doors ask nothing. Step count 65 -> 78 step-lines,
+          # plant line stays one.
+          cargo run -- sync --stage names --ids 25,40,12809 --fixture http://127.0.0.1:8765
+          cargo run -- sync --stage names --ids 25,40,12809 --fixture http://127.0.0.1:8765
+          cargo run -- sync --stage names --budget 1 --fixture http://127.0.0.1:8765
+          cargo run -- lang get
+          cargo run -- lang set de
+          cargo run -- lang get
+          cargo run -- translate set 25 Abgenutztes_Kurzsword
+          cargo run -- translate list
+          cargo run -- translate drop 25
+          cargo run -- translate list
+          cargo run -- item 25 --cached
+          cargo run -- stats --icons
+          cargo run -- fish --icons
           # money (v0.9.4, ADR 0015): this release adds NO step and NO request. Money
           # is DERIVED at answer time from the copper the doors above already carry
           # (schema stays 5, so there is nothing to refresh and nothing to migrate),

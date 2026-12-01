@@ -31,6 +31,18 @@ whose recipe names NO crafted item at all. The real set (8 files, 1 240 entries,
 door's states, the docs carry the real counts. A 404 FILE would be the source
 moving - the stage aborts rc 3, measured on a scratch audit server, never committed
 as a green step (ADR 0011: CI only runs what is true).
+FROM v0.29.0 the fixture ALSO speaks the NAME host's doors (ADR 0044), in the shape
+measured LIVE on warcraftforever.com 2026-12-01: the manifest (`/api/data/v1/manifest`,
+758 B there, `defaultChannel: live`, `datasets.items = gamedata-<hex>` MOVING with the
+game build, `limits.batch: 50`) and ONE batched items ask
+(`/api/data/v1/<dataset>/<locale>/items?ids=`, AT MOST 50 ids) whose records carry their
+OWN `nameLocale` and whose unknown ids answer in `missingIds`. The manifest's dataset id
+rides as a VALUE here on purpose: the stage reads the id FROM the source every run, so
+pinning it in the code could never freeze a dead path (the era's own moving-fact rule).
+The name host sends NO rate-limit headers at all (measured headers: content-type, cache-
+control immutable, ZERO `x-ratelimit-*`), so the fixture does NOT gate these doors either -
+pacing for this host is BY CONSTRUCTION (one ask per 50-id batch, ONE ask per record EVER
+because the copy drains the queue), and a gate here would claim a wire the host never sent.
 Nothing here touches the upstream API.
 """
 
@@ -234,6 +246,40 @@ served = {"count": 0}
 # `item` door), so gating it here would turn the committed CI step red - the door
 # retries not in place because one human ask is one request (ADR 0009). The prose
 # says it all: the gate below just never names the `search` stage.
+
+
+# v0.29.0 (ADR 0044): the NAME host's manifest + its per-record honesty, in the measured
+# shape. The dataset id is a VALUE (live today `gamedata-b20ef5233ec18307bab7`, build
+# 1.60.1.71139 - a fixture id that LOOKS like the live one keeps the wire shape honest).
+WF_MANIFEST = {
+    "schemaVersion": 1,
+    "defaultChannel": "live",
+    "aliases": {},
+    "channels": {
+        "live": {
+            "build": "1.60.1.71139",
+            "product": "wowf",
+            "locales": ["enUS", "deDE"],
+            "datasets": {"items": "gamedata-fixture00000000ab", "recipes": "gamedata-fixture00000000ab"},
+        }
+    },
+    "limits": {"batch": 50},
+    "unavailable": ["quests", "loot", "npcs"],
+}
+
+# The name corpus is PARTIAL (measured live: a 48-id batch of REAL catalogue ids answered
+# 31 records + 17 missingIds), so all THREE states are reachable here and each names its
+# own truth: a German copy (id 25 -> the LIVE answer "Abgenutztes Kurzschwert"), an
+# ENGLISH FALLBACK (id 40: the source states NO German half, `nameLocale: enUS`, so the
+# stage stores the locale word and NO German name - a named state, never a translation),
+# and a checked-gone (id 12809: the corpus holds NO record, so `missingIds` marks the row
+# ONCE and never re-asks). Every other id answers a German copy, umlaut included.
+def wf_name_for(item_id):
+    if item_id == 40:
+        return {"id": 40, "name": "Mossborer", "nameLocale": "enUS"}
+    if item_id == 25:
+        return {"id": 25, "name": "Abgenutztes Kurzschwert", "nameLocale": "deDE"}
+    return {"id": item_id, "name": "Deutsche Test Gegen \u00df", "nameLocale": "deDE"}
 
 
 # v0.10.0 (ADR 0021): the SECOND source's dataset files, in the shape the live raw
@@ -536,6 +582,52 @@ class Handler(http.server.BaseHTTPRequestHandler):
         served["count"] += 1
         path = self.path
         tail = path.split("?")[0].rstrip("/").split("/")[-1]
+
+        # v0.29.0 (ADR 0044): the NAME host's doors. UNGATED on the frame's OWN rule above
+        # (the host sent NO rate headers at all, measured) - pacing is by construction, and
+        # a gate here would claim a wire the host never sent.
+        if path.startswith("/api/data/v1/manifest"):
+            served["names"] = served.get("names", 0) + 1
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "immutable")
+            raw = json.dumps(WF_MANIFEST).encode()
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+        if path.startswith("/api/data/v1/") and "/items" in path:
+            served["names"] = served.get("names", 0) + 1
+            wanted = []
+            if "ids=" in path:
+                for chunk in path.split("ids=")[1].split("&")[0].split(","):
+                    if chunk.isdigit():
+                        wanted.append(int(chunk))
+            records = []
+            missing = []
+            for one in wanted:
+                if one == 12809:
+                    missing.append(one)
+                else:
+                    records.append(wf_name_for(one))
+            body = {
+                "schemaVersion": 1,
+                "resource": "items",
+                "locale": "deDE",
+                "dataset": WF_MANIFEST["channels"]["live"]["datasets"]["items"],
+                "coverage": "fixture",
+                "source": {},
+                "data": records,
+                "missingIds": missing,
+            }
+            raw = json.dumps(body).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "immutable")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
 
         if path.startswith("/api/v1/forever/item/") and tail.isdigit():
             stage = "detail"
