@@ -681,10 +681,23 @@ async function unpinShown() {
 // kept); the name cell is the SAME `openrecipe` button shape carrying the row's OWN spell
 // id (one delegated handler, a profit row's name opens that entry's CARD window OVER
 // this tab — ADR 0014/0029 kept, never a second opener).
+// v0.23.0 (ADR 0038): the recipe's OWN skill rides the SAME name cell, right BESIDE the
+// name — the door ALREADY answers `skill_required` (the fetched recipe table's column,
+// ZERO new answer, ZERO Rust line) and the chip rides the frame's OWN chip_word +
+// `.skillchip` machinery, the SAME guard and word shape the Recipes tab's painter uses
+// (ADR 0031's rule kept: a list row owns its look in ONE place, ZERO new CSS rule). The
+// guard stays honest for the NULLable column (measured TODAY on the user's file: 0 of
+// 1 240 rows NULL — every ranked row answers a skill); the number is the row's OWN
+// profession's skill scale, not one global scale (a Blacksmithing row shows Blacksmithing
+// skill, a Tailoring row Tailoring's — "the tailoring skill needed" reads per job).
 function profit_row(one) {
+  var skill = "";
+  if (one.skill_required !== null && one.skill_required !== undefined) {
+    skill = " " + chip_word("skill " + String(one.skill_required), "skillchip");
+  }
   return "<tr>"
     + '<td class="col-job">' + chip_word(one.profession, "jobchip") + "</td>"
-    + '<td class="col-recipe"><button class="openrecipe" data-spell="' + esc(String(one.spell_id)) + '" type="button">' + esc(one.recipe_name || one.spell_id) + "</button></td>"
+    + '<td class="col-recipe"><button class="openrecipe" data-spell="' + esc(String(one.spell_id)) + '" type="button">' + esc(one.recipe_name || one.spell_id) + "</button>" + skill + "</td>"
     + '<td class="col-cooked">' + esc(one.crafted_name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
     + '<td class="col-cost">' + money_cell(one.cost_money, one.cost_copper) + "</td>"
     + '<td class="col-profit">' + money_cell(one.profit_money, one.profit_copper) + "</td>"
