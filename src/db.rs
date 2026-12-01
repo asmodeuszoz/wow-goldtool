@@ -3123,6 +3123,167 @@ pub fn recipes_count(conn: &Connection, profession: Option<String>, pinned: bool
     }
 }
 
+/// v0.22.0 (ADR 0037): THE CRAFT-PROFIT read. Every cell of a row is READ from what
+/// this DB ALREADY owns: the cost is the ONE `craft_cost` tally the recipes door's
+/// `--costs` column shares (ADR 0032 — complete only, materials WITHOUT a live price
+/// counted, never laundered into money), and the sell side is the crafted row's OWN
+/// live twin the price stage wrote beside the stored min (ADR 0017's once-EVER fetch
+/// owns the pull; the door asks ZERO requests — the "we can pull live values" half of
+/// the ask rides the stage that ALREADY owns that rule, and a door that fetched at
+/// click would launder it). Profit = sell − cost, and ONLY a row whose materials cost
+/// LESS than the sell answers (the ask's own cut); the rank is the door's: profit
+/// DESC, spell id ASC on a tie (measured tie-breaker, said so). The bound cuts the
+/// RANKED answer AFTER the rank (a SQL bound would cap by the recipe table's OWN
+/// skill order BEFORE profit is even computed — the door's whole point would die);
+/// `matching`/`profitable` answer the sets, `shown` the page (ADR 0009's rule kept).
+#[derive(Serialize, Clone)]
+pub struct ProfitRow {
+    pub spell_id: i64,
+    pub profession: String,
+    pub recipe_name: Option<String>,
+    pub skill_required: Option<i64>,
+    pub crafted_item_id: Option<i64>,
+    pub crafted_name: Option<String>,
+    pub cost_copper: i64,
+    pub cost_money: String,
+    pub sell_copper: i64,
+    pub sell_money: String,
+    pub profit_copper: i64,
+    pub profit_money: String,
+    pub crafted_at: Option<i64>,
+}
+
+#[derive(Serialize, Clone)]
+pub struct ProfitTally {
+    pub matching: i64,
+    pub profitable: i64,
+    pub shown: i64,
+    pub cost_incomplete: i64,
+    pub no_crafted_item: i64,
+    pub crafted_no_auction: i64,
+    pub crafted_not_fetched: i64,
+    pub sell_below_cost: i64,
+    pub sell_equal_cost: i64,
+    pub rows: Vec<ProfitRow>,
+}
+
+pub fn craft_profit(conn: &Connection, job: String, limit: Option<i64>, offset: Option<i64>) -> AppResult<ProfitTally> {
+    let matching: i64 = match recipes_count(&conn, Some(job.clone()), false) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    // the rows read ride the SAME door the Recipes tab uses, costs ASKED (the ONE
+    // craft_cost helper), WITHOUT a SQL bound — the rank must see the job's whole
+    // answer before any bound cuts the ranked rows
+    let rows: Vec<RecipeRow> = match recipes_rows(&conn, Some(job.clone()), false, false, true, false, None, None) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let mut tally: ProfitTally = ProfitTally {
+        matching: matching.clone(),
+        profitable: 0,
+        shown: 0,
+        cost_incomplete: 0,
+        no_crafted_item: 0,
+        crafted_no_auction: 0,
+        crafted_not_fetched: 0,
+        sell_below_cost: 0,
+        sell_equal_cost: 0,
+        rows: [].to_vec(),
+    };
+    let mut ranked: Vec<ProfitRow> = [].to_vec();
+    for one in rows.clone() {
+        match one.crafted_item_id.clone() {
+            None => {
+                tally.no_crafted_item = tally.no_crafted_item + 1;
+                continue;
+            },
+            Some(_) => {},
+        }
+        match one.cost_copper.clone() {
+            None => {
+                tally.cost_incomplete = tally.cost_incomplete + 1;
+                continue;
+            },
+            Some(cost) => {
+                match one.crafted_price_now_copper.clone() {
+                    None => {
+                        // the TWO NULLs mean different things (ADR 0006's rule): the
+                        // stamps keep them apart — checked price-less at ask time vs
+                        // never refreshed yet
+                        match one.crafted_now_missing_at.clone() {
+                            None => tally.crafted_not_fetched = tally.crafted_not_fetched + 1,
+                            Some(_) => tally.crafted_no_auction = tally.crafted_no_auction + 1,
+                        };
+                        continue;
+                    },
+                    Some(sell) => {
+                        let profit: i64 = sell - cost;
+                        match profit > 0 {
+                            false => {
+                                match profit == 0 {
+                                    true => tally.sell_equal_cost = tally.sell_equal_cost + 1,
+                                    false => tally.sell_below_cost = tally.sell_below_cost + 1,
+                                };
+                                continue;
+                            },
+                            true => ranked.push(ProfitRow {
+                                spell_id: one.spell_id.clone(),
+                                profession: one.profession.clone(),
+                                recipe_name: one.recipe_name.clone(),
+                                skill_required: one.skill_required.clone(),
+                                crafted_item_id: one.crafted_item_id.clone(),
+                                crafted_name: one.crafted_db_name.clone(),
+                                cost_copper: cost,
+                                cost_money: match one.cost_money.clone() { None => "".to_string(), Some(text) => text },
+                                sell_copper: sell,
+                                sell_money: match one.crafted_price_now_money.clone() { None => "".to_string(), Some(text) => text },
+                                profit_copper: profit,
+                                profit_money: match money_of(Some(profit)) { None => "".to_string(), Some(text) => text },
+                                crafted_at: one.crafted_now_at.clone(),
+                            }),
+                        };
+                    },
+                };
+            },
+        };
+    }
+    tally.profitable = ranked.len() as i64;
+    // the rank: profit DESC, spell id ASC on a tie (unique ids measured: 1 240 rows /
+    // 1 240 DISTINCT spell ids, so the tie-break can never hide a row). Keys ride
+    // (−profit, spell id, position) so tuple order IS the rank; the position keeps
+    // the row out of the comparison (a row is not a number to order by).
+    let mut keyed: Vec<(i64, i64, i64)> = [].to_vec();
+    let whole: Vec<ProfitRow> = ranked.clone();
+    let mut counter: i64 = 0;
+    for row in whole.clone() {
+        keyed.push((-row.profit_copper, row.spell_id, counter));
+        counter = counter + 1;
+    }
+    keyed.sort();
+    let from: i64 = match offset { None => 0, Some(v) => if v < 0 { 0 } else { v } };
+    let upto: i64 = match limit {
+        None => keyed.len() as i64,
+        Some(v) => match v < 0 {
+            // the recipes door's OWN bound answers the WHOLE set on a negative (SQLite's
+            // own token, measured ADR 0022); this ranked door says SO and answers the
+            // same whole ranked answer — a bound at/above the count changes NOTHING there either
+            true => keyed.len() as i64,
+            false => from + v,
+        },
+    };
+    let mut seen: i64 = 0;
+    for key in keyed.clone() {
+        match seen >= from && seen < upto {
+            false => {},
+            true => tally.rows.push(whole[key.2 as usize].clone()),
+        };
+        seen = seen + 1;
+    }
+    tally.shown = tally.rows.len() as i64;
+    return Ok(tally);
+}
+
 /// THE RECIPE CARD door (v0.12.0, ADR 0025): one entry of the fetched set, shown
 /// as far as the TWO sources this tool owns say it - nothing is invented here.
 /// The SET carries the entry's OWN words (job, name, skill band, materials) and

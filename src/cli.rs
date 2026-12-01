@@ -9,7 +9,7 @@ use crate::errors::AppError;
 use crate::errors::AppResult;
 use crate::errors::ErrorKind;
 
-use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, has_row_of_id, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, RefreshTally, SyncState, unix_now};
+use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, has_row_of_id, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, RefreshTally, SyncState, unix_now};
 
 use crate::query::{Filter, Hit, empty_filter, search, count_matching};
 use crate::stats::{coverage, by_quality, cheapest, priciest, Coverage, QualityStat, Extreme};
@@ -27,7 +27,7 @@ use std::env::set_var;
 /// What the CLI can answer. Keeping the list here means an unknown verb becomes a
 /// usage error that names what the user actually typed.
 pub fn usage_text() -> String {
-    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
+    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit NAME [--limit N] [--offset N] | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
 }
 
 /// The verbs of one invocation plus its flags. Unknown flags are kept rather than
@@ -363,6 +363,64 @@ pub fn cmd_recipes(inv: &Invocation) -> AppResult<String> {
 pub fn json_recipe_card(card: RecipeCard) -> String {
     match to_string(&card.clone()) {
         Err(_) => "{}".to_string(),
+        Ok(text) => text,
+    }
+}
+
+/// THE CRAFT-PROFIT door (v0.22.0, ADR 0037): the whole verb tail is the job word
+/// (join_tail — the SAME tail shape ADR 0009 set for `live-search TEXT`, so `craft-profit
+/// First Aid` keeps its space; the recipe table answers the `First Aid` profession,
+/// measured). The door is LOCAL: ZERO requests — cost rides the ONE `craft_cost`
+/// tally the `--costs` column shares and sell rides the crafted row's LIVE twin the
+/// price stage wrote (ADR 0017's once-EVER fetch owns the pull; a door that fetched at
+/// click would launder that rule — REJECTED, see ADR 0037). Only rows whose materials
+/// cost LESS than the live sell answer (the ask's own cut), profit DESC then spell id
+/// ASC (the measured unique-id tie-break), and the bound cuts the RANKED answer AFTER
+/// the rank — `matching`/`profitable` answer the sets and `shown` the page (ADR 0009's
+/// "showing 40 of 1 250" rule kept). The cut counts ride in `skipped` so NOTHING about
+/// a job is silent (Enchanting names no crafted item: 133 of 1 240 rows, measured).
+pub fn cmd_craft_profit(inv: &Invocation) -> AppResult<String> {
+    if inv.words.len() < 1 {
+        return Err(AppError::usage("craft-profit wants a job word, for example: craft-profit Blacksmithing".to_string()));
+    }
+    let job: String = join_tail(inv.words.clone());
+    let conn: Connection = match open_at(inv) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let tally: ProfitTally = match craft_profit(&conn, job.clone(), inv.limit, inv.offset) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    if tally.matching == 0 {
+        // the SAME refusal the recipes door answers for its filter (ADR 0025's no-
+        // invented-answers rule: an unknown job word or an unbuilt table both mean
+        // "this filter answers no rows" — ADR 0032's word: a filter launders NOTHING)
+        return Err(AppError::not_found("the recipe table holds no rows (for this filter): run sync --stage recipes to pull the files (ADR 0021)".to_string()));
+    }
+    let mut parts: Vec<String> = [].to_vec();
+    parts.push(fragment("job".to_string(), match to_string(&job.clone()) {
+        Err(_) => "\"\"".to_string(),
+        Ok(text) => text,
+    }));
+    parts.push(fragment("matching".to_string(), format!("{}", tally.matching)));
+    parts.push(fragment("profitable".to_string(), format!("{}", tally.profitable)));
+    parts.push(fragment("shown".to_string(), format!("{}", tally.shown)));
+    let mut cut: Vec<String> = [].to_vec();
+    cut.push(fragment("cost_incomplete".to_string(), format!("{}", tally.cost_incomplete)));
+    cut.push(fragment("no_crafted_item".to_string(), format!("{}", tally.no_crafted_item)));
+    cut.push(fragment("crafted_no_auction".to_string(), format!("{}", tally.crafted_no_auction)));
+    cut.push(fragment("crafted_not_fetched".to_string(), format!("{}", tally.crafted_not_fetched)));
+    cut.push(fragment("sell_below_cost".to_string(), format!("{}", tally.sell_below_cost)));
+    cut.push(fragment("sell_equal_cost".to_string(), format!("{}", tally.sell_equal_cost)));
+    parts.push(fragment("skipped".to_string(), object(cut)));
+    parts.push(fragment("rows".to_string(), json_profit(tally.rows.clone())));
+    return Ok(object(parts));
+}
+
+pub fn json_profit(rows: Vec<ProfitRow>) -> String {
+    match to_string(&rows) {
+        Err(_) => "[]".to_string(),
         Ok(text) => text,
     }
 }
@@ -1760,6 +1818,7 @@ pub fn dispatch(inv: Invocation) -> AppResult<String> {
     if inv.verb == "undelete-item" { return cmd_undelete_item(&inv); }
     if inv.verb == "refresh-twins" { return cmd_refresh_twins(&inv); }
     if inv.verb == "recipes" { return cmd_recipes(&inv); }
+    if inv.verb == "craft-profit" { return cmd_craft_profit(&inv); }
     if inv.verb == "recipe" { return cmd_recipe(&inv); }
     if inv.verb == "help" {
         eprintln!("{}", usage_text());
