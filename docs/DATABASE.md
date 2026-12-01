@@ -397,6 +397,22 @@ measured on a fresh byte-COPY 2026-12-01: ranked rows answer `skill 300` beside 
 answer a NULL skill TODAY — a measurement, not a law, the column is NULLable and the guard rides), and the chip word
 `skill N` rides the frame's OWN `chip_word`+`.skillchip` machinery at a THIRD site (app.css PUT, ZERO new rule) —
 a skill number is NEITHER money NOR a copper count, so it rides NEITHER money machinery (ADR 0015/0032 UNMOVED).
+v0.24.0 HONORED the game's AUCTION HOUSE cut in the math — still storing NOTHING: `fee = sell * 5 / 100` in
+INTEGER copper (floor — floats NEVER ride money: measured, `10 006 500 * 0.95` in f64 lands at 9 506 174.999…,
+one copper SHORT of the integer law's 9 506 175; the ±1c class NAMED: 515 of the 877 computable rows TODAY sit
+where floor ≠ ceil of the 5%, 207 of them raw-profitable — the answer rides the OPTIMISTIC edge, said so),
+profit is NET (`sell − fee − cost` — the gold you ACTUALLY GET posting a sale), the fee rides fee_copper + fee_money
+on EVERY ranked row (its OWN money cell in the tab), and `fee_killed` is the SEVENTH `skipped` counter naming rows
+that live on the RAW sell but die by the cut — the sets stay a PARTITION (`profitable + fee_killed + equal + losing
++ the THREE skip halves = matching`, measured on a fresh user COPY: Blacksmithing 44 + 8 + 1 + 122 + 36 + 0 + 4 +
+35 = 250 = matching, and the v0.22.0 RAW census said 52 → 52 − 8 = 44 EXACTLY); today raw 356 profitable → NET
+**333**, **23 killed by the cut** (the thin-margin jobs eat it: LW 92→88 · Tailoring 71→67 · Engineering 55→53 ·
+BS 52→44 · Cooking 42→40 · Alchemy 35→32 · FA 7→7 · Ench 2→2 — sells ≤20c answer fee 0 and SURVIVE); ZERO stored
+fee, ZERO stored net (both are functions of the STAMPED twin — a stored fee would rot the moment the twin refreshes,
+ADR 0037's stored-nothing law re-rode); ZERO new wire flag (the fee is the game's LAW, not a knob — `--no-fee`
+rejected and said so, the RAW sell still rides visibly so the effect is recomputeable at ZERO cost); the wire
+GREW with the ANSWER only: rows gained fee_copper + fee_money and `skipped` gained fee_killed (fixture: the door's
+answer 233 B → 250 B, rc totals PUT — the SHAPE grew ONLY where the fee rides, the map IS that claim).
 
 
 Targeted detail runs (v0.5.0) keep the same rules and add two readers: `item ID --cached`

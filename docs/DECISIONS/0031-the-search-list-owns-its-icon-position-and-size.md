@@ -149,3 +149,9 @@ without moving it: `chip_word("skill N","skillchip")` + the NULL guard are the R
 byte-for-byte at a THIRD call site, app.css PUT at 519 lines, `.skillchip` rules PUT 4 — ADR 0031's rule kept: a
 list row owns its look in ONE place, and growing a display NEVER copies a rule (the profit table also keeps its
 FIVE columns — the chip rides the name cell the row already owns, per the ask's own words).
+
+**RIDDEN AT v0.24.0 ([ADR 0039](./0039-the-profit-table-honors-the-ah-5-percent-selling-cut-fee-is-integer-copper-floor-net-profit-is-listed-and-the-cut-kills-ride-a-named-counter.md)):** the profit table's SIXTH column JOINED instead of copied:
+`th.col-fee` appended to the ONE header rule app.css already owns (ONE line moved IN PLACE, 519 PUT) and the fee
+cell rides the frame's OWN `money_cell` machinery — a new column never grows a new rule, exactly the law this ADR
+set for lists (and the ADR 0039 reject beside the painter re-states: a SECOND fee law in JS would need keeping in
+step — ONE law, ONE machinery).

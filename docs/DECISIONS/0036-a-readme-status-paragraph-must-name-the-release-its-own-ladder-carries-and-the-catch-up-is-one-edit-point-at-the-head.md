@@ -181,3 +181,9 @@ commit grew the Status FRONT (front `v0.23.0` — a DISPLAY era still names the 
 demoted the whole v0.22.0 front WORD-FOR-WORD into the `Before it` chain, ONE edit point at the head; the frame
 census grew in the SAME commit that moved the DOM-adjacent painter (app.js 1 688 → 1 701, `skillchip` 4 → 6,
 index.html PUT — the census numbers ride the window, not the guess).
+
+**RIDDEN AT v0.24.0 ([ADR 0039](./0039-the-profit-table-honors-the-ah-5-percent-selling-cut-fee-is-integer-copper-floor-net-profit-is-listed-and-the-cut-kills-ride-a-named-counter.md)):** the rule kept itself closed the FOURTH time: the record
+commit grew the Status FRONT (front `v0.24.0` — a math-change era still names the release its ladder row carries)
+and demoted the whole v0.23.0 front WORD-FOR-WORD into the `Before it` chain, ONE edit point at the head; the
+frame census rode honest (index.html 392→397 because the profit table GREW a column — the census numbers ride the
+window, not the guess, and the profit header `profit (live, after cut)` says WHICH table the net numbers belong to).

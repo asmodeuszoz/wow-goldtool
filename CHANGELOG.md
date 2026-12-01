@@ -6,6 +6,98 @@ All notable changes to **WoW Goldtool** are documented here, following
 sections. The full narrative of *why* each change was made lives in
 [docs/DEVLOG.md](./docs/DEVLOG.md); each entry below points at the matching log entry and git tag.
 
+## v0.24.0 — THE PROFIT TABLE honors the AH's 5% selling CUT: fee is INTEGER copper, profit answers the NET you actually GET, and the cut rides its OWN column fed by the door
+
+The user's sixteenth ask (verbatim, typos kept): "make sure in the profit we also honor the 5% auction house
+cut. Otherwise the profit figure will not be reflective of real sales conditions. Make a new column showing
+how much money the 5% auction house cut is for each entry". Read as the app's OWN math question: the gold a
+sale ACTUALLY yields is `sell − fee − cost` with the game's 5% cut on the buyout — and the frame's money law
+means the fee is INTEGER copper (`fee = sell * 5 / 100`, division truncates = floor, floats NEVER ride money:
+measured on Sageblade's OWN sell, `10 006 500 * 0.95` in f64 lands at 9 506 174.999… — a naive cast would
+ANSWER one copper SHORT of the integer law's 9 506 175). The ask's OWN cut moves WITH the fee (materials cost
+LESS than what you ACTUALLY GET), and the 5% is NEVER silent: rows that look profitable RAW but die by the
+cut ride the NEW seventh `skipped` counter `fee_killed`, and the sets stay a PARTITION (`profitable + fee_killed
++ equal + losing + the THREE skip halves = matching` — measured probe on the user's OWN byte-COPY: Blacksmithing
+44 + 8 + 1 + 122 + 36 + 0 + 4 + 35 = 250 = matching; the v0.22.0 RAW census said 52 profitable and **52 − 8 = 44**
+is the cut's work, visible not assumed). ADR 0039 keeps the decision, the census (raw 356 → NET **333** profitable
+today, 23 rows KILLED by the cut — the thin-margin jobs eat it: LW 92→88 · Tailoring 71→67 · Engineering 55→53 ·
+BS 52→44 · Cooking 42→40 · Alchemy 35→32 · FA 7→7 · Ench 2→2; the ±1c rounding class sits on 515 of the 877
+computable rows, 207 of them raw-profitable, NAMED not hidden — the answer rides floor, the optimistic edge,
+said so beside the number it ships) and the TEN rejected alternatives with measures: [ADR 0039](./DECISIONS/0039-the-profit-table-honors-the-ah-5-percent-selling-cut-fee-is-integer-copper-floor-net-profit-is-listed-and-the-cut-kills-ride-a-named-counter.md).
+
+Added
+
+- **THE FEE in the profit math** (`feat(db,cli) 622f942`, TWO Rust files, 45 ins / 4 del): `ProfitRow` gains
+  `fee_copper` + `fee_money` (the DB's ONE formatter — money beside its OWN copper), `profit_*` now answers
+  NET (`sell − fee − cost`), `ProfitTally` gains the seventh `skipped` key `fee_killed` (rows RAW-alive but
+  cut-dead — counted, named, NEVER listed: their net does not make gold); ZERO schema line (the fee is a
+  COMPUTED function of the stamped twin — ADR 0037's stored-nothing law re-rode: a stored fee would rot the
+  moment the twin refreshes), ZERO DB column, ZERO new request (the door stays LOCAL — the fee rides the twin
+  ADR 0017 fetched ONCE EVER, arithmetic costs the crawler NOTHING), ZERO new flag (the fee is the game's LAW
+  not a knob — a `--no-fee` half REJECTED and SAID SO, the ask named honoring it; the RAW sell STILL rides
+  visibly so the shell can recompute the cut's effect at ZERO cost).
+- **THE FEE COLUMN on the tab** (`feat(ui) c6bf1e5`, THREE UI files, 18 ins / 8 del): the profit table's SIXTH
+  column `th.col-fee` = `AH cut (5%)` BETWEEN the sell and the cost (the math reads left to right: sell · cut
+  · materials · profit), the `profit_row` painter rides the door's OWN `fee_copper`/`fee_money` through the
+  frame's OWN `money_cell` (money in the cell, exact copper in the hover — the ask's "how much money the cut
+  is for EACH entry" answered by DATA, the painter NEVER re-derives — ADR 0014's one code path), the profit
+  HEADER grew its OWN words `profit (live, after cut)` beside the `fee_killed` clause in the note (the table
+  never SHOWS net under a raw header or the reverse — header and math move in ONE commit); `col-fee` JOINS the
+  ONE header rule (app.css ONE line moved IN PLACE, 519 PUT — ADR 0031's ONE place kept for a sixth column).
+
+Changed
+
+- **Banner `0.23.0 → 0.24.0`** (`chore 7ef9163`, `Cargo.lock`'s OWN line SAME commit — a FEATURE era moves it:
+  the profit TABULATION changed; measured `USER_AGENT` consequence: `strings -a` reads `wow-goldtool 0.24.0;
+  data source: thewowdb.com`, ZERO requests touched by the era).
+
+Measured (this era's own witnesses — fresh ports 10111 mirror / 10112 map DEAD 10113 / 10114 pair DEAD 10115
+vs a REBUILT worktree @ TAGGED `ab3f042` (v0.23.0, banner `0.23.0`, its OWN build green naming ZERO) + a
+fresh user-COPY probe with an EXPLICIT `WGT_DB` (the v0.23.0 era's INVOCATION lesson kept — and honestly
+recorded AGAIN: the BEFORE-frame rebuild probe ran `craft-profit Blacksmithing --limit 3` WITHOUT the override
+during the worktree build-check and OPENED the ORIGINAL; harm measured ZERO — the door is all-SELECT — and
+the file verified UNCHANGED right there, 44 023 808 B + mtime-ns `1 795 566 381 543 858 680`): mirror of the
+LANDED 59-step block **60 rc 0 ZERO NONZERO** (the TWO craft steps rc `0`, tallies PUT **51 GETs / 17 recipe
+GETs ZERO ADDED** — the fee is arithmetic over the stamped twin, ADR 0017's pull count UNMOVED; category
+census PUT with the rebuilt driver's classifier 9/2 artifact said so again); exit map **rc totals PUT at
+77 doors `0`×47 · `2`×11 · `4`×19** — CRAFT TEN PUT `0`×6 · `2`×2 · `4`×2 — with the ANSWER SHAPE grown
+where the fee rides: fixture `Blacksmithing --limit 3` 233 B `ffa20ef0` → **250 B md5 `96ba9925`** (the
+`fee_killed` key + the row fields), `Enchanting` → 247 B `2900bbcf`, `First Aid` UNQUOTED → 246 B `a80e9b60`
+(join proof STILL byte-identical semantics: `matching 1` rides, only the shape moved), `--limit 0`/`-1`
+byte-IDENTICAL at 250 B in this empty-ranked window (bounds STILL launder NOTHING), `--pinned` through-ride
+BYTE-EQUAL `96ba9925` (no pinned semantics on this door — still true with the fee), bare rc `2` at 70 B,
+`Nope` rc `4` at 103 B PUT (a job word launders NOTHING even with the fee); PIN family PUT (26 = `0`×16 ·
+`2`×4 · `4`×6, the driver caption 24/75 artifact said so), base 41 PUT at `0`×25 · `2`×5 · `4`×11; through-
+rides BYTE-EQUAL at 4 392 / 188 / 1 533 / 1 103 / 2 119 / 763 B (this window's OWN seed, identity + rc
+totals the claim); pinned pair vs the TAGGED v0.23.0 frame: **29/29 base BYTE-IDENTICAL + PINPAIR 6/7
+EQUAL — the ONE DELTA EXACTLY where the fee grew the answer**: `craft-profit Blacksmithing --limit 3` pinned
+233 B md5 `ffa20ef0` → new 250 B md5 `96ba9925` (the shape growth, the ONLY moved byte-pair among the
+PINPAIR asks) while bare rc `2` BOTH and `Nope` rc `4` BOTH (refusals moved ZERO byte — the fee cannot
+launder a refusal, ADR 0032's word re-rode) + PIN half PUT (`pin list` 6 B md5 `2e208c00` · `pin add 132`
+35 B md5 `fbc926aa` both binaries same window · `recipes --pinned` 1 247 B md5 `8491072d` · `pin drop 132`
+6 B) + **13/13 md5-equal** user-copy doors, ORIGINAL verified UNCHANGED (44 023 808 B + mtime-ns, IDENTICAL
+to the v0.20.0–v0.23.0 windows — the user touched NOTHING since); the door's OWN probe on the fresh COPY:
+`craft-profit Blacksmithing --limit 3` rc 0 `matching 250 / profitable 44 / shown 3` + `skipped` cost_incomplete
+36 · no_crafted_item 0 · crafted_no_auction 4 · crafted_not_fetched 35 · sell_below_cost 122 · sell_equal_cost
+1 · fee_killed 8 — partition ADDS UP to 250, rows carry fee + NET: Sageblade 10 006 500 sell / fee 500 325
+(`50g 3s 25c`) / profit 3 837 703 (`383g 77s 3c`) · Lionheart Helm 6 400 000 / 320 000 (`32g`) / 1 137 122
+(`113g 71s 22c`) · Masterwork Stormhammer 1 054 500 / 52 725 (`5g 27s 25c`) / 418 463 (`41g 84s 63c`) — and
+the v0.22.0 RAW census said 52 profitable: **52 − 8 = 44 EXACTLY**, the cut's work visible; UI witnesses
+parse/grep ONLY (`node --check` PARSE-OK, DOM NEVER WITNESSED): index.html 392 → 397 (thead + h2 words +
+section comment grown WITH the DOM truth — ADR 0036's class), app.js 1 701 → 1 706 (fee cell + painter
+comment + note clause), app.css 519 PUT (ONE line JOINED 2+-); `col-fee` 2/1/1 · fee_copper/fee_money 0/2/0
+· fee_killed 0/2/0 · `AH cut (5%)` 1/0/0; skill chip rode PUT into this commit (`skillchip` 0/6/4); clippy
+**0 errors / 870 advice — the SET MOVED (869 → 870) and THAT IS the claim of an era whose Rust GREW ~45
+lines** (said so; ZERO new ERROR); **ladder row OWED HERE and MEASURED: the v0.23.0 FOLD push's own run reads
+`46560889946` SUCCESS — CI #67**, 2026-12-01 02:25:00Z, **10 m 35 s**, head `837cb85` = that fold commit on
+`refs/heads/main`, ONE run id, NO CANCELLED sibling (GitHub's OWN Actions page; per-job closes need the
+`actions:read` scope the token lacks — said so); the era's OWN chain+tag run lands POST-TAG in the fold
+(ADR 0011's ladder, never chased here) and the fold's OWN push starts the run the NEXT era measures; remote
+tags at record time 78 ls-remote lines · 39 tags · ZERO moved (`v0.23.0^{}` → `ab3f042` PUT — the fold push
+moved `main` ONLY, `v0.22.0^{}` → `9151565` · `v0.21.0^{}` → `1b70829` · older PUT). Chain: `622f942` feat(db,cli)
+(the fee math + the fee DATA) · `c6bf1e5` feat(ui) (the fee COLUMN + the net headers) · `7ef9163` chore (banner)
+· this record + tag `v0.24.0`.
+
 ## v0.23.0 — the PROFIT rows SHOW the recipe's OWN skill beside the name (the door ALREADY answered it — a DISPLAY era, ZERO Rust)
 
 The user's fifteenth ask (verbatim, typos kept): "on the ranked by profit list, also show the tailoring

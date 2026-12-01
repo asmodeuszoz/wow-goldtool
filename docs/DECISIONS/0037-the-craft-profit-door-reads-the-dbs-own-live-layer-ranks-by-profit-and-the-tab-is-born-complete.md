@@ -233,3 +233,10 @@ on a fresh byte-COPY before the commit landed: `craft-profit Blacksmithing --lim
 UP 36+4+35+122+1 = 198, 52 + 198 = 250 = `matching`, honest sums on REAL data). The door's answer shape moved ZERO
 byte (the pair window re-answers the craft asks EQUAL both sides against the TAGGED v0.22.0 frame), and the tab's
 PERMANENT truth rode PUT beside the new chip.
+
+**GROWN AT v0.24.0 ([ADR 0039](./0039-the-profit-table-honors-the-ah-5-percent-selling-cut-fee-is-integer-copper-floor-net-profit-is-listed-and-the-cut-kills-ride-a-named-counter.md)):** the profit door's COST half UNMOVED (the ONE `craft_cost`
+tally), its SELL half gained the game's 5% AUCTION HOUSE cut rider (fee = sell*5/100 INTEGER floor — the
+stored-nothing law RE-RODE: a stored fee would rot on the next twin refresh); the SIX counters kept their WORDS
+and `fee_killed` joined them (SEVENTH — the sets stay a PARTITION, measured ADD-UP 44+8+1+122+36+0+4+35 = 250);
+the rank machinery (profit DESC / spell id ASC over the WHOLE answer, bound after) moved ZERO byte — it now
+ranks NET profit; the tab's PERMANENT truth PUT (`show_tab` 2/7/2 word-for-word).

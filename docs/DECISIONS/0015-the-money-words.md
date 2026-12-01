@@ -168,3 +168,11 @@ AVG(price_min) = 54 391.705896 copper           → floored "5g 43s 91c", rounde
 **GROWN AT v0.17.0 ([ADR 0032](./0032-the-total-crafting-cost-on-the-recipe-doors.md)):** the money contract restated itself at the cost fields — `cost_money` (the frame's OWN `money_of`) rides ONLY beside a COMPLETE `cost_copper`, and the 12 fixture `cost_missing` counts wear WORDS beside them and ZERO money (the audit over the very steps that carry costs keeps **0 pairing defects** grown with the new answers; serde's skip even strips an incomplete total's money fields when asked — the fixture card 132 answers `cost_missing 2` with money ABSENT). An unasked answer carries ZERO cost bytes — the pair's 28/28 BYTE-IDENTICAL is this half measured.
 
 **RIDDEN AT v0.18.0 ([ADR 0033](./0033-where-a-recipe-is-learned-from-rides-the-doors-own-bytes.md)):** the money contract had NOTHING to say at the LEARNED column and the column says so — `learned_type`/`learned_scroll_id`/`learned_scroll_name`/`learned_scroll_seen` are words, ids and a seen-fact, and `learn_cell` draws them with ZERO copper in EVERY state (measured money-token census: the SAME 25 tokens on asked vs unasked fixture windows, ZERO inside learned fields). `vendor_sell` was REJECTED beside the scroll: it is what a vendor TAKES, not where one IS — money beside a WHERE is the ask's word play, not a truth (ADR 0033, reject census).
+
+**RIDDEN AT v0.24.0 ([ADR 0039](./0039-the-profit-table-honors-the-ah-5-percent-selling-cut-fee-is-integer-copper-floor-net-profit-is-listed-and-the-cut-kills-ride-a-named-counter.md)):** the money law REACHED the fee: fee_copper + fee_money
+ride the DB's ONE formatter (words beside EVERY copper, exact copper in the hover via the frame's OWN `money_cell`
+at the FOURTH money cell of the profit table) and NEVER money beside the `fee_killed` COUNT (words only); the
+integer law kept money OUT of floats where it MATTERS — a float `0.95` multiply launders the copper lattice (measured:
+`10 006 500 * 0.95` lands at 9 506 174.999…, a naive cast ANSWERS one copper short); ZERO money rule moved,
+the profit table's THREE v0.22.0 money cells byte-for-byte PUT in meaning (the sell cell keeps the RAW min —
+the fee rides BESIDE it, never smuggled IN).

@@ -139,3 +139,9 @@ measure that has existed since this ADR shipped: a second price press asks ZERO,
 that contract AND make the SAME tab answer different bytes on the second read — the profit rank rides the stamps,
 never a fresh ask (ADR 0006's TWO NULLs keep checked-price-less apart from never-refreshed inside the door's
 `crafted_no_auction` vs `crafted_not_fetched` counters).
+
+**RIDDEN AT v0.24.0 ([ADR 0039](./0039-the-profit-table-honors-the-ah-5-percent-selling-cut-fee-is-integer-copper-floor-net-profit-is-listed-and-the-cut-kills-ride-a-named-counter.md)):** the fee rides the SAME stamped twin this stage owns (once-EVER
+fetched) — a whole fee era spent ZERO requests: the mirror's fixture tallies stayed PUT at **51 GETs / 17 recipe
+GETs with ZERO ADDED** across the fee-shape steps; the "sell price of the item" keeps its v0.22.0 law (the AH's
+min AT the last ask) and the 5% cut is ARITHMETIC OVER it, named in the door's comment as the GAME's law (never
+fetched, never guessed from the API — the API offers no fee field, API.md stayed PUT).

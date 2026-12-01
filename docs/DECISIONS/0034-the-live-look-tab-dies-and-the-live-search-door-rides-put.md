@@ -223,3 +223,9 @@ EMPTY, measured), the Craft-profit nameplate is PERMANENT (its table can honestl
 rows exist, NONE sells above cost — and the note COUNTS that truth; hiding a table that has something to say would be
 the same lie with the signs flipped). `show_tab` stayed PUT word-for-word for both truths (the profit tab rides only
 `tab-off`, the ONE truth's own class).
+
+**RIDDEN AT v0.24.0 (INVERTED AND KEPT, [ADR 0039](./0039-the-profit-table-honors-the-ah-5-percent-selling-cut-fee-is-integer-copper-floor-net-profit-is-listed-and-the-cut-kills-ride-a-named-counter.md)):** the fee landed as a PAIR born TOGETHER in
+ONE era: door DATA first (commit 1: fee fields + `fee_killed`), UI PAINT second (commit 2: the `AH cut (5%)` column
++ the net headers) — a column PAINTED from a re-derived number, or a fee ANSWERED but hidden from the tab, is the
+SAME lie this ADR refused for half-dead tabs, both directions (the profit table's PERMANENT truth rode PUT beside
+the new column — `show_tab` 2/7/2 word-for-word).

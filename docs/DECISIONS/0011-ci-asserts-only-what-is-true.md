@@ -154,3 +154,9 @@ toolchains have installed.
   are untouched, and their post-tag re-runs (fresh ports 9111 / 9102..9109 + 9099) already stand,
 * no GitHub-side settings changes beyond what `gh` did to create the repo (description, homepage,
   public).
+
+**RIDDEN AT v0.24.0 ([ADR 0039](./0039-the-profit-table-honors-the-ah-5-percent-selling-cut-fee-is-integer-copper-floor-net-profit-is-listed-and-the-cut-kills-ride-a-named-counter.md)):** the fee is profit CONTENT and it rides the window's OWN price
+seed like every price does — the smoke block moved ZERO line (59 step-lines + plant one PUT) and the TWO craft
+steps answer rc `0` WITH the grown shape (fixture answer 233 B → 250 B — the `fee_killed` key + fee fields); CI
+asserts rc + shape, NEVER a fee or profit NUMBER (ADR 0011 kept through the fee era: a fee assertion would be a
+law pinned to a seed, and the seed's prices are the window's OWN).
