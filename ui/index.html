@@ -354,6 +354,19 @@
              its pending rule is the UPSERT + the meta ETags (a re-pull pays 304s, never
              twins rows). Not a refresh either: it writes LOCAL rows from fetched bytes. -->
         <button class="act" id="btn-recipes-fetch" type="button">Recipes: fetch the set</button>
+        <!-- v0.29.0 (ADR 0044): the NAMES stage's button — the ONE reach in the app that
+             ASKS the second host, and the reason the feature works at all. It rides the
+             frame's OWN `runSync(stage)` chunk loop (`sync --stage names` in FIFTY-id
+             batches, the manifest's own `limits.batch` measured), so a click and a `cargo run
+             -- sync --stage names` line stay ONE code path (ADR 0014); the locality law is
+             the queue's: a stamped copy (`name_de_at`) AND a checked-gone (`name_de_missing_at`)
+             are BOTH out of the pending set, so EACH record is asked AT MOST ONCE EVER and the
+             WHOLE catalogue is ~386 asks for 19 258 rows, not 19 258 asks — and the SETTINGS
+             note shows the census that PROVES a second run paid ZERO. pull-all stays PUT:
+             folding the name host into that ONE click would silently add ~386 asks on a
+             SECOND host to a chain the ask never named, said so rather than assumed (a
+             forward option, not a laundered now). -->
+        <button class="act" id="btn-sync-names" type="button">Names: copy the German names</button>
         <button class="act" id="btn-cancel" type="button">Cancel</button>
       </div>
     </section>
