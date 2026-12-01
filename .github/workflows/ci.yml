@@ -346,6 +346,22 @@ jobs:
           # user's file, the same shape here).
           cargo run -- craft-profit Blacksmithing --limit 3
           cargo run -- craft-profit Enchanting
+          # v0.25.0 (ADR 0040): the door's TWO new halves get their OWN steps — BOTH
+          # LOCAL, ZERO requests (cost rides the ONE craft_cost tally, sell rides the
+          # stamped twin ADR 0017 fetched once-EVER, and the ICON bytes are the DB's OWN
+          # copies the icon stage wrote — `--icons` reads them, NEVER fetches at the
+          # door: the fixture tallies must stay PUT at 51 GETs / 17 recipe GETs across
+          # these steps, the locality proof re-re-re-confirmed). `--all` names the
+          # WHOLE table through the SAME filter helpers (fixture answers its OWN rows
+          # across the eight jobs, per-row job chips keep the ranking honest); profit
+          # CONTENT rides the window's seed so CI asserts rc + shape NEVER a number
+          # (ADR 0011 kept). The icons step lands the tab's OWN argv shape
+          # (`craft-profit Blacksmithing --icons --limit 3`) — rows answer WITH the
+          # crafted icon triple where the fixture's OWN copies exist, the noicon state
+          # rides the stamps honest either way, and the counters cannot move (ZERO
+          # requests — the tally census IS the proof).
+          cargo run -- craft-profit --all --limit 3
+          cargo run -- craft-profit Blacksmithing --icons --limit 3
           # v0.14.0 (ADR 0028): the RECIPES TAB asks this door WITHOUT a bound, so this
           # next step is the tab's OWN argv - `recipes --icons`, ZERO requests. The bound
           # that capped the tab's rows lived in the tab (a pager select feeding `--limit`
