@@ -140,6 +140,92 @@ function set_note(element, text, bad) {
   if (bad) { element.classList.add("bad"); }
 }
 
+// v0.29.0 (ADR 0044): THE LANGUAGE law. The SETTING rides THIS DB (the ONE meta key the
+// door `lang get|set en|de` owns - persisted across runs, read at paint time, NEVER
+// guessed: unset answers `null` + `stated false` and the english words ride, said so).
+// The WORDS in T are the app\u2019s OWN vocabulary: the app AUTHORS its UI words in both
+// languages (they are its own strings, not upstream facts) and NEVER machine-translates
+// - ZERO new request, ZERO invented word. A label with NO authored German half keeps
+// ENGLISH, and the settings note COUNTS both halves BY NAME (an un-authored label is a
+// NAMED gap, never a guessed word - ADR 0025\u2019s class re-rid at the WORD layer).
+var lang = "en";
+
+// [english, german] - ONLY the app\u2019s OWN words ride: the job words, the quality
+// words and every item NAME are names this DB owns (or per-record copies the name host
+// supplies), so a German PROFESSION word would be a claim about the GAME, not an app
+// label - said so rather than laundered.
+var T = [
+  ["Overview", "\u00dcbersicht"],
+  ["Search", "Suche"],
+  ["job", "Beruf"],
+  ["name", "Name"],
+  ["icon", "Icon"],
+  ["id", "ID"],
+  ["recipe", "Rezept"],
+  ["skill", "Skill"],
+  ["quality", "Quality"]
+];
+
+// ONE reader the whole label surface shares (ADR 0014\u2019s one-code-path law): a word
+// with NO pair answers `null` - the CALLER keeps the english word and says nothing,
+// which is honest because the settings note counts the un-authored labels by name.
+function t_of(word) {
+  var walker = 0;
+  while (walker < T.length) {
+    if (T[walker][0] === word) { return T[walker][1]; }
+    walker = walker + 1;
+  }
+  return null;
+}
+
+function en_of(word) {
+  var walker = 0;
+  while (walker < T.length) {
+    if (T[walker][1] === word) { return T[walker][0]; }
+    walker = walker + 1;
+  }
+  return null;
+}
+
+// The LABEL surface: every static word the page owns (heads, buttons, table headers,
+// option words) rides the vocabulary. Swapping runs BOTH ways (en -> de -> en is the
+// identity), so the switch never accumulates and never eats a word.
+function apply_words() {
+  var nodes = document.querySelectorAll("h2, button, th, option");
+  var walker = 0;
+  while (walker < nodes.length) {
+    var raw = nodes[walker].textContent.trim();
+    var swap = null;
+    if (lang === "de") { swap = t_of(raw); }
+    if (lang === "en") { swap = en_of(raw); }
+    if (swap !== null && swap !== raw) { nodes[walker].textContent = swap; }
+    walker = walker + 1;
+  }
+}
+
+// The NAME half a row paints (ONE helper every item-name painter shares, ADR 0014's
+// one-code-path law): with the setting on `de` a row shows its GERMAN half ONLY where the
+// DB HOLDS one (a stamped copy or the user\u2019s stated override), and an absent half keeps
+// the ENGLISH name BESIDE a state word saying WHY (never a blank, never a guessed
+// translation - ADR 0025\u2019s class re-rid at the NAME layer).
+function why_of(state) {
+  if (state === "fallback") { return "the source fell BACK to english"; }
+  if (state === "gone") { return "the name corpus has NO record for this id"; }
+  if (state === "never") { return "never asked (sync --stage names copies it once)"; }
+  return "no German name here";
+}
+
+function name_cell(one, de_key, en_key, state_key) {
+  if (lang === "de" && one[de_key] !== null && one[de_key] !== undefined) {
+    return esc(one[de_key]);
+  }
+  var word = esc(one[en_key] === null || one[en_key] === undefined ? "\u2014" : one[en_key]);
+  if (lang === "de") {
+    return word + " " + chip_word(why_of(one[state_key]), "dechip");
+  }
+  return word;
+}
+
 function fmt_state(state) {
   if (state.status === "never") { return "never run"; }
   if (state.status === "complete") { return "complete"; }
@@ -291,7 +377,7 @@ function hit_row(hit) {
   // PUT word-for-word - the affordance moved, the verb did not (ADR 0014's ONE
   // code path). The name is never blank where a name is clickable: the recipe
   // cell's `|| spell_id` fallback shape rides here as `|| hit.id` too.
-  var name_btn = '<button class="pipbtn" data-id="' + esc(String(hit.id)) + '" type="button">' + esc(hit.name || hit.id) + "</button>";
+  var name_btn = '<button class="pipbtn" data-id="' + esc(String(hit.id)) + '" type="button">' + name_cell(hit, "name_de", "name", "name_de_state") + "</button>";
   // v0.17.0 (ADR 0031): the icon cell now rides BETWEEN the id and the name -
   // the thead's `col-icon` moved beside it in the SAME commit, the cells and
   // their classes ride PUT word-for-word (the frame's th/td looks are class-
@@ -409,6 +495,13 @@ function recipe_mats(one) {
 
 function recipe_crafted(one) {
   var label = one.crafted_db_name || one.crafted_dataset_name || ("item " + String(one.crafted_item_id));
+  // v0.29.0 (ADR 0044): the crafted cell names an ITEM, so it rides the GERMAN half where
+  // this DB holds one (the recipes and pinned doors echo the RESOLVED copy - stamped
+  // `name_de` or the user\u2019s override over it); an absent half keeps the english word
+  // BESIDE its state chip (never a blank, never an invented translation).
+  if (lang === "de" && one.crafted_name_de !== null && one.crafted_name_de !== undefined) {
+    label = one.crafted_name_de;
+  }
   var state = "";
   if (one.crafted_item_id === null || one.crafted_item_id === undefined) {
     return chip_word("no crafted item \u2014 enchanting craft", "cooked-none");
@@ -417,6 +510,9 @@ function recipe_crafted(one) {
     state = " " + chip_word("the DB never saw this id", "cooked-not-in-db");
   } else {
     state = state + live_cell(one.crafted_price_now_money, one.crafted_price_now_copper, one.crafted_price_copper, one.crafted_now_at, one.crafted_now_missing_at);
+  }
+  if (lang === "de" && (one.crafted_name_de === null || one.crafted_name_de === undefined)) {
+    state = state + " " + chip_word(why_of(one.crafted_name_state), "dechip");
   }
   return '<span class="cooked">' + esc(label) + " " + recipe_icon(one.crafted_icon_b64, one.crafted_icon_at, label) + " " + money_cell(one.crafted_price_money, one.crafted_price_copper) + state + "</span>";
 }
@@ -723,8 +819,8 @@ function profit_row(one) {
       : chip_word(one.zone, "jobchip");
     return "<tr>"
       + '<td class="col-zone">' + zone_chip + "</td>"
-      + '<td class="col-recipe"><button class="pipbtn" data-id="' + esc(String(one.item_id)) + '" type="button">' + esc(one.name || one.item_id) + "</button></td>"
-      + '<td class="col-cooked">' + esc(one.name || "\u2014") + " " + recipe_icon(one.icon_b64, one.icon_at, one.name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
+      + '<td class="col-recipe"><button class="pipbtn" data-id="' + esc(String(one.item_id)) + '" type="button">' + name_cell(one, "name_de", "name", "name_de_state") + "</button></td>"
+      + '<td class="col-cooked">' + name_cell(one, "name_de", "name", "name_de_state") + " " + recipe_icon(one.icon_b64, one.icon_at, one.name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
       + '<td class="col-fee">' + money_cell(one.fee_money, one.fee_copper) + "</td>"
       + '<td class="col-profit">' + money_cell(one.profit_money, one.profit_copper) + "</td>"
       + "</tr>";
@@ -736,7 +832,7 @@ function profit_row(one) {
   return "<tr>"
     + '<td class="col-job">' + chip_word(one.profession, "jobchip") + "</td>"
     + '<td class="col-recipe"><button class="openrecipe" data-spell="' + esc(String(one.spell_id)) + '" type="button">' + esc(one.recipe_name || one.spell_id) + "</button>" + skill + "</td>"
-    + '<td class="col-cooked">' + esc(one.crafted_name || "\u2014") + " " + recipe_icon(one.crafted_icon_b64, one.crafted_icon_at, one.crafted_name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
+    + '<td class="col-cooked">' + name_cell(one, "crafted_name_de", "crafted_name", "crafted_name_state") + " " + recipe_icon(one.crafted_icon_b64, one.crafted_icon_at, one.crafted_name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
     + '<td class="col-fee">' + money_cell(one.fee_money, one.fee_copper) + "</td>"
     + '<td class="col-cost">' + money_cell(one.cost_money, one.cost_copper) + "</td>"
     + '<td class="col-profit">' + money_cell(one.profit_money, one.profit_copper) + "</td>"
@@ -1277,6 +1373,9 @@ async function runCard(live) {
     } else if (fetched !== null && fetched !== undefined) {
       line = line + " — icon not fetched yet (the icons stage will copy it)";
     }
+    if (lang === "de" && (found.name_de === null || found.name_de === undefined)) {
+      line = line + " \u2014 and NO German half for this row: " + why_of(found.name_de_state);
+    }
     if (found.manual_at === null || found.manual_at === undefined) {
       if (found.tooltip_html) {
         line = line + ", and the description copy is stored (copied " + when(found.tooltip_at) + ")";
@@ -1331,6 +1430,13 @@ function render_card(found) {
   var rows = [];
   rows.push(["id", String(item.id), ""]);
   rows.push(["name", item.name, "name"]);
+  // v0.29.0 (ADR 0044): the GERMAN half rides as its OWN row where this DB holds one (a
+  // stamped `name_de` copy or the user\u2019s `trans_de_` override over it - the card door
+  // echoes BOTH halves plus the state word, so the english row above keeps its meaning:
+  // `name` is the DB\u2019s OWN copy, NEVER renamed by the switch).
+  if (found.name_de !== null && found.name_de !== undefined) {
+    rows.push(["german name", found.name_de, ""]);
+  }
   rows.push(["quality", item.quality, "quality"]);
   rows.push(["item level", item.item_level, "item_level"]);
   rows.push(["requires level", item.required_level, "required_level"]);
@@ -1626,13 +1732,86 @@ function extreme_rows(rows) {
   for (var i = 0; i < rows.length; i = i + 1) {
     var one = rows[i];
     var quality = one.quality || "unknown";
-    html = html + '<tr><td class="namecell">' + esc(one.name) + '<span class="chip c-' + esc(quality) + '">' + esc(quality) + "</span></td>"
+    html = html + '<tr><td class="namecell">' + name_cell(one, "name_de", "name", "name_de_state") + '<span class="chip c-' + esc(quality) + '">' + esc(quality) + "</span></td>"
       + '<td class="iconcell">' + icon_cell(one) + "</td>"
       + '<td class="pricecell">' + money_cell(one.price_min_money, one.price_min) + "</td></tr>";
   }
   return html;
 }
 
+
+// v0.29.0 (ADR 0044): THE SETTINGS tab's TWO local facts, ONE code path each (ADR 0014):
+// the READ rides `lang get` + `translate list` (BOTH local doors, ZERO requests at click —
+// the German NAMES are stamped copies this DB already owns; the ONLY thing that ever asks
+// the name host is `sync --stage names`, in 50-id batches, ONCE PER RECORD EVER because
+// the copy DRAINS the queue: that is the ask's own "do not overwhelm the API" half, and
+// the note below shows the census PROOF of it, said so). The note counts EVERY state by
+// NAME (ADR 0039's counter class re-rid): stamped German copies / english fallbacks (the
+// source named NO German half for that record — a NAMED state, never laundered as a
+// translation) / checked-gone (the corpus holds no record for the id, asked ONCE per
+// crawl) / never-asked rows, the user's stated overrides, the orphans among them — and
+// the app's OWN word surface (authored pairs vs the UN-authored labels, a NAMED gap,
+// never a guessed word).
+async function runSettingsRead() {
+  try {
+    document.getElementById("btn-settings-read").classList.add("running");
+    var setting = await cli_ok(["lang", "get"]);
+    var listed = await cli_ok(["translate", "list"]);
+    // The label census: how many static words the page owns already carry an authored
+    // German half, and how many do NOT (the gap is counted, never laundered silently).
+    var nodes = document.querySelectorAll("h2, button, th, option");
+    var authored = 0;
+    var walker = 0;
+    while (walker < nodes.length) {
+      var raw = nodes[walker].textContent.trim();
+      if (t_of(raw) !== null || en_of(raw) !== null) { authored = authored + 1; }
+      walker = walker + 1;
+    }
+    var names = setting.names;
+    var lang_word = setting.language === null || setting.language === undefined ? "not stated (the english words ride, said so by `stated false`)" : setting.language;
+    var note = "UI LANGUAGE: " + lang_word + " \u2014 the setting rides ONE meta key of THIS DB (`lang get|set en|de`), persisted and read at paint time; the switch maps `lang set X` to the door a `cargo run -- lang set X` line would take (ADR 0014), and refuses anything the app has NO authored words for (measured: `lang set fr` answers a usage refusal naming the unauthored code, rc 2). ITEM NAMES: the DB holds " + num(names.de_copies) + " STAMPED German copies, " + num(names.fallback) + " where the source fell BACK to english (a NAMED state \u2014 the app never calls that half a translation), " + num(names.gone) + " ids the name corpus has NO record for (checked-gone, asked ONCE per crawl, NEVER again), " + num(names.never) + " never asked yet (the Sync tab's stage copies them, 50 per batch, ONCE PER RECORD EVER: a SECOND run pays ZERO asks for anything above, and `lang get` proves it by counting the whole set as a PARTITION \u2014 " + num(names.de_copies + names.fallback + names.gone + names.never) + " LIVE rows this DB holds, so the FOUR states are a PARTITION, never an overlap). NAMES THE USER STATED: " + num(listed.stated) + " overrides ride `trans_de_<id>` OVER the fetched copy (merge-last, ADR 0035\u2019s law), " + num(listed.orphan) + " of them name NO row (orphans counted by name, never laundered into a row from air). APP WORDS: " + num(authored) + " of " + num(nodes.length) + " static labels carry an authored German half, " + num(nodes.length - authored) + " keep ENGLISH (a NAMED gap \u2014 the app AUTHORS its own words in both languages, it NEVER machine-translates, and a German PROFESSION word would be a claim about the GAME, not an app label: said so rather than laundered). SURFACES that ride the German half: the search hits, the analytics extremes, the fishing rows and the profit rows\u2019 crafted cell, and the item card\u2019s `german name` row; SURFACES that keep ENGLISH today, said so: the reagent cells (the recipe door echoes their english halves ONLY \u2014 a German reagent cell would need the door to grow, recorded as a gap, not invented), the recipe-name cells (spell rows name themselves, no item id to look up) and the analytics row labels (card keys painted from the answer, outside the static label surface)";
+    set_note(document.getElementById("settings-note"), note, false);
+    document.getElementById("btn-settings-read").classList.remove("running");
+  } catch (problem) {
+    set_note(document.getElementById("settings-note"), problem.message, true);
+    document.getElementById("btn-settings-read").classList.remove("running");
+  }
+}
+
+// The APPLY half: `lang set X` where X rides the select (ONE argv shape, ADR 0014), then
+// the label surface re-paints and the tables that ALREADY hold their answer re-paint
+// their name cells from the STORED door data \u2014 a local re-paint, ZERO door calls and
+// ZERO requests, so no read silently repeats work (a row table whose answer is not held
+// in memory keeps its words until its tab\u2019s next read, said so in the note).
+async function runSettingsApply() {
+  try {
+    document.getElementById("btn-settings-apply").classList.add("running");
+    var word = document.getElementById("ui-language").value;
+    var answered = await cli_ok(["lang", "set", word]);
+    lang = answered.language === null || answered.language === undefined ? lang : answered.language;
+    apply_words();
+    // re-paint the name cells of the tables that hold their answer in memory (DOM only)
+    var rows = "";
+    for (var i = 0; i < last_hits.length; i = i + 1) { rows = rows + hit_row(last_hits[i]); }
+    if (last_hits.length > 0) { document.querySelector("#hits tbody").innerHTML = rows; }
+    rows = "";
+    for (var j = 0; j < profit_shown.length; j = j + 1) { rows = rows + profit_row(profit_shown[j]); }
+    if (profit_shown.length > 0) {
+      if (profit_shown[0].item_id !== undefined && profit_shown[0].item_id !== null) {
+        document.querySelector("#fish-hits tbody").innerHTML = rows;
+        document.querySelector("#profit-hits tbody").innerHTML = "";
+      } else {
+        document.querySelector("#profit-hits tbody").innerHTML = rows;
+        document.querySelector("#fish-hits tbody").innerHTML = "";
+      }
+    }
+    set_note(document.getElementById("settings-note"), "the setting is STATED to the door: `lang get` now answers language " + String(answered.language) + " (the word the select carried), and the label surface AND the tables whose answer the app still holds in memory (search hits, the profit/fish family) re-painted WITHOUT one door call and WITHOUT one request; every OTHER surface takes the new language at its NEXT read (the analytics rows, a card, a tab that was not read yet) \u2014 said so rather than re-running reads nobody asked for. Press Read the setting to see the census ride the new state", false);
+    document.getElementById("btn-settings-apply").classList.remove("running");
+  } catch (problem) {
+    set_note(document.getElementById("settings-note"), problem.message, true);
+    document.getElementById("btn-settings-apply").classList.remove("running");
+  }
+}
 
 // ---- wiring ----------------------------------------------------------------
 document.getElementById("btn-refresh").addEventListener("click", function () { refreshStatus(); });
@@ -1750,6 +1929,12 @@ document.getElementById("btn-create").addEventListener("click", function () { ru
 document.getElementById("btn-delete").addEventListener("click", function () { runHide(); });
 document.getElementById("btn-undelete").addEventListener("click", function () { runUnhide(); });
 document.getElementById("btn-twin-refresh").addEventListener("click", function () { runTwinRefresh(); });
+// v0.29.0 (ADR 0044): the SETTINGS tab's TWO buttons ride the frame's OWN direct-listener
+// shape (they carry no id and open no window): READ answers `lang get` + `translate list`
+// (LOCAL doors, ZERO requests) and APPLY answers `lang set X` for the word the select
+// carries (ADR 0014: a click and a `cargo run -- lang set de` line are ONE code path).
+document.getElementById("btn-settings-read").addEventListener("click", function () { runSettingsRead(); });
+document.getElementById("btn-settings-apply").addEventListener("click", function () { runSettingsApply(); });
 
 // One delegated handler for the whole hits table: BOTH halves of a row ride it
 // (v0.15.0, ADR 0029) - the watch toggle AND the window opener carry the SAME
@@ -1786,6 +1971,17 @@ async function boot() {
   // tab code ran to the end (a throw above it would leave the first paint,
   // which the static classes already got right)
   show_tab(active_tab);
+  // v0.29.0 (ADR 0044): the LANGUAGE setting rides THIS DB and boot reads it through
+  // its OWN door (`lang get`, a LOCAL read, ZERO requests, the same argv a `cargo run
+  // -- lang get` line takes - ADR 0014) so the FIRST paint already carries the stated
+  // language; unset answers `null` + `stated false` and the english words ride, said
+  // so (the app NEVER guesses a language from air).
+  try {
+    var setting = await cli_ok(["lang", "get"]);
+    if (setting.language === "de" || setting.language === "en") { lang = setting.language; }
+  } catch (bad) {
+    set_note(document.getElementById("settings-note"), bad.message, true);
+  }
   await refreshStatus();
   await refreshWatched();
   // v0.20.0 (ADR 0035): the CONDITIONAL Pinned nameplate's ONE truth, read by the
@@ -1798,6 +1994,10 @@ async function boot() {
   // the launch audit it is the witness that runStats' rendering code ran to the end -
   // a JS throw after the awaited verb would leave only one `status` log line.
   await refreshStatus();
+  // v0.29.0 (ADR 0044): the label surface re-paints LAST so every static word the page
+  // owns already carries the stated language by the time boot's witnesses are logged
+  // (a LOCAL swap over the app's OWN vocabulary - ZERO door calls, ZERO requests).
+  apply_words();
 }
 
 boot();

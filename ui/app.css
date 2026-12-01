@@ -520,6 +520,19 @@ th.col-job, th.col-recipe, th.col-learned, th.col-skill, th.col-mats, th.col-cos
 #recipe-card .noicon { font-size: 39px; }
 #btn-recipe-card.running { color: var(--gold); }
 
+/* v0.29.0 (ADR 0044): the SETTINGS nameplate + the LANGUAGE surface. The rules below JOIN
+ * the frame's OWN shapes, never copy them: the tab strip, the sections, `button.act` and
+ * `.field` already carry the look (ZERO second copy of a button look - the frame's rule),
+ * so ONLY the two things this era actually grew ride here: the settings buttons' busy
+ * paint on the frame's OWN `#btn-<id>.running` precedent (the Recipes fetch / pin / profit
+ * rules already rode it - SEVEN became NINE, said so), the WHY chip a row paints
+ * when the setting is `de` but the DB holds NO German half, on the frame's OWN muted-chip
+ * shape, ONE new state word. */
+#btn-settings-read.running { color: var(--gold); }
+#btn-settings-apply.running { color: var(--gold); }
+.dechip { display: inline-block; color: var(--muted); background: rgba(58, 44, 32, 0.55); border-radius: 5px; padding: 1px 5px; font-size: 10.5px; }
+#settings-fields select option { color: var(--text); background: var(--field-2); }
+
 /* footer: the developer-terms attribution - it stays OUTSIDE the tabs so it
  * reaches every screen (docs/API.md's rule: the link is required in every answer) */
 footer {

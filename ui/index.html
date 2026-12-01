@@ -80,6 +80,24 @@
            356 profitable rows across EIGHT jobs today would mix eight tables into one the
            selector named away). -->
       <button class="tab" id="tab-profit" data-tab="profit" type="button">Craft profit</button>
+      <!-- v0.29.0 (ADR 0044): the SETTINGS nameplate (the frame's census moves HONESTLY:
+           NINE nameplates, NINETEEN data-tab attrs — SEVENTEEN attrs over EIGHT nameplates
+           before, ONE nameplate button AND ONE section added HERE, so a NEW tab is a NEW reach
+           (the frame's census moves HONESTLY, said so
+           rather than laundered as a PUT claim). It owns TWO local facts: the UI LANGUAGE
+           (`lang get|set en|de`, ONE meta key) and the German-name CENSUS (`name_de_*`
+           stamped copies + the user's `trans_de_` overrides, counted by name). The switch
+           translates the app's OWN words (a LOCAL vocabulary the app authors) AND asks the
+           item doors to answer the row's German half WHERE a stamped copy or a stated
+           override exists — measured: the DB and thewowdb.com hold NO localized name and
+           the SECOND host (warcraftforever.com, `/api/data/v1/<dataset>/deDE/items?ids=`)
+           does, per-record with its OWN `nameLocale` honesty marker, so an id whose name
+           FELL BACK to english or that the corpus lacks keeps its english name and says
+           WHY by state word (`copy`/`stated`/`fallback`/`gone`/`never`) — the app NEVER
+           invents a translation (ADR 0025's class). ZERO request happens at a click:
+           the names are STAMPED COPIES this DB owns; only `sync --stage names` ever asks,
+           in 50-id batches, ONCE PER RECORD EVER. -->
+      <button class="tab" id="tab-settings" data-tab="settings" type="button">Settings</button>
       <!-- v0.12.0 (ADR 0025): the NINTH nameplate tab. Its rows are reached by
            CLICKING a recipe row's name in the tab above - the name cell is a button
            carrying that row's spell id - and by typing an id here. ONE door answers
@@ -282,6 +300,33 @@
         <tbody></tbody>
       </table>
       <div class="note" id="profit-note"></div>
+    </section>
+
+    <!-- v0.29.0 (ADR 0044): THE SETTINGS tab — TWO local facts, ZERO stored upstream
+         facts moved. `ui-language` maps to the door's OWN argv (`lang get` / `lang set
+         de`), so a click and a `cargo run -- lang set de` line are ONE code path
+         (ADR 0014); the setting rides a meta key in THIS DB (persisted across runs and
+         machines of the same file, and read by EVERY painter at paint time — the app
+         NEVER guesses: an UNSET language answers `null` + `stated false` and the english
+         words ride, said so). The note counts the German-name census BY NAME (ADR 0039's
+         counter class re-rid): how many rows carry a STAMPED copy, how many are CHECKED
+         GONE (the corpus answered `missingIds` — one ask per crawl, never one per run),
+         how many were NEVER asked, how many hold the user's own stated override
+         (`translate set ID "…"` riding OVER the copy, merge-last ADR 0035's law) — and
+         WHICH host owns the fetch (`sync --stage names`, 50-id batches, ONCE PER RECORD
+         EVER: the ask's own "do not overwhelm the API" half, answered by construction and
+         visible in the counts). -->
+    <section class="card wide tab-off" id="settings-card" data-tab="settings">
+      <h2 id="settings-head">Settings — the app's words and the item names' language</h2>
+      <div class="fields" id="settings-fields">
+        <select class="field" id="ui-language">
+          <option value="en">English</option>
+          <option value="de">Deutsch (German)</option>
+        </select>
+        <button class="act" id="btn-settings-read" type="button">Read the setting</button>
+        <button class="act" id="btn-settings-apply" type="button">Apply the language</button>
+      </div>
+      <div class="note" id="settings-note"></div>
     </section>
 
     <section class="card tab-off" id="sync-card" data-tab="sync">
