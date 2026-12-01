@@ -1778,12 +1778,26 @@ pub fn cmd_live_search(inv: &Invocation) -> AppResult<String> {
 /// The whole verb tail as ONE query: `live-search Worn Shortsword` asks the API for
 /// "Worn Shortsword", not for two flags. Flag-shaped words stay words here.
 pub fn join_tail(words: Vec<String>) -> String {
+    // v0.22.0 (ADR 0037, fix(cli)): the TAIL joins ONCE per word. The v0.7.0 shape
+    // appended the word TWICE (space-joined line, then a bare append) — never measured
+    // until this door echoed its OWN job word: `craft-profit First Aid` (UNQUOTED) answered
+    // `{"job": "First AidAid"}` on a seeded probe DB (measured), and the SAME latent shape
+    // sent `live-search First Aid --fixture <DEAD 9>` as `?q=First%20AidAid` on the wire
+    // (dead port, ZERO real host) — ADR 0009's "whole verb tail as ONE query" claim was
+    // half-true for multi-word tails. The fix takes the row (one append per word, space
+    // BETWEEN words); after it the SAME asks answer `{"job": "First Aid"}` and `?q=First%20Aid`
+    // (measured after this commit), and single-word tails moved ZERO bytes (one word rides
+    // as itself, BOTH join paths agree — the pairs/maps the earlier eras measured stay valid).
     let mut out: String = "".to_string();
+    let mut first: bool = true;
     for one in words {
-        if out != "" {
-            out = format!("{} {}", out, one);
-        }
-        out = format!("{}{}", out, one);
+        out = match first {
+            true => {
+                first = false;
+                one.clone()
+            },
+            false => format!("{} {}", out.clone(), one.clone()),
+        };
     }
     return out;
 }
