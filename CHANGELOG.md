@@ -96,7 +96,64 @@ lines** (said so; ZERO new ERROR); **ladder row OWED HERE and MEASURED: the v0.2
 tags at record time 78 ls-remote lines · 39 tags · ZERO moved (`v0.23.0^{}` → `ab3f042` PUT — the fold push
 moved `main` ONLY, `v0.22.0^{}` → `9151565` · `v0.21.0^{}` → `1b70829` · older PUT). Chain: `622f942` feat(db,cli)
 (the fee math + the fee DATA) · `c6bf1e5` feat(ui) (the fee COLUMN + the net headers) · `7ef9163` chore (banner)
-· this record + tag `v0.24.0`.
+· this record + tag `v0.24.0`. · **FOLDED post-tag on the PUSHED tree at `57df232`** (the era's OWN chain+tag run reads
+**`46567551362` SUCCESS** — CI **#68**, 2026-12-01 **03:18:30Z**, **8 m 11 s**, head `57df232` = this record = the tag's
+target (verified through the remote's OWN `^{}` line: tag-obj `1a8ae8ad…` 4 575 B payload → `57df232`, payload NEVER
+edited after the chain+tag push), ONE run id at that head, NO CANCELLED sibling (read off GitHub's OWN Actions page;
+per-job closes need an `actions:read` scope the CLI token lacks — said so); **the fold WAITED until the run CLOSED
+before pushing** — the observed ordering rule, never push while one flies). The era's audit drivers were LOST when the
+session restarted — **REBUILT this session** (mirror = replay of the LANDED block, map = CRAFT TEN + PIN FOUR + through-
+rides + a crawl B born WITHOUT the recipes stage, pair = user-COPY doors NEW vs a REBUILT v0.23.0 frame @ TAGGED `ab3f042`
+with its OWN build green naming ZERO; **every binary call carries an EXPLICIT `WGT_DB`** — the INVOCATION lesson kept
+BY the rebuild) — and honest where the rebuild stumbled: rebuilding the frame needed ONE probe of `craft-profit Blacksmithing
+--limit 3` that ran WITHOUT the override and OPENED the ORIGINAL — harm ZERO (the door is all-SELECT), the file verified
+UNCHANGED in the SAME breath (44 023 808 B + mtime-ns `1 795 566 381 543 858 680`), the THIRD instance of this lesson
+in the era's span, **RECORDED again, never swallowed**; the rebuild driver's FIRST mirror pass ALSO stumbled — quoted
+`add-item` args broke under naive `split()`, the manual row 900000000 never got born, `item 900000000 --cached` answered
+4 — recorded honestly, FIXED by running steps through bash (the committed block's own quoting), the SECOND pass green).
+Post-tag witnesses on the PUSHED tree (local `rev-parse HEAD` == remote `refs/heads/main`; fresh ports 10141 mirror ·
+10142/10143 map crawls · 10144 pair — the real host saw NOTHING, the user's file read via copies only): mirror of the
+LANDED 59-step block **60 commands rc `0`, ZERO NONZERO** (pin steps rc `0` at 39 / 10 / 13 066 / 6 / 6 B, the TWO craft
+steps rc `0` WITH the grown shape, ZERO access-log bytes across the LOCAL windows), fixture tallies PUT at **51 GETs /
+17 `/data/` recipe-file GETs** with the category census PUT **18/5/8/3/17** (the rebuilt driver counts the categories
+cleanly — the earlier driver's WORD-vs-PATH 9/2 artifact class stays recorded AT its own eras, said so); map: crawl A
+60 steps 51 GETs + crawl B born WITHOUT the recipes stage 57 steps **34 GETs — 51 − 34 = 17 = the recipe files EXACTLY,
+the locality arithmetic visible**; **CRAFT TEN rc totals PUT `0`×6 · `2`×2 · `4`×2** (`Blacksmithing --limit 3` rc `0`
+250 B md5 `96ba9925` `matching 2 / profitable 0 / cost_incomplete 2` — the EMPTY-ranked fixture windows answer the SAME
+bytes across seeds in THIS window class, md5 match with the pre-tag window said so honestly · `Enchanting` rc `0` 247 B
+`2900bbcf` `no_crafted_item 2` · `First Aid` UNQUOTED rc `0` 246 B `a80e9b60` `matching 1` — join semantics UNMOVED, the
+shape grew · bare rc `2` at 71 B PUT · `Nope` rc `4` at 104 B PUT — **the fee CANNOT launder a refusal** (ADR 0032's
+word re-rode) · `--limit 0`/`-1` BYTE-IDENTICAL at 250 B (bounds STILL launder NOTHING, re-confirmed WITH the fee) ·
+`--pinned` through-ride BYTE-EQUAL `96ba9925` · the EMPTY-table ask rc `4` 103 B · `--bogus` rc `2` 49 B naming the
+typo) + **PIN FOUR all rc `0`** (`pin list` 6 B md5 `2e208c00` · `pin add 132` 35 B md5 `b3c7085c` this window ·
+`recipes --pinned` 1 249 B md5 `9869cba0` this window · `pin drop 132` 6 B `2e208c00`) + through-rides BYTE-EQUAL at
+4 399 / 188 / 1 454 / 1 129 / 2 127 / 497 B (bytes ride each window's OWN seed, the IDENTITY is the claim); the FULL
+77-door map + 29-base pair stay cited from the PRE-tag windows (10111/10112/10114 — the record commit moved ZERO code
+line, so the binaries answer the SAME, said so both ways); **pinned pair (user COPY, NEW vs REBUILT v0.23.0 frame):
+12/13 EQUAL — the ONE DELTA EXACTLY at the fee's door**: `craft-profit Blacksmithing --limit 3` NEW rc `0` 1 393 B md5
+`05a20c48` answering `matching 250 / profitable 44` WITH fee fields vs the frame rc `0` 1 250 B md5 `0e6d04e7` answering
+RAW `profitable 52` — the era's OWN BEFORE/AFTER witness **ON REAL DATA** (and the frame's src answers ZERO `fee_killed`
+keys — the shape absent BEFORE, present AFTER, named); bare `craft-profit` rc `2` at 71 B BOTH and `craft-profit Nope`
+rc `4` at 104 B BOTH (the fee never touches a refusal); the PIN half EQUAL on the copy (`pin list` `[]` 3 B rc `0` BOTH
+· `pin add 132` rc `4` 109 B BOTH — spell 132 is NOT in the user's recipe table, the row-guard refusal honest on BOTH
+binaries · `recipes --pinned` rc `4` 104 B BOTH — pinned set STILL EMPTY today · `item 25 --cached` / `search sword` /
+`search sword --where description` / `stats --limit 3` / `status` / `recipe 132` / `recipes --profession Cooking` md5-
+EQUAL both sides); ORIGINAL verified UNCHANGED (44 023 808 B + mtime-ns `1 795 566 381 543 858 680`, IDENTICAL to the
+v0.20.0–v0.23.0 windows — the user touched NOTHING since, a fact from the measurement). Pushed-tree greps PUT: README
+line 8 = 70 807 B md5 `5659e1bc` front `**v0.24.0` beside a ladder whose top row carries `v0.24.0` — the paragraph and
+its table AGREE (ADR 0036's class kept closed the FIFTH time; paragraph counts grown v0.24.0 `1` + the demoted chain v0.23.0
+`4` / v0.22.0 `5` / v0.21.0 `2` / v0.20.0 `8` / v0.19.0 `5` / v0.18.0 `3`, older chain text VERBATIM); CI parse **59
+step-lines + plant one** PUT (62 raw `cargo run --` file-wide — ZERO ci.yml line moved by the fold); UI grep `node --check`
+PARSE-OK · 8 nameplate buttons · 17 `data-tab=` attrs · index 397 / app.js 1 706 / app.css 519 · `fee_killed` 0/1/0
+(GREP line-count — the whole note lives on ONE line, said so) · `col-fee` 2/1/1 · `skillchip` 0/6/4 · `show_tab` 2/7/2
+PUT word-for-word — the DOM NEVER WITNESSED (the launch-audit rule); clippy **0 errors / 870 PUT** across the docs fold
+(the SET NOT moving IS the fold's ZERO-code claim — the era's own MOVE 869 → 870 happened at the code commits, said
+so); **remote tags 80 ls-remote lines · 40 tags · ZERO moved** (`v0.24.0^{}` → `57df232` = the tag's target · `v0.23.0^{}`
+→ `ab3f042` · `v0.22.0^{}` → `9151565` · older anchors PUT). The fold's diff is **docs ONLY** — FIVE files (CHANGELOG,
+README, DEVLOG, DEVELOPMENT, ADR 0039's OWN appendix): ZERO Rust, ZERO UI, ZERO ci.yml, ZERO schema, ZERO SQL const,
+ZERO money line (`cargo build` rc `0` naming ZERO — the hard-link line being the FS-artifact class). The annotated tag
+`v0.24.0` stays PUT on `57df232`, payload never edited; **the fold's OWN push starts the run the NEXT era measures**
+(ADR 0011's ladder) — never chased here.
 
 ## v0.23.0 — the PROFIT rows SHOW the recipe's OWN skill beside the name (the door ALREADY answered it — a DISPLAY era, ZERO Rust)
 

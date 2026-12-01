@@ -91,3 +91,38 @@
   shape, NEVER a number; the smoke block stayed PUT at 59 step-lines + plant one.
 - **ADR 0023 / 0006 RIDDEN:** the sell side is the SAME live twin + stamps; the fee NEVER touches
   which rows are computable (the TWO NULLs' counters moved ZERO key).
+
+**FOLDED at v0.24.0 (this era's OWN fold, post-tag on the PUSHED tree at `57df232`):** the era's OWN chain+tag run
+measured **`46567551362` SUCCESS — CI #68**, 2026-12-01T03:18:30Z, **8 m 11 s** — ONE run id at head `57df232` = the
+record = the tag's target (remote `v0.24.0^{}` → `57df232`, tag-obj `1a8ae8ad…` 4 575 B payload NEVER edited), NO
+CANCELLED sibling (GitHub's OWN Actions page; per-job closes need an `actions:read` scope the CLI token lacks — said
+so); the fold WAITED until the run CLOSED (the ordering rule). The era's audit drivers were LOST when the session
+restarted — **REBUILT this session**, keeping the INVOCATION lesson BY CONSTRUCTION (explicit `WGT_DB` every call);
+TWO rebuild stumbles RECORDED honestly, never laundered into the tree's claims: (a) the BEFORE-frame rebuild probe ran
+`craft-profit` WITHOUT the override and OPENED the ORIGINAL — harm ZERO (all-SELECT door), verified UNCHANGED in the
+SAME breath (the lesson's THIRD instance in this span, recorded again); (b) the rebuilt driver's first mirror pass broke
+`add-item`'s quoting under naive `split()` — a DRIVER artifact class, fixed by bash-replay like the committed block,
+second pass fully green. Fresh post-tag witnesses (ports 10141 mirror / 10142+10143 map / 10144 pair vs a REBUILT worktree
+@ TAGGED `ab3f042`): mirror of the LANDED 59-step block **60 rc `0` ZERO NONZERO**, tallies PUT **51 GETs / 17 recipe
+GETs**, category census PUT 18/5/8/3/17; map (rebuilt families): crawl B WITHOUT the recipes stage answers **34 GETs =
+51 − 17 exactly** (the locality arithmetic visible), **CRAFT TEN rc totals PUT `0`×6 · `2`×2 · `4`×2** with the SHAPE
+grown ONLY where the fee rides (`Blacksmithing --limit 3` 250 B `96ba9925` · `Enchanting` 247 B `2900bbcf` · `First Aid`
+246 B `a80e9b60` — empty-ranked windows, seed-stable bytes said so), `--limit 0`/`-1` BYTE-IDENTICAL at 250 B (bounds
+STILL launder NOTHING, re-confirmed WITH the fee), `Nope` rc `4` 103 B PUT (**the fee CANNOT launder a refusal**),
+`--bogus` rc `2` 49 B, PIN FOUR rc `0`×4, through-rides BYTE-EQUAL 4 399 / 188 / 1 454 / 1 129 / 2 127 / 497 B (bytes
+ride the window — identity the claim; the FULL 77-door map + 29-base pair cited from the PRE-tag windows — the record
+moved ZERO code line, said so both ways); **pinned pair 12/13 EQUAL — the ONE DELTA EXACTLY at the fee's door**: `craft-profit
+Blacksmithing --limit 3` NEW rc `0` 1 393 B md5 `05a20c48` answering `profitable 44` WITH fee fields vs the frame rc `0`
+1 250 B md5 `0e6d04e7` answering RAW `profitable 52` — the era's OWN BEFORE/AFTER witness ON REAL DATA, the frame's src
+answering ZERO `fee_killed` keys (shape absent BEFORE, present AFTER, named); bare rc `2` 71 B BOTH + `Nope` rc `4` 104
+B BOTH (the fee never touches a refusal); PIN half EQUAL on the COPY (`pin add 132` rc `4` 109 B BOTH — spell 132 NOT
+in the user's recipe table, the row-guard refusal honest both sides, said so), ORIGINAL UNCHANGED (44 023 808 B + mtime-ns,
+IDENTICAL to the v0.20.0–v0.23.0 windows). Pushed-tree greps PUT (README line 8 70 807 B md5 `5659e1bc` front `**v0.24.0`
+beside a ladder top row `v0.24.0` — ADR 0036's class kept closed the FIFTH time; CI 59+1 PUT, 62 raw, ZERO line moved;
+UI PARSE-OK · 8/17 · 397/1 706/519 · `fee_killed` 0/1/0 GREP line-count said so · `col-fee` 2/1/1 · `skillchip` 0/6/4 PUT
+· `show_tab` 2/7/2 PUT word-for-word, DOM NEVER WITNESSED); clippy **0 errors / 870 PUT** across the fold (the SET not
+moving IS the fold's ZERO-code claim); **remote tags 80 ls-remote lines · 40 tags · ZERO moved** (`v0.24.0^{}` → `57df232`
+· `v0.23.0^{}` → `ab3f042` · older PUT). The fold's diff is **docs ONLY** — FIVE files (CHANGELOG, README, DEVLOG, DEVELOPMENT,
+this ADR's OWN appendix; ZERO Rust/UI/CI/schema/SQL/money). The tag stays PUT on `57df232`, payload never edited; the
+fold's OWN push starts the run the NEXT era measures (ADR 0011's ladder), never chased here — and the fee law this era
+shipped (NET profit, `fee_killed` named, floor's ±1c class) is what EVERY NEXT profit question must ride, never re-litigated.
