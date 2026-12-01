@@ -61,7 +61,40 @@ the era's OWN chain+tag run lands POST-TAG in the fold (ADR 0011, never chased h
 push starts the run the NEXT era measures; remote tags at record time **83 ls-remote lines · 41 tags · ZERO
 moved** (`v0.25.0^{}` → `9392fff` PUT — the fold push moved `main` ONLY; the fold's push then rode, measured
 CLOSED above; older anchors PUT). ZERO new code DEFECTS (the era moved ZERO code — the audits' claim is the
-IDENTITY itself). Chain: `40bba7a` docs(readme) (the front) · this record + tag `v0.26.0`.
+IDENTITY itself). Chain: `40bba7a` docs(readme) (the front) · this record + tag `v0.26.0`. · **FOLDED post-tag on the PUSHED tree at `6b2ccab`** (the era's OWN chain+tag run reads
+**`46689185527` SUCCESS** — CI **#72**, 2026-12-01 **16:16:35Z**, **11 m 34 s** — ONE run id watched INPROGRESS→CLOSED
+on the SAME id (no CANCELLED sibling), head `6b2ccab` = this record = the tag's target (verified through the remote's OWN
+`^{}` line: tag-obj `731714919c…` 4 296 B payload → `6b2ccab`, payload NEVER edited); **the fold WAITED until the run
+CLOSED before pushing** — the ordering rule, never push while one flies; the fold's OWN push starts the run v0.27.0
+measures, never chased here). Post-tag witnesses on the PUSHED tree (FRESH ports 10181 mirror · 10182 map with the
+recipes-less B crawl 10183 · 10184 pair vs a REBUILT worktree @ TAGGED `9392fff` (v0.25.0 frame, its OWN build green
+naming ZERO); fresh processes/DBs; ZERO real-host; the user's file read read-ONLY via a COPY with EXPLICIT `WGT_DB` —
+the INVOCATION lesson kept CLEAN, ZERO slips this era): mirror of the LANDED 61-step block **62 commands rc `0`, ZERO
+NONZERO**, fixture tallies PUT **51 GETs / 17 `/data/` recipe-file GETs ZERO ADDED**, category census PUT 18/5/8/3/17
+total PUT; map **CRAFT FOURTEEN rc totals PUT `0`×9 · `2`×3 · `4`×2 WORD-FOR-WORD** from the v0.25.0 era (every face
+PUT: `--all` 240 B `ecdd7ec0` · `--all --icons` BYTE-EQUAL at 240 B · `--icons` 247 B `2900bbcf` · conflict rc `2` 112
+B · bare rc `2` 101 B · `--bogus` 49 B — the driver's OWN label prints the old family caption — driver-artifact class
+said so, the TALLY answers 14) + **PIN FOUR rc `0`×4 PUT** + through-rides BYTE-EQUAL at 4 399 / 188 / 1 543 / 1 129 /
+2 127 / 764 B (bytes ride each window's OWN seed — the IDENTITY and the rc totals are the claim, said so both ways);
+crawl B born WITHOUT the recipes stage: **34 GETs = 51 − 17 exactly** (the locality arithmetic — UNMOVED by a docs era,
+visible again); pinned pair on the user COPY vs the TAGGED v0.25.0 frame: **14/14 EQUAL — ZERO DELTas** (BOTH binaries
+answer the SAME md5s — `Blacksmithing --limit 3` 1 627 B `51379894` BOTH, `--all --icons --limit 1` 4 167 B `290ebae5`
+BOTH, bare rc `2` 101 B BOTH, `Nope` rc `4` 104 B BOTH — the docs era's ZERO-delta proof AT the era's OWN door family,
+the v0.21.0 class re-rode: a DELTA would MEAN the splice touched a door, it did not, the diff is README.md ONLY); user
+ORIGINAL verified UNCHANGED (44 023 808 B + mtime-ns `1 795 566 381 543 858 680`, IDENTICAL since v0.20.0 — the user
+touched NOTHING). Pushed-tree greps PUT: README 11 161 B / 129 lines md5 `d0d933ff` — front `**v0.26.0` ONCE beside a
+ladder whose top row is `v0.25.0` (paragraph and table AGREE), **24 rows / 24 DISTINCT versions / longest 280 B** — the
+CLEAN front measured ON the remote; CI parse **61 step-lines + plant one** PUT (64 raw `cargo run --` file-wide — ZERO
+ci.yml line touched by the era); UI grep `node --check` PARSE-OK · 405 / 1 728 / 520 · 8 nameplates · 17 `data-tab=`
+PUT — the DOM NEVER WITNESSED (the launch-audit rule); banner PUT `0.25.0` (docs era, v0.21.0's precedent kept); clippy
+**0 errors / 882 PUT** across the fold — the SET not moving IS the era's and the fold's ZERO-code claim (honest contrast
+kept: v0.25.0 MOVED it 870 → 882 with ~85 grown Rust lines; this era grew ZERO); **remote tags 84 ls-remote lines · 42
+tags · ZERO moved** (`v0.26.0^{}` → `6b2ccab` PUT on the record · `v0.25.0^{}` → `9392fff` · `v0.24.0^{}` → `57df232` ·
+older anchors PUT — the fold push moved `main` ONLY). The fold's diff is **docs ONLY — FOUR files** (CHANGELOG, DEVLOG,
+DEVELOPMENT, ADR 0041's OWN appendix; **README UNMOVED at the fold — said so: the CLEAN front keeps its shape, fold
+numbers belong to the RECORD docs, a fold sentence in the front would re-fatten the very thing the ask cleaned**):
+ZERO Rust, ZERO UI, ZERO ci.yml, ZERO schema, ZERO money line (`cargo build` rc 0 naming ZERO). The annotated
+tag `v0.26.0` stays PUT on `6b2ccab`, payload never edited.
 
 ## v0.25.0 — the PROFIT feature ships its THREE DEFERRED items: `--all` ranks across the EIGHT jobs through the SAME filter law, `--icons` READS the DB's OWN icon bytes (ZERO GETs added), and the profit tab PINS its shown rows through the ONE generalized pin machinery
 
