@@ -246,3 +246,8 @@ learned-from UNASKED since its era, while the LIST door grew the ask. The era's 
 card's already-stated shape, not a second one: the tab column reads THROUGH this door's OWN machinery (ADR 0014),
 so a row's learned answer CANNOT disagree between the two surfaces (reject list at ADR 0033: a second door
 `learned SPELL_ID` would be ADR 0021's door-drift species on the SAME rows).
+
+**RIDDEN AT v0.23.0 ([ADR 0038](./0038-a-ranked-list-grows-its-own-look-by-riding-a-field-the-door-already-answers-the-skill-chip-is-beside-the-name-per-job-and-not-money.md)):** the profit rows still open THIS window — the chip
+landed INSIDE the name cell WITHOUT touching the opener (app.js `openrecipe` occurrences PUT 4, the delegated handler
+PUT, `skill_required` occurrences in db.rs PUT), and the card's OWN `skill N` chip is the SAME machinery the profit
+row's chip rode (the `#recipe-card .skillchip` size rule PUT) — ONE answer, THREE painters, ZERO copies.

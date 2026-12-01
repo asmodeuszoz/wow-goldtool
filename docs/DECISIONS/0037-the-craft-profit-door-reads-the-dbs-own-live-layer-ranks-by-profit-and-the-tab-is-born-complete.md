@@ -225,3 +225,11 @@ the fold's OWN push starts the run the NEXT era measures (ADR 0011's ladder), ne
 keeps the CRAFT-profit class open FORWARD: the profit door answers per job, the rank rides the stamps, and the NEXT era
 grows what this era DEFERRED and SAID SO (cross-job ranking, `--icons` on the profit rows, pinning profitable rows from
 the profit tab — every one measured against this ADR's table before it lands).
+
+**GROWN AT v0.23.0 ([ADR 0038](./0038-a-ranked-list-grows-its-own-look-by-riding-a-field-the-door-already-answers-the-skill-chip-is-beside-the-name-per-job-and-not-money.md)):** the profit door ALREADY ANSWERED `skill_required` in
+every ranked row from its birth — v0.23.0 PAINTS it (a DISPLAY era: ONE file, ZERO Rust, ZERO new answer; measured
+on a fresh byte-COPY before the commit landed: `craft-profit Blacksmithing --limit 3` rows carry skill 300 — Sageblade
+4 338 028 c · Lionheart Helm 1 457 122 c · Masterwork Stormhammer 471 188 c, and the job's SIX `skipped` counters ADD
+UP 36+4+35+122+1 = 198, 52 + 198 = 250 = `matching`, honest sums on REAL data). The door's answer shape moved ZERO
+byte (the pair window re-answers the craft asks EQUAL both sides against the TAGGED v0.22.0 frame), and the tab's
+PERMANENT truth rode PUT beside the new chip.

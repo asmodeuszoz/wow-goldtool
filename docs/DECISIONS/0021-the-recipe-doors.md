@@ -270,3 +270,9 @@ BY KEY beside the plain `acquisition` word the door already answers UNASKED (ven
 multiple 43 + unresearched 82 = exactly the 804 schematic rows): BESIDE, never instead (ADR 0021's own side-by-side
 rule) — and the door's FOUR learned answer fields ride serde's skip so the UNASKED answer keeps its bytes PUT
 (pair-proven fresh: 28/28 BYTE-IDENTICAL + 13/13 md5-equal vs the pinned v0.17.0 tree).
+
+**GROWN AT v0.23.0 ([ADR 0038](./0038-a-ranked-list-grows-its-own-look-by-riding-a-field-the-door-already-answers-the-skill-chip-is-beside-the-name-per-job-and-not-money.md)):** the fetched carrier's skill word (`required_skill_value`
+→ the table's `skill_required`) now has a THIRD painter: the CRAFT-profit row shows `skill N` BESIDE the name (the
+Recipes tab column + the card window rode since v0.10.0/v0.12.0). The per-job reading is the carrier's own law,
+restated by the ask: skill rides the recipe's OWN profession scale (measured: Blacksmithing 300 · Tailoring 290),
+and 0 of 1 240 rows answer a NULL skill TODAY — a measurement, not a law, the column is NULLable, the guard rides.

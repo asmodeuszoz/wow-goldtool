@@ -391,7 +391,12 @@ one ask and rot the moment the twin refreshes. The answer keeps SIX `skipped` co
 `no_crafted_item` / `crafted_no_auction` vs `crafted_not_fetched` — the TWO NULLs ride the stamps apart, ADR 0006 —
 `sell_below_cost` / `sell_equal_cost` — "less than" refuses equality) so an empty job table is a TRUTH, never a silent
 zero (measured on the user's OWN file 2026-11-30: 356 profitable of 1 240 · 519 lose · 2 equal · 133 name no crafted
-item · 94 incomplete cost · 136 crafted without a live price).
+item · 94 incomplete cost · 136 crafted without a live price). v0.23.0 DISPLAYS one of the door's OWN fields, it stores nothing:
+`ProfitRow` has carried `skill_required` since the door's birth (the fetched recipe table's column, ADR 0021's carrier —
+measured on a fresh byte-COPY 2026-12-01: ranked rows answer `skill 300` beside every name, and 0 of 1 240 rows
+answer a NULL skill TODAY — a measurement, not a law, the column is NULLable and the guard rides), and the chip word
+`skill N` rides the frame's OWN `chip_word`+`.skillchip` machinery at a THIRD site (app.css PUT, ZERO new rule) —
+a skill number is NEITHER money NOR a copper count, so it rides NEITHER money machinery (ADR 0015/0032 UNMOVED).
 
 
 Targeted detail runs (v0.5.0) keep the same rules and add two readers: `item ID --cached`

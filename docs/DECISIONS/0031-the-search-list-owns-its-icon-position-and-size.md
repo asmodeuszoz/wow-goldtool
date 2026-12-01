@@ -143,3 +143,9 @@ rule, `#recipe-hits tr td, #pinned-hits tr td, #profit-hits tr td` and the hover
 button.openrecipe` joins the ONE click shape) — ZERO copied rules; the profit rows' money cells ride the frame's OWN
 `money_cell` machinery (money where EVERY copper has its words, exact copper in the hover — ADR 0015/0023's contract
 kept for the THIRD money surface, ZERO money rule moved).
+
+**RIDDEN AT v0.23.0 ([ADR 0038](./0038-a-ranked-list-grows-its-own-look-by-riding-a-field-the-door-already-answers-the-skill-chip-is-beside-the-name-per-job-and-not-money.md)):** the THIRD table's chip rides the ONE look machinery
+without moving it: `chip_word("skill N","skillchip")` + the NULL guard are the Recipes tab's OWN lines reused
+byte-for-byte at a THIRD call site, app.css PUT at 519 lines, `.skillchip` rules PUT 4 — ADR 0031's rule kept: a
+list row owns its look in ONE place, and growing a display NEVER copies a rule (the profit table also keeps its
+FIVE columns — the chip rides the name cell the row already owns, per the ask's own words).

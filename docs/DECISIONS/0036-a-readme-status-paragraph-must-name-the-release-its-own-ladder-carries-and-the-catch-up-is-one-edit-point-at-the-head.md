@@ -175,3 +175,9 @@ RECORD commit the same breath the ladder table grew (front `v0.21.0` demoted int
 CRAFT-profit frame census grown EIGHT nameplates / NINE sections / 17 attrs re-measured by grep off the shipped tree in
 the SAME commit that moved the DOM), and every older chain entry rode WORD-FOR-WORD (the v0.20.0 PIN era's entry and its
 measured 28/28 pair numbers, its fold verdict — PUT: history never moves, numbers ride the window they rode).
+
+**RIDDEN AT v0.23.0 ([ADR 0038](./0038-a-ranked-list-grows-its-own-look-by-riding-a-field-the-door-already-answers-the-skill-chip-is-beside-the-name-per-job-and-not-money.md)):** the rule kept itself closed the THIRD time: the record
+commit grew the Status FRONT (front `v0.23.0` — a DISPLAY era still names the release the ladder carries) and
+demoted the whole v0.22.0 front WORD-FOR-WORD into the `Before it` chain, ONE edit point at the head; the frame
+census grew in the SAME commit that moved the DOM-adjacent painter (app.js 1 688 → 1 701, `skillchip` 4 → 6,
+index.html PUT — the census numbers ride the window, not the guess).

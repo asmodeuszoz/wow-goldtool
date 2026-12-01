@@ -6,6 +6,64 @@ All notable changes to **WoW Goldtool** are documented here, following
 sections. The full narrative of *why* each change was made lives in
 [docs/DEVLOG.md](./docs/DEVLOG.md); each entry below points at the matching log entry and git tag.
 
+## v0.23.0 — the PROFIT rows SHOW the recipe's OWN skill beside the name (the door ALREADY answered it — a DISPLAY era, ZERO Rust)
+
+The user's fifteenth ask (verbatim, typos kept): "on the ranked by profit list, also show the tailoring
+skill needed next to the recipe name". Read PER JOB, as the fetched set states it (ADR 0021: ONE carrier
+states job + skill on the recipe's OWN profession scale): a Blacksmithing row shows Blacksmithing skill,
+a Tailoring row Tailoring's — the ask's word "tailoring" names the EXAMPLE job, not a global scale. The
+door ALREADY answers the field — `ProfitRow.skill_required` has ridden since v0.22.0's birth, measured on
+a fresh byte-copy of the user's OWN file BEFORE the commit landed: `craft-profit Blacksmithing --limit 3`
+rows carry `"skill_required": 300` (Plans: Sageblade 4 338 028 c = 433 g · Plans: Lionheart Helm 1 457 122 c ·
+Plans: Masterwork Stormhammer 471 188 c) — so the era ships a DISPLAY and NOTHING else: ZERO Rust, ZERO DOM,
+ZERO CSS rule, ZERO ci.yml, ZERO schema, ZERO new answer, ZERO request. ADR 0038 keeps the decision (placement
+= the ask's OWN words beside the name, the frame's OWN `chip_word`+`.skillchip` machinery at a THIRD site,
+the NULL guard honest — 0 of 1 240 rows NULL TODAY, a measurement not a law — and a skill is NOT money, so
+it rides NEITHER money machinery), the census (today: 0 NULL of 1 240; profitable rows span skills 1–300,
+58 distinct among 356) and the SEVEN rejected alternatives with measures: [ADR 0038](./DECISIONS/0038-a-ranked-list-grows-its-own-look-by-riding-a-field-the-door-already-answers-the-skill-chip-is-beside-the-name-per-job-and-not-money.md).
+
+Changed
+
+- **THE PROFIT rows gain the skill chip BESIDE the name** (`feat(ui) 0eede79`, ONE file, app.js 14 ins / 1 del,
+  1 688 → 1 701 lines): inside the name cell, right after the opener button (the profit table has FIVE columns
+  and gets NO sixth — a new `col-skill` th would restripe a header the tab already owns, the ask's OWN words
+  said "next to the recipe name"); the SAME guard and the SAME `chip_word("skill N", "skillchip")` shape the
+  Recipes tab's painter uses byte-for-byte, the SAME `.skillchip` CSS class — app.css PUT 519 lines, ZERO new
+  rule (ADR 0031's rule kept for a THIRD table); the money cells moved NOT one byte (a skill number is NEITHER
+  money NOR a copper count — ADR 0015/0032 UNMOVED).
+- **Banner `0.22.0 → 0.23.0`** (`chore d6fe0e0`, `Cargo.lock`'s OWN line SAME commit — a FEATURE era moves it:
+  the ranking tab NOW SHOWS what the ask asked for; measured consequence: `USER_AGENT` rides `CARGO_PKG_VERSION`
+  — `strings -a` reads `wow-goldtool 0.23.0; data source: thewowdb.com` against `0.22.0;` on the v0.22.0 tree,
+  ZERO requests touched by the era).
+
+Measured (this era's own witnesses — fresh ports 10091 mirror / 10094 map DEAD 10095 / 10096 pair DEAD 10097 +
+a fresh user-COPY probe, fresh processes/DBs, ZERO real-host, the user's ORIGINAL read read-only and never opened
+by an audit binary — ONE census slip recorded honestly inside ADR 0038, the lesson kept FORWARD): mirror of the
+LANDED 59-step block **60 rc `0`, ZERO NONZERO** — the era moved ZERO ci.yml line and the SAME block re-confirmed
+green; tallies PUT **51 GETs / 17 recipe-file GETs ZERO ADDED** (LOCAL display spent NOTHING; census-category
+artifact 9/2 said so again, prose PUT 18/5/8/3/17 total PUT); exit map PUT **77 doors `0`×47 · `2`×11 · `4`×19**
+(CRAFT TEN PUT at `0`×6 · `2`×2 · `4`×2, PIN 26 PUT, base 41 PUT — the door moved ZERO byte: a DISPLAY era's map
+answers the PRETAG totals word-for-word), through-rides BYTE-EQUAL at 4 392 / 188 / 1 533 / 1 103 / 2 119 / 763 B
+(this window's OWN seed — the sizes differ from the v0.22.0 window's, bytes ride each window, the IDENTITY and the
+rc totals are the claim); pinned pair vs a REBUILT v0.22.0 frame @ TAGGED `9151565` (banner `0.22.0`, own build
+green naming ZERO): **29/29 BYTE-IDENTICAL + PAIR doors 7/7 EQUAL — the THREE craft asks NOW EQUAL both sides**
+(`Blacksmithing --limit 3` rc `0` 233 B md5 `ffa20ef0` both, bare rc `2` both, `Nope` rc `4` both — v0.22.0's tag
+ALREADY carries the door, so this era's CLI BEFORE witness says ZERO deltas and the chip's claim rides ONLY the
+UI grep) + user-copy 13/13 md5-equal, ORIGINAL UNCHANGED (44 023 808 B + mtime-ns IDENTICAL to the v0.20.0–v0.22.0
+windows — the user touched NOTHING since); the DISPLAY's own door witness on a fresh byte-COPY: `craft-profit Blacksmithing
+--limit 3` rc `0` `matching 250 / profitable 52 / shown 3` + `skipped` 36+4+35+122+1 = 198, 52 + 198 = 250 ADD-UP
+honest, rows carrying `skill_required` 300/300/300 with money words `433g 80s 28c` / `145g 71s 22c` / `47g 11s 88c`;
+UI grep parse/grep ONLY (`node --check` PARSE-OK, the DOM NEVER WITNESSED): app.js 1 688 → 1 701, `skillchip`
+4 → 6, `chip_word("skill ` 2 → 3, index.html PUT 392 · app.css PUT 519; **clippy 0 errors / 869 advice PUT** —
+the SET NOT moving IS the era's ZERO-Rust claim (`git diff` pre-record moved ONLY `ui/app.js` + the two manifest
+files); banner MOVED (lock SAME commit); **ladder row OWED HERE and MEASURED: the v0.22.0 FOLD push's own run reads
+`46553759822` SUCCESS — CI #65**, 2026-12-01 01:29:40Z, **7 m 52 s**, head `9b8d000` = that fold commit on `refs/heads/main`,
+ONE run id, no CANCELLED sibling (GitHub's OWN Actions page; per-job closes need an `actions:read` scope the token lacks
+— said so); the era's OWN chain+tag run lands POST-TAG in the fold (ADR 0011's ladder, never chased here) and the fold's
+OWN push starts the run the NEXT era measures; remote tags at record time 76 lines · 38 tags · ZERO moved (`v0.22.0^{}`
+→ `9151565` — the fold push moved `main` ONLY). Chain: `0eede79` feat(ui) · `d6fe0e0` chore (banner) · this record +
+tag `v0.23.0`.
+
 ## v0.22.0 — THE CRAFT-PROFIT tab is born: `craft-profit NAME` READS the recipe table + the DB's OWN live price layer (ZERO requests at the door — ADR 0017's price stage owns the PULL, once per copied record EVER) and answers the job's rows RANKED by profit = live sell − live material cost, ONLY where materials cost LESS than the sell, the bound cutting the RANKED answer AFTER the rank (`matching`/`profitable` answer the sets, `shown` the page — ADR 0009's rule kept for a ranked door); the tab is PERMANENT and born COMPLETE (FOUR halves in ONE commit — a HALF-born tab is as much a lie as a HALF-dead one), and TWO latent defects the era's OWN doors caught are fixed FORWARD in this chain: the pinned listener block born TWICE at v0.20.0's `feat(ui)` (2 → 1 measured) and `join_tail` doubling the second tail word since v0.7.0 (measured: `job "First AidAid"` on a probe DB, `?q=First%20AidAid` on a DEAD port) — tags stay PUT, fixes land FORWARD
 
 The user's fourteenth ask (verbatim, typos kept): "Lets work on the main feature this app will have. The
