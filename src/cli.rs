@@ -27,7 +27,7 @@ use std::env::set_var;
 /// What the CLI can answer. Keeping the list here means an unknown verb becomes a
 /// usage error that names what the user actually typed.
 pub fn usage_text() -> String {
-    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit NAME [--limit N] [--offset N] | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
+    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
 }
 
 /// The verbs of one invocation plus its flags. Unknown flags are kept rather than
@@ -84,6 +84,7 @@ pub struct Invocation {
     /// `--costs`/`--learned` it rides parsed-and-ignored through the doors that never
     /// asked for it, so a through-ride stays BYTE-EQUAL.
     pub pinned: bool,
+    pub all: bool,
     pub bad: String,
 }
 
@@ -113,6 +114,7 @@ pub fn bare_flag(flag: String) -> bool {
     if flag == "--icons" { return true }
     if flag == "--costs" { return true }
     if flag == "--learned" { return true }
+    if flag == "--all" { return true }
     if flag == "--pinned" { return true }
     return false;
 }
@@ -151,6 +153,7 @@ pub fn parse_invocation(args: Vec<String>) -> Invocation {
         costs: false,
         learned: false,
         pinned: false,
+        all: false,
         bad: "".to_string(),
     };
     let mut index: usize = 0;
@@ -165,6 +168,7 @@ pub fn parse_invocation(args: Vec<String>) -> Invocation {
                 if token == "--costs" { out.costs = true; }
                 if token == "--learned" { out.learned = true; }
                 if token == "--pinned" { out.pinned = true; }
+                if token == "--all" { out.all = true; }
                 index = index + 1;
                 continue;
             }
@@ -383,16 +387,24 @@ pub fn json_recipe_card(card: RecipeCard) -> String {
 /// copper (floor, the frame's OWN law, floats NEVER ride money), fee rides fee_copper + fee_money
 /// and `fee_killed` names the rows the cut KILLED; the fee is the game's LAW, not a knob — ZERO
 /// new flag, a `--no-fee` half is REJECTED and SAID SO (the ask named honoring it, not toggling it).
+/// v0.25.0 (ADR 0040): `--all` names the WHOLE table through the SAME filter helpers (ADR 0035's
+/// one rule) and `--icons` rides the recipes door's OWN icon half (ZERO requests — the icon stage
+/// owns the fetch); a job word AND `--all` together is a usage error — ONE question at a time,
+/// never two filters laundering one answer.
 pub fn cmd_craft_profit(inv: &Invocation) -> AppResult<String> {
-    if inv.words.len() < 1 {
-        return Err(AppError::usage("craft-profit wants a job word, for example: craft-profit Blacksmithing".to_string()));
+    match inv.all && inv.words.len() > 0 {
+        true => return Err(AppError::usage("craft-profit wants EITHER a job word OR --all, never both: `craft-profit Blacksmithing` or `craft-profit --all`".to_string())),
+        false => {},
+    }
+    if inv.words.len() < 1 && !inv.all {
+        return Err(AppError::usage("craft-profit wants a job word or --all, for example: craft-profit Blacksmithing / craft-profit --all".to_string()));
     }
     let job: String = join_tail(inv.words.clone());
     let conn: Connection = match open_at(inv) {
         Err(problem) => return Err(problem),
         Ok(value) => value,
     };
-    let tally: ProfitTally = match craft_profit(&conn, job.clone(), inv.limit, inv.offset) {
+    let tally: ProfitTally = match craft_profit(&conn, job.clone(), inv.all, inv.icons, inv.limit, inv.offset) {
         Err(problem) => return Err(problem),
         Ok(value) => value,
     };
@@ -403,9 +415,12 @@ pub fn cmd_craft_profit(inv: &Invocation) -> AppResult<String> {
         return Err(AppError::not_found("the recipe table holds no rows (for this filter): run sync --stage recipes to pull the files (ADR 0021)".to_string()));
     }
     let mut parts: Vec<String> = [].to_vec();
-    parts.push(fragment("job".to_string(), match to_string(&job.clone()) {
-        Err(_) => "\"\"".to_string(),
-        Ok(text) => text,
+    parts.push(fragment("job".to_string(), match inv.all {
+        true => "null".to_string(),
+        false => match to_string(&job.clone()) {
+            Err(_) => "\"\"".to_string(),
+            Ok(text) => text,
+        },
     }));
     parts.push(fragment("matching".to_string(), format!("{}", tally.matching)));
     parts.push(fragment("profitable".to_string(), format!("{}", tally.profitable)));

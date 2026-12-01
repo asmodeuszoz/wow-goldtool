@@ -3155,6 +3155,9 @@ pub struct ProfitRow {
     pub profit_copper: i64,
     pub profit_money: String,
     pub crafted_at: Option<i64>,
+    pub crafted_icon_b64: Option<String>,
+    pub crafted_icon_at: Option<i64>,
+    pub crafted_icon_missing_at: Option<i64>,
 }
 
 #[derive(Serialize, Clone)]
@@ -3172,15 +3175,23 @@ pub struct ProfitTally {
     pub rows: Vec<ProfitRow>,
 }
 
-pub fn craft_profit(conn: &Connection, job: String, limit: Option<i64>, offset: Option<i64>) -> AppResult<ProfitTally> {
-    let matching: i64 = match recipes_count(&conn, Some(job.clone()), false) {
+pub fn craft_profit(conn: &Connection, job: String, all: bool, with_icons: bool, limit: Option<i64>, offset: Option<i64>) -> AppResult<ProfitTally> {
+    // v0.25.0 (ADR 0040): `--all` names the WHOLE table honestly through the SAME
+    // `recipes_where`/`recipes_count` helpers (ADR 0035's one rule — the door's filter
+    // rider: the job word narrows, `--all` makes the WHERE half EMPTY)
+    let filter: Option<String> = match all {
+        true => None,
+        false => Some(job.clone()),
+    };
+    let matching: i64 = match recipes_count(&conn, filter.clone(), false) {
         Err(problem) => return Err(problem),
         Ok(value) => value,
     };
     // the rows read ride the SAME door the Recipes tab uses, costs ASKED (the ONE
-    // craft_cost helper), WITHOUT a SQL bound — the rank must see the job's whole
-    // answer before any bound cuts the ranked rows
-    let rows: Vec<RecipeRow> = match recipes_rows(&conn, Some(job.clone()), false, false, true, false, None, None) {
+    // craft_cost helper), WITHOUT a SQL bound — the rank must see the whole
+    // answer before any bound cuts the ranked rows; v0.25.0: `--icons` rides the
+    // SAME with_icons half the recipes door already answers
+    let rows: Vec<RecipeRow> = match recipes_rows(&conn, filter.clone(), false, with_icons, true, false, None, None) {
         Err(problem) => return Err(problem),
         Ok(value) => value,
     };
@@ -3199,7 +3210,8 @@ pub fn craft_profit(conn: &Connection, job: String, limit: Option<i64>, offset: 
     };
     let mut ranked: Vec<ProfitRow> = [].to_vec();
     for one in rows.clone() {
-        match one.crafted_item_id.clone() {
+        let crafted_id: Option<i64> = one.crafted_item_id.clone();
+        match crafted_id.clone() {
             None => {
                 tally.no_crafted_item = tally.no_crafted_item + 1;
                 continue;
@@ -3258,23 +3270,47 @@ pub fn craft_profit(conn: &Connection, job: String, limit: Option<i64>, offset: 
                                 };
                                 continue;
                             },
-                            true => ranked.push(ProfitRow {
-                                spell_id: one.spell_id.clone(),
-                                profession: one.profession.clone(),
-                                recipe_name: one.recipe_name.clone(),
-                                skill_required: one.skill_required.clone(),
-                                crafted_item_id: one.crafted_item_id.clone(),
-                                crafted_name: one.crafted_db_name.clone(),
-                                cost_copper: cost,
-                                cost_money: match one.cost_money.clone() { None => "".to_string(), Some(text) => text },
-                                sell_copper: sell,
-                                sell_money: match one.crafted_price_now_money.clone() { None => "".to_string(), Some(text) => text },
-                                fee_copper: fee,
-                                fee_money: match money_of(Some(fee)) { None => "".to_string(), Some(text) => text },
-                                profit_copper: profit,
-                                profit_money: match money_of(Some(profit)) { None => "".to_string(), Some(text) => text },
-                                crafted_at: one.crafted_now_at.clone(),
-                            }),
+                            true => {
+                                let icons: (Option<String>, Option<i64>, Option<i64>) = match with_icons {
+                                    false => (None, None, None),
+                                    true => {
+                                        // the crafted row's OWN icon triple read through the
+                                        // SAME readers the recipes door's cooked cell rides
+                                        // (ZERO requests — the icon stage owns the fetch,
+                                        // ADR 0006's stamps keep bytes-held vs checked-gone vs
+                                        // never-fetched apart inside the cell's OWN states)
+                                        match crafted_id.clone() {
+                                            None => (None, None, None),
+                                            Some(cid) => {
+                                                let b64: Option<String> = match icon_b64_of(conn, cid.clone()) { Err(problem) => return Err(problem), Ok(value) => value };
+                                                let at: Option<i64> = match icon_at_of(conn, cid.clone()) { Err(problem) => return Err(problem), Ok(value) => value };
+                                                let gone: Option<i64> = match icon_missing_at_of(conn, cid.clone()) { Err(problem) => return Err(problem), Ok(value) => value };
+                                                (b64.clone(), at.clone(), gone.clone())
+                                            },
+                                        }
+                                    },
+                                };
+                                ranked.push(ProfitRow {
+                                    spell_id: one.spell_id.clone(),
+                                    profession: one.profession.clone(),
+                                    recipe_name: one.recipe_name.clone(),
+                                    skill_required: one.skill_required.clone(),
+                                    crafted_item_id: one.crafted_item_id.clone(),
+                                    crafted_name: one.crafted_db_name.clone(),
+                                    cost_copper: cost,
+                                    cost_money: match one.cost_money.clone() { None => "".to_string(), Some(text) => text },
+                                    sell_copper: sell,
+                                    sell_money: match one.crafted_price_now_money.clone() { None => "".to_string(), Some(text) => text },
+                                    fee_copper: fee,
+                                    fee_money: match money_of(Some(fee)) { None => "".to_string(), Some(text) => text },
+                                    profit_copper: profit,
+                                    profit_money: match money_of(Some(profit)) { None => "".to_string(), Some(text) => text },
+                                    crafted_at: one.crafted_now_at.clone(),
+                                    crafted_icon_b64: icons.0,
+                                    crafted_icon_at: icons.1,
+                                    crafted_icon_missing_at: icons.2,
+                                });
+                            },
                         };
                     },
                 };
