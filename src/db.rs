@@ -3475,7 +3475,11 @@ pub fn fish_profit(conn: &Connection, with_icons: bool, limit: Option<i64>, offs
         Err(problem) => return Err(AppError::db(format!("{}", problem))),
         Ok(value) => value,
     };
-    let mut empty: Vec<Value> = [].to_vec();
+    // the stack read carries NO bound and NO ids: the SQL const IS the whole query, so the
+    // param list is a bare immutable list (v0.27.0's `mut` on it was a slip: nothing ever
+    // pushes into it, and rustc names the unused_mut class — fixed at v0.28.0's OWN gate,
+    // the era's audit caught the warning the v0.27.0 record's census claimed ZERO of)
+    let empty: Vec<Value> = [].to_vec();
     let mapped = match stmt.query_map(params_from_iter(empty), |row|
         Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
     ) {
