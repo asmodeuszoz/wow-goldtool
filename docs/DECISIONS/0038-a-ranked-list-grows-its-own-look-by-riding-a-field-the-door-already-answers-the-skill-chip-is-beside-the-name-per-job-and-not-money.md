@@ -48,3 +48,36 @@
 - **ADR 0036 RIDDEN:** the README Status front GREW in the record commit the same breath the ladder grew (front `v0.23.0`, `v0.22.0` demoted into the chain word-for-word).
 - **ADR 0034 PUT beside this era:** the profit tab stayed PERMANENT (its table always has something to SAY — a skill chip only adds to that); `show_tab` word-for-word PUT 2/7/2.
 - **ADR 0015 / 0032 UNMOVED:** money beside EVERY copper, NEVER beside a count — a skill is neither, and it rides NEITHER money machinery; the profit table's money cells byte-for-byte PUT.
+
+**FOLDED at v0.23.0 (this era's OWN fold, post-tag on the PUSHED tree at `ab3f042`):** the era's OWN chain+tag
+run measured **`46557917495` SUCCESS — CI #66**, 2026-12-01T02:01:37Z, **8 m 25 s** — ONE run id at head
+`ab3f042` = this record = the tag's target (remote `v0.23.0^{}` → `ab3f042`, tag-obj `d90c07dd…` 2 106 B payload
+NEVER edited), NO CANCELLED sibling (GitHub's OWN Actions page; per-job closes need an `actions:read` scope the
+CLI token lacks — said so); the fold WAITED until the run CLOSED before pushing (the ordering rule: a fresh push
+cancels a branch's in-flight run — never push while one flies). Fresh post-tag witnesses on the PUSHED tree
+(ports 10101 mirror / 10102 map DEAD 10103 / 10104 pair DEAD 10105 vs a REBUILT worktree @ TAGGED `9151565`,
+banner `0.22.0`, its OWN build green naming ZERO, local HEAD == remote main): mirror of the LANDED 59-step block
+**60 rc `0`, ZERO NONZERO** (tallies PUT **51 GETs / 17 recipe GETs ZERO ADDED** — the era moved ZERO ci.yml line
+and the SAME block re-confirmed green; category census PUT, classifier 9/2 artifact said so); exit map **PUT
+word-for-word at 77 doors `0`×47 · `2`×11 · `4`×19** (CRAFT TEN PUT, PIN 26 PUT, base 41 PUT — a DISPLAY era moves
+ZERO door byte, the map IS the proof); through-rides BYTE-EQUAL 4 394 / 188 / 1 543 / 1 106 / 2 122 / 764 B (bytes
+ride each window's OWN seed — this window matched the v0.22.0 window byte-for-byte, a coincidence SAID SO, the
+IDENTITY and the rc totals are the claim); pinned pair **29/29 BYTE-IDENTICAL + PAIR doors 7/7 EQUAL — the THREE
+craft asks NOW answer EQUAL BOTH SIDES** (md5 `ffa20ef0` rc `0` on BOTH binaries · rc `2` BOTH · rc `4` BOTH):
+v0.22.0's tag ALREADY carries the door, so this era's CLI BEFORE witness says ZERO deltas and the chip's claim
+rides ONLY the UI grep (parse/grep witnesses, DOM NEVER WITNESSED); PIN half PUT (`pin list` 6 B md5 `2e208c00` ·
+`pin add 132` 35 B md5 `0d3eddf7` both binaries SAME window stamp, said so · `recipes --pinned` 1 249 B md5
+`126df6a8` · `pin drop 132` 6 B) + **13/13 md5-equal** user-copy doors, ORIGINAL UNCHANGED (44 023 808 B + mtime-ns
+`1 795 566 381 543 858 680`, IDENTICAL to the v0.20.0–v0.22.0 windows — the user touched NOTHING since); pushed-tree
+greps PUT (README line 8 = 66 210 B md5 `c3656e5f` front `**v0.23.0` beside a ladder top row `v0.23.0` — the
+paragraph and its table AGREE, the fold moved the row TAIL only, the front PUT across the fold — ADR 0036's class
+kept closed; CI 59 step-lines + plant one PUT, 62 raw; UI PARSE-OK · 8 nameplates · 17 attrs · 392/1 701/519 ·
+`skillchip` 0/6/4 · `show_tab` 2/7/2 PUT word-for-word); **remote tags 78 ls-remote lines · 39 tags · ZERO moved**
+(`v0.23.0^{}` → `ab3f042` · `v0.22.0^{}` → `9151565` · older anchors PUT — the fold push moved `main` ONLY); clippy
+**0 errors / 869 advice PUT** across the fold — the SET not moving IS the fold's ZERO-code claim. The fold's diff
+is **docs ONLY** — FIVE files (CHANGELOG, README, DEVLOG, DEVELOPMENT, this ADR's OWN appendix; ZERO Rust, ZERO
+UI, ZERO ci.yml, ZERO schema, ZERO SQL const, ZERO money line). The tag stays PUT on `ab3f042`, payload never
+edited; **the fold's OWN push starts the run the NEXT era measures (ADR 0011's ladder), never chased here** —
+v0.24.0's record will read it, and the NEXT profit move (the 5% AH cut, still to come) rides THIS ADR's law
+unchanged: the profit cell is the door's OWN answer, money beside EVERY copper, NEVER beside a count, and a
+display era NEVER touches the door's bytes.

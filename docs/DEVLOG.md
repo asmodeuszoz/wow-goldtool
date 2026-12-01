@@ -90,6 +90,65 @@ slip above — a discipline lesson recorded FORWARD, not a code defect). The REA
 the same breath the ladder grew (ADR 0036's class kept closed: front `v0.23.0`, `v0.22.0` demoted word-for-word into
 the chain).
 
+**FOLDED — measured post-tag on the PUSHED tree at `ab3f042`** (FRESH ports **10101** mirror · **10102** exit map
+with DEAD **10103** · **10104** pinned pair with DEAD **10105** vs a REBUILT worktree @ TAGGED `9151565` (banner
+`0.22.0`, its OWN build green naming ZERO); local `rev-parse HEAD` == remote `refs/heads/main` — the audits rode
+the PUSHED tree itself; the real host saw NOTHING; the user's file read read-only, its ORIGINAL never opened by
+this era's audit binaries):
+
+- **The era's OWN chain+tag run measured: `46557917495` SUCCESS — CI #66**, 2026-12-01T02:01:37Z, **8 m 25 s** —
+  ONE run id at head `ab3f042` = this record = the tag's target, verified through the remote's OWN `^{}` line
+  (tag-obj `d90c07dd…` 2 106 B payload → `ab3f042`, payload NEVER edited), NO CANCELLED sibling (read off
+  GitHub's OWN Actions page; per-job close times need an `actions:read` scope the CLI token lacks — said so).
+  **The fold waited until the run CLOSED before pushing** — the observed ordering rule (a fresh push cancels a
+  branch's in-flight run; never push while one flies).
+- **Mirror of the LANDED 59-step block: 60 commands rc `0`, ZERO NONZERO** — pin steps rc `0` at 39 / 10 / 13 066 /
+  6 / 6 B (bytes ride the window), the TWO craft steps rc `0` (fixture.sqlite had its rows), ZERO access-log bytes
+  added during the LOCAL step windows, fixture tallies PUT at **51 GETs / 17 `/data/` recipe-file GETs with ZERO
+  GETs ADDED** — the era moved ZERO ci.yml line and the SAME block re-confirmed green on the new tree (category
+  census PUT; the rebuilt driver's WORD-before-PATH classifier split the `live-search tooltip` ask 9/2 — recorded,
+  corrected in prose, total PUT 18/5/8/3/17, said so).
+- **Exit map PUT word-for-word: 77 doors at `0`×47 · `2`×11 · `4`×19** — CRAFT TEN PUT at `0`×6 · `2`×2 · `4`×2,
+  PIN family PUT (26 = `0`×16 · `2`×4 · `4`×6 — the driver caption printed 24/75 while the tally answers 26/77: a
+  CAPTION, never a door, said so), base 41 PUT at `0`×25 · `2`×5 · `4`×11. **A DISPLAY era moves ZERO door byte —
+  the map IS the proof** (it re-answers the PRETAG totals, no rc moved anywhere). Through-rides BYTE-EQUAL at 4 394
+  / 188 / 1 543 / 1 106 / 2 122 / 764 B — this window MATCHED the v0.22.0 window's sizes byte-for-byte; bytes ride
+  each window's OWN price seed, an identical match is a coincidence SAID SO, never a claim — the IDENTITY and the
+  rc totals are the claim.
+- **Pinned pair vs the TAGGED v0.22.0 frame @ `9151565`: 29/29 BYTE-IDENTICAL + PAIR doors 7/7 EQUAL — the THREE
+  craft asks NOW answer EQUAL BOTH SIDES**: `craft-profit Blacksmithing --limit 3` rc `0` 233 B md5 `ffa20ef0` on
+  BOTH binaries · bare `craft-profit` rc `2` BOTH · `craft-profit Nope` rc `4` BOTH. v0.22.0's tag ALREADY carries
+  the door, so this era's CLI BEFORE witness says ZERO deltas and the chip's claim rides ONLY the UI grep — the
+  DELTas are EXACTLY where an era grows a DOOR, and this era grew NONE: the contrast named honestly, never faked
+  (PIN half PUT beside it: `pin list` 6 B md5 `2e208c00` · `pin add 132` 35 B md5 `0d3eddf7` — both binaries stamped
+  the SAME second, the md5 equality rides that stamp, said so · `recipes --pinned` 1 249 B md5 `126df6a8` · `pin
+  drop 132` 6 B) + **13/13 md5-equal** over fresh `cp` copies (user-copy `pin list` rc `0` 3 B `[]` · `recipes
+  --pinned` rc `4` 103 B on BOTH binaries — the pinned set STILL EMPTY today; PUT md5s `bbc17f2d` 4 293 B + `c1fe9d13`
+  21 090 B both sides); the ORIGINAL verified UNCHANGED (size 44 023 808 B + mtime-ns `1 795 566 381 543 858 680`,
+  IDENTICAL to the v0.20.0–v0.22.0 windows — the user touched NOTHING since, a fact from the measurement).
+- **Pushed-tree grep/parse PUT:** README line 8 = 66 210 B md5 `c3656e5f`, front `**v0.23.0` beside a ladder whose
+  top row carries `v0.23.0` — the paragraph and its table AGREE (ADR 0036's class kept closed; the fold moved the
+  row TAIL only, the front PUT across the fold — no second edit point); CI parse **59 step-lines + plant one** PUT
+  (62 raw `cargo run --` file-wide — ZERO ci.yml line moved by the fold); UI grep `node --check` PARSE-OK · 8
+  nameplate buttons · 17 `data-tab=` attrs · index 392 / app.js 1 701 / app.css 519 · `skillchip` 0/6/4 · `show_tab`
+  2/7/2 PUT word-for-word — the DOM NEVER WITNESSED (the launch-audit rule); user file read-only state UNCHANGED
+  (schema `8` · `meta` 588 rows / ZERO `pin_recipe_` keys · 1 240 recipe rows / 1 240 DISTINCT spell ids — same
+  numbers as the era's windows, a fact from the measurement).
+- **Remote tags 78 ls-remote lines · 39 tags · ZERO moved:** `v0.23.0^{}` → `ab3f042` (the tag's target) · `v0.22.0^{}`
+  → `9151565` · `v0.21.0^{}` → `1b70829` · `v0.20.0^{}` → `fd5e39f` · older anchors PUT — the fold push moved
+  `refs/heads/main` ONLY.
+- **Gates on the fold:** `cargo build` rc `0` naming ZERO (the hard-link incremental-cache line being the FS-artifact
+  class, NEVER a named warning); clippy **0 errors / 869 advice PUT** across the docs fold — the SET not moving IS
+  the fold's ZERO-code claim (the era's own ZERO-Rust claim was already PUT at the record; the fold does not move it
+  either, said so).
+
+The fold's diff is **docs ONLY** (FIVE files: CHANGELOG, README, this DEVLOG block, DEVELOPMENT, ADR 0038's OWN
+appendix) — ZERO Rust, ZERO UI, ZERO ci.yml, ZERO schema line, ZERO SQL const, ZERO money line. The annotated tag
+`v0.23.0` stays PUT on `ab3f042`, payload never edited; **the fold's OWN push starts the run the NEXT era measures
+(ADR 0011's ladder), never chased here** — and this era's OWN lesson rides FORWARD from the record above: the
+never-open-the-ORIGINAL discipline guards the INVOCATION too (explicit `WGT_DB` on every audit binary call, a
+forgotten override RECORDED not swallowed).
+
 ## 2026-11-30 · v0.22.0 — THE CRAFT-PROFIT era: a door that READS the live layer and RANKS by profit is born, the tab is born COMPLETE, and the era's OWN doors catch TWO latent defects born in older eras — both fixed FORWARD, no tag moved
 
 **The ask (verbatim, typos kept):** "Lets work on the main feature this app will have. The ability to find a
