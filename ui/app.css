@@ -377,7 +377,7 @@ table.mini td.pricecell { text-align: right; color: var(--gold); }
  * rule joins): the pinned rows ARE the recipes door's narrowed rows, drawn by the
  * SAME row painter, so a second copy of a look would be a second source of truth. */
 table.recipehits, table.pinned-hits, table.profit-hits { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0; }
-th.col-job, th.col-recipe, th.col-learned, th.col-skill, th.col-mats, th.col-cost, th.col-cooked, th.col-profit {
+th.col-job, th.col-recipe, th.col-learned, th.col-skill, th.col-mats, th.col-cost, th.col-cooked, th.col-profit, th.col-fee {
   color: var(--parch);
   border-bottom: 1px solid var(--edge);
   padding: 5px 8px;

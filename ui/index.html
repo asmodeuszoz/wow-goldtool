@@ -221,16 +221,21 @@
          OWN ranked answer (`craft-profit NAME`, LOCAL, ZERO requests): job chip · recipe
          NAME cell = the SAME opener button class `openrecipe` carrying the row's OWN
          spell id (one delegated handler shape, a profit row's name opens that entry's
-         CARD window over THIS tab — ADR 0029/0014 kept), then the THREE money cells —
-         live SELL of the crafted row · live TOTAL COST (the ONE craft_cost tally, ADR
-         0032) · PROFIT = sell − cost, money beside EVERY copper, exact copper in the
+         CARD window over THIS tab — ADR 0029/0014 kept), then the FOUR money cells —
+         live SELL of the crafted row (the RAW min the AH offered, its v0.22.0 meaning KEPT) ·
+         the 5% AUCTION HOUSE CUT (v0.24.0, ADR 0039: fee = sell * 5 / 100 INTEGER copper, the
+         door ANSWERS it beside its OWN money words — the column the ask named, fed by the door,
+         never re-derived in the painter) · live TOTAL COST (the ONE craft_cost tally, ADR
+         0032) · PROFIT = NET sell − cost (sell − fee − cost — "reflective of real sales
+         conditions" is the ask's own words), money beside EVERY copper, exact copper in the
          hover (ADR 0015/0023 kept — the profit cell is money-shaped and NOTHING beside
-         a count here). `col-cooked`/`col-cost`/`col-job`/`col-recipe` ride the Recipes
+         a count here). `col-fee` JOINS the header rule the profit table already owns (ADR
+         0031's ONE place kept for a SIXTH column, never a copy); `col-cooked`/`col-cost`/`col-job`/`col-recipe` ride the Recipes
          table's OWN paint; `col-profit` is the ONE new look rule and app.css JOINES the
          table to the recipes table's rules instead of copying them (ADR 0031/0035's
          rule kept for a third table). -->
     <section class="card wide tab-off" id="profit-card" data-tab="profit">
-      <h2>Craft profit — where selling beats the cost (live AH layer)</h2>
+      <h2>Craft profit — where selling beats the cost (live AH layer, after the 5% cut)</h2>
       <div class="fields" id="profit-fields">
         <select class="field" id="profit-profession">
           <option value="">choose a job</option>
@@ -247,7 +252,7 @@
       </div>
       <table class="profit-hits" id="profit-hits">
         <thead>
-          <tr><th class="col-job">job</th><th class="col-recipe">recipe (click = card)</th><th class="col-cooked">crafted · live sell</th><th class="col-cost">materials · live cost</th><th class="col-profit">profit (live)</th></tr>
+          <tr><th class="col-job">job</th><th class="col-recipe">recipe (click = card)</th><th class="col-cooked">crafted · live sell</th><th class="col-fee">AH cut (5%)</th><th class="col-cost">materials · live cost</th><th class="col-profit">profit (live, after cut)</th></tr>
         </thead>
         <tbody></tbody>
       </table>

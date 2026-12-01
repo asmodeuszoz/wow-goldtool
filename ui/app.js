@@ -690,6 +690,10 @@ async function unpinShown() {
 // 1 240 rows NULL — every ranked row answers a skill); the number is the row's OWN
 // profession's skill scale, not one global scale (a Blacksmithing row shows Blacksmithing
 // skill, a Tailoring row Tailoring's — "the tailoring skill needed" reads per job).
+// v0.24.0 (ADR 0039): the FEE column — the door's OWN fee_copper + fee_money ride money_cell
+// (money beside its OWN copper, exact copper in the hover — the ask's "how much money the 5%
+// cut is" answered by DATA, never re-derived in the painter); profit cells are NET of the fee
+// because the DOOR says so (the painter NEVER recomputes — one code path, ADR 0014).
 function profit_row(one) {
   var skill = "";
   if (one.skill_required !== null && one.skill_required !== undefined) {
@@ -699,6 +703,7 @@ function profit_row(one) {
     + '<td class="col-job">' + chip_word(one.profession, "jobchip") + "</td>"
     + '<td class="col-recipe"><button class="openrecipe" data-spell="' + esc(String(one.spell_id)) + '" type="button">' + esc(one.recipe_name || one.spell_id) + "</button>" + skill + "</td>"
     + '<td class="col-cooked">' + esc(one.crafted_name || "\u2014") + " " + money_cell(one.sell_money, one.sell_copper) + "</td>"
+    + '<td class="col-fee">' + money_cell(one.fee_money, one.fee_copper) + "</td>"
     + '<td class="col-cost">' + money_cell(one.cost_money, one.cost_copper) + "</td>"
     + '<td class="col-profit">' + money_cell(one.profit_money, one.profit_copper) + "</td>"
     + "</tr>";
@@ -729,7 +734,7 @@ async function runCraftProfit() {
     document.querySelector("#profit-hits tbody").innerHTML = rows;
     var sk = found.skipped;
     var note = "ranked by profit DESC, spell id ASC on a tie (the recipe table answers DISTINCT spell ids, measured 1 240 rows / 1 240 ids, so a tie-break can never hide a row): the job answers `matching " + num(found.matching) + "` recipe rows \u2014 " + num(found.profitable) + " of them cost LESS than the live sell and ALL of them are shown (`shown " + num(found.shown) + "`; the tab asks WITHOUT a bound, ADR 0028's rule kept: a tab that bounds silently is a lie); money rides beside EVERY copper with the exact copper in the hover (ADR 0015/0032), and NOTHING was fetched at click: cost is the ONE craft_cost tally the Recipes tab's TOTAL COST column shares, sell is the crafted row's OWN live twin the price stage wrote once per copied record EVER (ADR 0017) \u2014 the Sync tab\u2019s Price button refreshes that layer and this tab only READS it";
-    note = note + " \u2014 the rest of the job cannot answer a profit and the counts say WHY, never a silent zero: " + num(sk.cost_incomplete) + " carry an INCOMPLETE material cost (some material has no live price — money answers ONLY a cost the WHOLE set of materials can price), " + num(sk.no_crafted_item) + " name NO crafted item (the set states an enchant as a slot effect, never an item in a bag), " + num(sk.crafted_no_auction) + " were checked and the AH offered NOTHING at the last ask, " + num(sk.crafted_not_fetched) + " never met the price stage (the TWO NULLs ride the stamps apart, ADR 0006's rule), " + num(sk.sell_below_cost) + " answer a sell that LOSES against the cost (the ask's OWN cut: materials must cost LESS), and " + num(sk.sell_equal_cost) + " answer a sell EXACTLY equal to it (\u201cless than\u201d refused by the ask's own words, counted honestly)";
+    note = note + " \u2014 the rest of the job cannot answer a profit and the counts say WHY, never a silent zero: " + num(sk.cost_incomplete) + " carry an INCOMPLETE material cost (some material has no live price — money answers ONLY a cost the WHOLE set of materials can price), " + num(sk.no_crafted_item) + " name NO crafted item (the set states an enchant as a slot effect, never an item in a bag), " + num(sk.crafted_no_auction) + " were checked and the AH offered NOTHING at the last ask, " + num(sk.crafted_not_fetched) + " never met the price stage (the TWO NULLs ride the stamps apart, ADR 0006's rule), " + num(sk.sell_below_cost) + " answer a sell that LOSES against the cost (the ask's OWN cut: materials must cost LESS), and " + num(sk.sell_equal_cost) + " answer a sell EXACTLY equal to it (\u201cless than\u201d refused by the ask's own words, counted honestly)" + " \u2014 and the 5% AUCTION HOUSE CUT is HONORED throughout: every sale you POST loses the game's 5% (fee = sell * 5 / 100 INTEGER copper, its OWN cell beside its OWN money words, exact copper in the hover), profit answers the NET you ACTUALLY GET (sell \u2212 fee \u2212 cost \u2014 the ask's \u201creflective of real sales conditions\u201d), and " + num(sk.fee_killed) + " rows that looked profitable on the RAW sell DIED exactly by the cut \u2014 they are NOT listed, the 5% is NEVER silent (the sets stay a PARTITION: profitable + fee_killed + the equal + the losing + the THREE skip halves = matching)";
     set_note(document.getElementById("profit-note"), note, false);
     document.getElementById("btn-profit-read").classList.remove("running");
   } catch (problem) {
