@@ -1590,15 +1590,6 @@ document.getElementById("btn-recipe-card-close").addEventListener("click", funct
 // window as any other row's (ADR 0029's window over the tab its click came from).
 document.getElementById("btn-pinned-read").addEventListener("click", function () { runPinned(); });
 document.getElementById("btn-pinned-unpin").addEventListener("click", function () { unpinShown(); });
-// v0.20.0 (ADR 0035): the Pinned tab's listeners. btn-pinned-read rides the SAME
-// recipes door the Recipes tab rides, narrowed by its OWN bare flag (`recipes
-// --pinned --icons --costs --learned` - ZERO new wire field); btn-pinned-unpin
-// rides `pin drop` over the shown rows' ids (the door's idempotent truth: an
-// un-pinned id removes ZERO rows and answers rc 0). The pinned table's rows ride
-// the delegated handler below, so a PINNED row's name opens the SAME recipe
-// window as any other row's (ADR 0029's window over the tab its click came from).
-document.getElementById("btn-pinned-read").addEventListener("click", function () { runPinned(); });
-document.getElementById("btn-pinned-unpin").addEventListener("click", function () { unpinShown(); });
 
 // v0.12.0 (ADR 0025): ONE delegated handler over the recipe hits table - the row's
 // name button carries the spell id it belongs to (the same delegated pattern the
@@ -1608,15 +1599,6 @@ document.getElementById("btn-pinned-unpin").addEventListener("click", function (
 // floating OVER this very tab: no nameplate, no tab switch, the list stays
 // visible under the window. Anything else inside the table answers nothing.
 document.getElementById("recipe-hits").addEventListener("click", function (event) {
-  var node = event.target;
-  if (node.dataset.spell !== undefined) { runRecipeCard(node.dataset.spell); }
-});
-// v0.20.0 (ADR 0035): the PINNED table rides the SAME delegated handler shape with
-// the SAME class and the SAME landing (a row's recipe name carries its own spell
-// id, and the click fills the card door's id - ADR 0014's one-code-path rule): the
-// PINNED rows are the recipes door's OWN rows, so their openers are the SAME
-// opener, never a copy of it. Anything else inside the table answers nothing.
-document.getElementById("pinned-hits").addEventListener("click", function (event) {
   var node = event.target;
   if (node.dataset.spell !== undefined) { runRecipeCard(node.dataset.spell); }
 });
