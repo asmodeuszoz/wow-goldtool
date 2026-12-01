@@ -155,3 +155,8 @@ FIVE columns — the chip rides the name cell the row already owns, per the ask'
 cell rides the frame's OWN `money_cell` machinery — a new column never grows a new rule, exactly the law this ADR
 set for lists (and the ADR 0039 reject beside the painter re-states: a SECOND fee law in JS would need keeping in
 step — ONE law, ONE machinery).
+
+**RIDDEN AT v0.25.0 ([ADR 0040](./0040-the-profit-feature-ships-its-three-deferred-items-all-names-the-whole-table-through-one-filter-law-icons-read-the-dbs-own-bytes-and-the-pin-machinery-is-generalized-once.md)):** the profit cooked cell grew the crafted item's
+OWN bytes through the frame's OWN `recipe_icon` helper at its SIXTH call site — ZERO new machinery, ZERO new size rule (the
+global `.listicon` 24 px the Recipe rows' cells own rode PUT; a profit-row icon SIZING question stays DEFERRED and SAID SO —
+this era grew the cell, NOT a size law).

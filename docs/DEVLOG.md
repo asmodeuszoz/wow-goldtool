@@ -5,6 +5,82 @@ WoW Goldtool. The changelog records *what* shipped; this file records *why*.
 
 ---
 
+## 2026-12-01 · v0.25.0 — the PROFIT feature ships its THREE deferred items: `--all` across the EIGHT jobs, `--icons` READ from the DB's OWN bytes, and a PIN button over the shown rows through the ONE generalized pin machinery
+
+**The ask:** "go ahead" — taken as the era's OWN forward words (ADR 0037 and ADR 0039 DEFERRED and SAID SO: cross-job
+ranking, `--icons` on profit rows, pinning profitable rows from the profit tab; the NEXT profit questions ride the NET law —
+this era ships exactly those THREE, no more, no less, said so).
+
+**The census BEFORE one line moved** (read-only, the user's OWN file): the cross-job table answers `matching 1 240` — the
+SEVEN NET counters already partition it (333 profitable · 4 equal · 540 lose · 94 incomplete · 133 no-crafted · 136 no-live,
+sums 1 240 — the v0.24.0 fee law re-rode ACROSS jobs); the profit rows' crafted icons: **ALL 333 profitable crafted items
+ALREADY carry icon bytes** in the user's DB (the icon stage fetched them once-EVER — 4 602 copies; the profit rows would ADD
+ZERO GETs, the READ rides the stamps), and the machinery all three ride EXISTS: `recipes_rows` already answers a `with_icons`
+half (ONE machinery, two doors before this era — the profit door is the THIRD rider), the bare-flag whitelist owns `--icons`
+already (`--all` is the ONE new bare token), and `pinRecipes` is ONE function writing the DB's ONE `pin_recipe_` set — the
+frame's refusal class (ADR 0035) says generalize it, NEVER copy it.
+
+**The decision (ADR 0040 — EIGHT rejects with measures):** `craft-profit (NAME | --all) [--limit] [--offset] [--icons]` —
+`--all` EMPTYs the WHERE half through the SAME `recipes_where`/`recipes_count` helpers (ADR 0035's ONE rule), `job` echoes
+`null` for the whole-table answer, and ADR 0037's "any job" REFUSE survives as a MEASURE now ANSWERED honestly: every cross-job
+row carries its OWN job chip, nothing mixes silently; a job word AND `--all` answer rc `2` (EITHER/OR/NEVER-BOTH — ADR 0014's
+refusal class measured at 112 B, and the conflict stays a SCRATCH half — never a green CI step, ADR 0011); `--icons` READS the
+DB's OWN icon bytes through the SAME three readers the recipes door's cooked cell rides (`icon_b64_of`/`icon_at_of`/`icon_missing_at_of`)
+— ZERO requests, the fixture tally IS the locality proof (PUT at 51/17 across the GROWN block); the icon's THREE states ride the
+stamps (ADR 0006's class, the frame's OWN `recipe_icon` paints the `◇` words honestly — today all profitable rows carry bytes,
+the EMPTY states stay a LAW not a legend); `btn-profit-pin` rides `pinRows(profit_shown, profit-note)` — pinRecipes was
+GENERALIZED ONCE into `pinRows(rows, note)` + a thin wrapper (handlers PUT), ONE writer machinery from TWO tabs into ONE pinned
+set (the `pin add` row-guard UNMOVED); the tab ASKS `--icons` on every read (its rows are made to be SEEN), the shell stays lean
+by the frame's OWN opt-in precedent; ZERO new nameplate/attr (the tab grew WITHIN its section — census PUT 8/17), ZERO schema,
+ZERO money rule moved (icon is not money; fee money words byte-stable across the era: Sageblade still answers `50g 3s 25c`).
+HONEST shape echo recorded: the THREE icon fields are Option → serde rides them as NULLs on EVERY rc-`0` craft answer EVEN
+WITHOUT `--icons` — user-copy `craft-profit Blacksmithing --limit 3` 1 393 B → 1 627 B, counters BYTE-STABLE (`profitable 44`
+BOTH) — said so at the pair, never assumed.
+
+**The chain:** `23d1659` feat(db,cli) (the faces — 81/30 TWO Rust files; probe on a fresh COPY with EXPLICIT `WGT_DB`: `--all`
+`job null / 1 240 / 333 / fee_killed 23`, partition adds up; `--icons --limit 2` rows carry b64 3 460 chars + at stamps; conflict
+rc `2`; bare usage GREW 70→101 B; the era's TWO intermediate compile stumbles (dangling match arm + trailing-comma 1-tuple) were
+FIXED INSIDE the commit before landing — the LANDED gate green, intermediate states NEVER landed, said so honestly) · `828ae8d`
+feat(ui) (43/12 THREE files: option + pin button + icon cell + `pinRows` generalization + `profit_shown` + listener + guard-note
+rewritten honestly; PARSE-OK, DOM NEVER WITNESSED; index 397→405 · app.js 1 706→1 728 · css 519→520 ONE JOINED running line) ·
+`0129d73` chore(ci) (59→61 step-lines + plant one, 64 raw: the tab's OWN argv twice, LOCAL, tallies stay PUT 51/17 — the proof) ·
+`62717d8` chore (banner 0.25.0 + lock 2/2 — FEATURE era; `USER_AGENT` measured `0.25.0;`) · this record + tag `v0.25.0`.
+
+**The witnesses (fresh 10151 mirror · 10152 map + recipes-less B crawl 10153 · 10154 pair vs REBUILT worktree @ TAGGED `57df232`
+(v0.24.0 frame, its OWN build green naming ZERO — its binary answers `unknown flag --all` rc `2` at 47 B, the BEFORE witness
+NAMED); user probes on FRESH COPIES with EXPLICIT `WGT_DB` — the INVOCATION lesson kept CLEAN this era, ZERO slips; fresh
+processes/DBs, ZERO real-host; ORIGINAL verified UNCHANGED 44 023 808 B + mtime-ns IDENTICAL to the v0.20.0–v0.24.0 windows):**
+mirror of the LANDED 61-step block **62 commands rc 0, ZERO NONZERO** (the FOUR craft steps rc 0 with grown shapes; tallies PUT
+**51 GETs / 17 recipe GETs ZERO ADDED** — the `--icons` face spent NOTHING; category census PUT 18/5/8/3/17); map CRAFT FOURTEEN
+(the TEN + FOUR new faces) **rc totals `0`×9 · `2`×3 · `4`×2**: `--all` rc 0 240 B `ecdd7ec0` `matching 12` over the FIXTURE's
+whole 12-row table (cross-job honest on the fixture too) · `--all --icons` BYTE-EQUAL at 240 B (rows EMPTY — icons move bytes
+ONLY inside rows, said so) · `Enchanting --icons` 247 B (rows []) · conflict rc 2 112 B · bare rc 2 at 101 B GREW (usage words,
+said so); PIN FOUR all rc `0` PUT (6/35/1 249/6 B, window md5s `2e208c00`/`b3c7085c`/`9869cba0`/`2e208c00`); through-rides BYTE-EQUAL
+4 399 / 188 / 1 543 / 1 129 / 2 127 / 764 B (bytes ride the window, identity + rc totals the claim, said so both ways); crawl B
+born WITHOUT the recipes stage 34 GETs — 51 − 34 = 17 = the recipe files (the locality arithmetic again); pinned pair on the user
+COPY: **11/14 EQUAL — the THREE DELTas EXACTLY at the faces this era grew**: `Blacksmithing --limit 3` NEW 1 627 B `51379894`
+vs OLD 1 393 B `05a20c48` — counters byte-stable `profitable 44` BOTH, the fee law UNMOVED, the answer grew by the THREE NULL
+icon fields (the honest shape echo); bare rc 2 err 71 B → 101 B (usage words GREW, said so); `--all --icons --limit 1` NEW rc
+`0` 4 167 B `290ebae5` `job null / matching 1 240 / profitable 333 / shown 1` — the row carries 3 460 chars of REAL icon bytes
+READ from the DB (ZERO fetched) vs OLD rc `2` 47 B `unknown flag --all` (the face BORN this era — BEFORE/AFTER on REAL data,
+named not faked); PUT beside them: `Nope` rc 4 103 B BOTH, the whole PIN half EQUAL (`pin list` `[]` 3 B BOTH — pinned set STILL
+EMPTY · `pin add 132` rc `4` 109 B BOTH — spell 132 NOT in the user's table, guard refusal honest BOTH binaries · `recipes --pinned`
+rc 4 104 B BOTH), six base doors md5-equal BOTH; UI parse/grep ONLY (PARSE-OK, DOM NEVER WITNESSED): index 405 · app.js 1 728 ·
+css 520; `btn-profit-pin` 2/1/1 · `profit_shown` 0/4 · `pinRows` 1/5 · `all jobs` 2/2; clippy **0 errors / 882 — SET MOVED
+870 → 882, and THAT IS the claim of an era whose Rust GREW ~85 lines** (said so; ZERO new ERROR); **ladder row OWED HERE and
+MEASURED: the v0.24.0 FOLD push's own run reads `46668169204` SUCCESS — CI #69**, 2026-12-01 14:30:27Z, **11 m 24 s**, head
+`5b44c9c` = that fold commit on `refs/heads/main`, ONE run id, NO CANCELLED sibling (GitHub's OWN Actions page; per-job closes
+need the `actions:read` scope the token lacks — said so); the era's OWN chain+tag run lands POST-TAG in the fold (ADR 0011,
+never chased here), the fold's OWN push starts the run the NEXT era measures; remote tags at record time **80 ls-remote lines ·
+40 tags · ZERO moved** (`v0.24.0^{}` → `57df232` PUT — the fold push moved `main` ONLY).
+
+**Verdict:** the profit feature is now WHOLE as the first ask imagined it: choose a job OR rank across the EIGHT (with job chips
+honest), see the crafted item's OWN bytes, the fee beside the sell, the skill beside the name, and PIN what profits through the
+DB's OWN one set. ZERO new defects found; ZERO money rule moved; the fee law UNMOVED byte-stable across the faces. The README
+Status front GREW in the record the same breath the ladder grew (ADR 0036's class kept closed the FIFTH time). The era's remaining
+DEFERRED words ride FORWARD again — the icon SIZE questions (ADR 0031's per-table sizing law restated), the pinned-and-profit
+combination, and a `--sort` on the profit door — every one measured against ADR 0040 before it lands.
+
 ## 2026-12-01 · v0.24.0 — THE PROFIT math honors the AH's 5% CUT: fee is INTEGER copper, profit answers the NET you GET, and the cut rides its OWN column fed by the door
 
 **The ask (verbatim, typos kept):** "make sure in the profit we also honor the 5% auction house cut. Otherwise

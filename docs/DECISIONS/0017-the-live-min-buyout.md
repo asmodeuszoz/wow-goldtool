@@ -145,3 +145,8 @@ fetched) — a whole fee era spent ZERO requests: the mirror's fixture tallies s
 GETs with ZERO ADDED** across the fee-shape steps; the "sell price of the item" keeps its v0.22.0 law (the AH's
 min AT the last ask) and the 5% cut is ARITHMETIC OVER it, named in the door's comment as the GAME's law (never
 fetched, never guessed from the API — the API offers no fee field, API.md stayed PUT).
+
+**RIDDEN AT v0.25.0 ([ADR 0040](./0040-the-profit-feature-ships-its-three-deferred-items-all-names-the-whole-table-through-one-filter-law-icons-read-the-dbs-own-bytes-and-the-pin-machinery-is-generalized-once.md)):** the profit door's `--icons` face spends
+ZERO requests — the icon BYTES are the icon stage's OWN once-EVER copies read through `icon_b64_of`/`icon_at_of`/`icon_missing_at_of`
+(the fetch-then-read law restated for a THIRD door face: the fixture's tallies stayed PUT at 51 GETs / 17 recipe GETs across the
+GROWN block, and the tally IS the proof — if the flag fetched, the tally WOULD move, said so honestly at the mirror).

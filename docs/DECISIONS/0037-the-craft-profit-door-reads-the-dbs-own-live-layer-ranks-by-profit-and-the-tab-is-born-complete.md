@@ -240,3 +240,9 @@ stored-nothing law RE-RODE: a stored fee would rot on the next twin refresh); th
 and `fee_killed` joined them (SEVENTH — the sets stay a PARTITION, measured ADD-UP 44+8+1+122+36+0+4+35 = 250);
 the rank machinery (profit DESC / spell id ASC over the WHOLE answer, bound after) moved ZERO byte — it now
 ranks NET profit; the tab's PERMANENT truth PUT (`show_tab` 2/7/2 word-for-word).
+
+**GROWN AT v0.25.0 ([ADR 0040](./0040-the-profit-feature-ships-its-three-deferred-items-all-names-the-whole-table-through-one-filter-law-icons-read-the-dbs-own-bytes-and-the-pin-machinery-is-generalized-once.md)):** the THREE words this ADR DEFERRED and
+SAID SO are now SHIPPED, and its laws ride UNMOVED: the RANK machinery (profit DESC / spell id ASC over the WHOLE answer, bound
+after) ranks the CROSS-JOB set through the SAME keys; the job word keeps the whole-tail rule; the tab's PERMANENT truth rode
+PUT beside the new option/button (census word-for-word 8 nameplates · 17 attrs); the "any job" REFUSE survives as the MEASURE
+the `--all` face now answers honestly (every row names its OWN job — the refusal's honest half kept).

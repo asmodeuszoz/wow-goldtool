@@ -126,3 +126,9 @@ moving IS the fold's ZERO-code claim); **remote tags 80 ls-remote lines · 40 ta
 this ADR's OWN appendix; ZERO Rust/UI/CI/schema/SQL/money). The tag stays PUT on `57df232`, payload never edited; the
 fold's OWN push starts the run the NEXT era measures (ADR 0011's ladder), never chased here — and the fee law this era
 shipped (NET profit, `fee_killed` named, floor's ±1c class) is what EVERY NEXT profit question must ride, never re-litigated.
+
+**RIDDEN AT v0.25.0 ([ADR 0040](./0040-the-profit-feature-ships-its-three-deferred-items-all-names-the-whole-table-through-one-filter-law-icons-read-the-dbs-own-bytes-and-the-pin-machinery-is-generalized-once.md)):** the NET law this ADR shipped rode
+UNCHANGED across ALL THREE new faces — probes answer the SAME fee money (`50g 3s 25c` Sageblade) on per-job AND `--all` answers,
+the SEVEN-counter partition (with `fee_killed`) STILL adds up cross-job (333+23+4+540+94+133+136 = 1 240 measured on a fresh
+COPY); icons are NOT money and ride their OWN machinery (ADR 0015/0032 UNMOVED — the fee cells byte-stable); this ADR's forward
+words kept the class open: every NEXT profit question rides the NET law, never re-litigated.

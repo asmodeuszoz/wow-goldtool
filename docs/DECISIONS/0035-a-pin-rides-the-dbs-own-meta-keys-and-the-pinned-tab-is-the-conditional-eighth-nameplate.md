@@ -280,3 +280,10 @@ ran `runRecipeCard` twice — the frame's OWN words forbid it, ONE delegated han
 table answers nothing"); the duplication died BY NAME at `fix(ui) c72f747` in v0.22.0's chain (FOUND here, FIXED FORWARD —
 v0.20.0's tag `fd5e39f` stayed PUT, and the PIN machinery itself moved ZERO byte: the pair still answers 29/29 + PIN 4/4
 + 13/13 vs the tagged frame). The CONDITIONAL nameplate truth rode PUT word-for-word beside the new PERMANENT one.
+
+**GROWN AT v0.25.0 ([ADR 0040](./0040-the-profit-feature-ships-its-three-deferred-items-all-names-the-whole-table-through-one-filter-law-icons-read-the-dbs-own-bytes-and-the-pin-machinery-is-generalized-once.md)):** a SECOND window over the ONE `pin_recipe_`
+set: the profit tab's `btn-profit-pin` pins the SHOWN profit rows through `pinRows(rows, note)` — pinRecipes' body was
+GENERALIZED ONCE (+ a thin wrapper, handlers PUT): ONE writer machinery, the `pin add` row-guard UNMOVED (profit rows ARE
+recipe rows — their spell ids live in this ADR's OWN namespace); the CONDITIONAL Pinned nameplate truth rode PUT (pinning
+profitable rows makes it APPEAR while the set answers ids — the measured law UNMOVED); a per-tab copy writing the same set —
+exactly what this ADR refuses — was the REJECTED alternative named beside the pin.

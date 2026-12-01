@@ -412,7 +412,17 @@ fee, ZERO stored net (both are functions of the STAMPED twin — a stored fee wo
 ADR 0037's stored-nothing law re-rode); ZERO new wire flag (the fee is the game's LAW, not a knob — `--no-fee`
 rejected and said so, the RAW sell still rides visibly so the effect is recomputeable at ZERO cost); the wire
 GREW with the ANSWER only: rows gained fee_copper + fee_money and `skipped` gained fee_killed (fixture: the door's
-answer 233 B → 250 B, rc totals PUT — the SHAPE grew ONLY where the fee rides, the map IS that claim).
+answer 233 B → 250 B, rc totals PUT — the SHAPE grew ONLY where the fee rides, the map IS that claim). v0.25.0 grew the door's FACE, not its facts, and stores NOTHING new still: `--all` EMPTYs the WHERE half through the SAME
+`recipes_where`/`recipes_count` helpers (ADR 0035's ONE rule — `matching` answers the WHOLE table count: 1 240 on the user's
+file today, and the SEVEN NET counters STILL partition it: 333 + 23 fee-killed + 4 + 540 + 94 + 133 + 136 = 1 240, probes on
+fresh COPIES with EXPLICIT `WGT_DB`); `--icons` rides the recipes door's OWN `with_icons` half through the SAME `recipes_rows`
+machinery and answers the crafted item's THREE icon fields by READING the DB's OWN copies (`icon_b64_of`/`icon_at_of`/`icon_missing_at_of`
+— the icon stage fetched them once-EVER, ZERO GETs at the door: the fixture tallies stayed PUT at 51 GETs / 17 recipe GETs
+across the GROWN 61-step block, the tally IS the locality proof restated for the icon face; the THREE states ride the stamps —
+bytes vs checked-gone vs never-fetched, ADR 0006's class — and TODAY all 333 profitable crafted rows carry bytes so the EMPTY
+states stay a LAW not a legend); the honest SHAPE echo: the THREE icon fields are Option and ride as NULLs on EVERY rc-`0`
+craft answer EVEN without `--icons` (user-copy `Blacksmithing --limit 3` 1 393 B → 1 627 B md5 moved while counters stayed
+BYTE-STABLE `profitable 44` — the fee law UNMOVED, said so at the pair, never assumed).
 
 
 Targeted detail runs (v0.5.0) keep the same rules and add two readers: `item ID --cached`
