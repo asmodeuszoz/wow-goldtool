@@ -28,7 +28,7 @@ use crate::wowdb::{ApiResponse, BinaryResponse, Client, HttpKind, RateBudget, cl
 
 use crate::models::{ItemDetail, ListPage, Tooltip, RecipeFile, WfItemsBatch, WfManifest};
 
-use crate::db::{count_items, has_row_of_id, name_stamped_of, copy_icon, detail_etag_of, icon_url_of, mark_icon_missing_at, mark_missing_at, mark_name_missing_at, name_named_count, mark_price_missing_at, mark_tooltip_missing_at, meta_get, meta_set, sync_state_get, sync_state_set, tooltip_etag_of, unix_now, upsert_detail, upsert_summary, write_name_de, write_price_now, write_recipe, write_tooltip, SyncState};
+use crate::db::{count_items, name_askable_of, name_stamped_of, copy_icon, detail_etag_of, icon_url_of, mark_icon_missing_at, mark_missing_at, mark_name_missing_at, name_named_count, mark_price_missing_at, mark_tooltip_missing_at, meta_get, meta_set, sync_state_get, sync_state_set, tooltip_etag_of, unix_now, upsert_detail, upsert_summary, write_name_de, write_price_now, write_recipe, write_tooltip, SyncState};
 
 use crate::stats::{icon_pending_ids, name_pending_ids, pending_ids, price_pending_ids, tooltip_pending_ids};
 
@@ -1154,7 +1154,7 @@ pub fn sync_names(client: Client, conn: &Connection, mut budget: RateBudget, id_
                 let mut not_held: i64 = 0;
                 let mut drained: i64 = 0;
                 for one in wanted.clone() {
-                    match has_row_of_id(&conn, one) {
+                    match name_askable_of(conn, one) {
                         Err(problem) => return Err(problem),
                         Ok(false) => not_held = not_held + 1,
                         Ok(true) => match name_stamped_of(conn, one) {
@@ -1164,7 +1164,7 @@ pub fn sync_names(client: Client, conn: &Connection, mut budget: RateBudget, id_
                         },
                     };
                 }
-                report.message = format!("name crawl: the targeted set walked NOTHING because every half of it is DONE — {} ids name rows whose name state ALREADY rides locally (named OR checked-gone, so ZERO re-asks: the ask’s own `do not overwhelm the API` half), {} ids name NO row this DB holds (NEVER asked, and no name-less row was invented: the frame's mark law); ZERO asks sent", drained, not_held);
+                report.message = format!("name crawl: the targeted set walked NOTHING because every half of it is DONE — {} ids name rows whose name state ALREADY rides locally (named OR checked-gone, so ZERO re-asks: the ask’s own `do not overwhelm the API` half), {} ids name NOTHING this DB may ask about (a TOMBSTONE, a USER-MADE row or no row at all — NEVER asked, and no name-less row was invented: the frame's mark law); ZERO asks sent", drained, not_held);
             },
         };
         report.complete = true;
@@ -1357,7 +1357,7 @@ pub fn name_wanted_of(conn: &Connection, wanted: Vec<i64>, id_limit: Option<i64>
         // targeted half too (measured and FIXED forward: a re-targeted run that re-asked
         // named rows paid the WHOLE ask again, exactly the class the ask refuses — the copy
         // rides LOCALLY, so a second visit pays ZERO asks).
-        match has_row_of_id(&conn, one) {
+        match name_askable_of(conn, one) {
             Err(problem) => return Err(problem),
             Ok(false) => {},
             Ok(true) => match name_stamped_of(conn, one) {

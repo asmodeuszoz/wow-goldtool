@@ -3564,7 +3564,13 @@ pub fn translation_key(item_id: i64) -> String {
     return format!("{}{}", TRANSLATION_PREFIX.to_string(), item_id);
 }
 
-pub const SQL_TRANSLATION_KEYS: &str = "SELECT key, value, substr(key, 9) FROM meta WHERE substr(key, 1, 8) = ? ORDER BY CAST(substr(key, 9) AS INTEGER) ASC";
+// v0.29.0 (ADR 0044): the id half's offsets ride the key word's OWN length — the era's
+// FIRST census wrote the override class as `name_de_<id>` (8 chars -> `substr(key, 9)`), and
+// when the fetched name became a COLUMN the key had to move OFF that colliding word to
+// `trans_de_<id>` (9 chars), so the offsets moved WITH it HERE (measured: with the old
+// offsets the NEW key answered `stated 0` for a fact the setter had just written — a silent
+// zero is exactly the class ADR 0039 refuses, and it is recorded, never laundered).
+pub const SQL_TRANSLATION_KEYS: &str = "SELECT key, value, substr(key, 10) FROM meta WHERE substr(key, 1, 9) = ? ORDER BY CAST(substr(key, 10) AS INTEGER) ASC";
 
 /// ONE reader for the stated translation set: `translate list` and every row door
 /// that echoes a `name_de` share it (ADR 0014's ONE code path, the fish reader's
@@ -3646,7 +3652,12 @@ pub fn write_name_de(conn: &Connection, item_id: i64, text: Option<String>, loca
 pub const SQL_COUNT_NAME_DE: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND name_de_at IS NOT NULL AND name_de_locale = \"deDE\" ";
 pub const SQL_COUNT_FALLBACK: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND name_de_at IS NOT NULL AND (name_de_locale IS NULL OR name_de_locale <> \"deDE\") ";
 pub const SQL_COUNT_GONE: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND name_de_at IS NULL AND name_de_missing_at IS NOT NULL ";
-pub const SQL_COUNT_NEVER: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND name_de_at IS NULL AND name_de_missing_at IS NULL ";
+pub const SQL_COUNT_NEVER: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND manual_at IS NULL AND name_de_at IS NULL AND name_de_missing_at IS NULL ";
+// The FIFTH half of the partition, named apart (ADR 0039's counter class): a USER-MADE row
+/// is live but the name stage will NEVER ask about it (upstream has no such id — the queue's
+/// AND the targeted walk's OWN rule), so calling it `never` would promise a copy that can
+/// never come. `de_copies + fallback + gone + never + unaskable` = the live rows, measured.
+pub const SQL_COUNT_UNASKABLE: &str = "SELECT COUNT(1) FROM item WHERE deleted_at IS NULL AND manual_at IS NOT NULL ";
 
 pub fn count_named(conn: &Connection, sql: String) -> i64 {
     let none: Vec<Value> = [].to_vec();
@@ -3689,7 +3700,32 @@ pub fn mark_name_missing_at(conn: &Connection, item_id: i64, checked_at: i64) ->
 /// Where a row's name state already DRAINS (named OR checked-gone): the targeted walk's
 /// queue half (the pending queue answers it with its SQL terms; a targeted id asks this
 /// reader, ONE indexed row read each).
-pub const SQL_NAME_STAMPED: &str = "SELECT COUNT(1) FROM item WHERE id = ? AND name_de_at IS NOT NULL OR name_de_missing_at IS NOT NULL";
+/// The targeted walk's row guard (the pending queue's SAME rule, in SQL): a name copy
+/// rides a LIVE row that upstream KNOWS — a TOMBSTONE is buried from every read AND from
+/// the crawl (ADR 0010), and a USER-MADE row (`manual_at`) is an id upstream has NO such
+/// record for, so asking the name host about it would spend a request about NOTHING AND
+/// stamp a state about a fact upstream never stated (the icons/tooltip queues' OWN rule,
+/// re-rid). NOTE this is NOT `has_row_of_id`: that guard asks "does a row exist", and for
+/// the name layer "exists" is the WRONG question — the manual row 900000000 the CI's own
+/// add-item step creates EXISTS and must NOT be asked.
+pub const SQL_NAME_ROW_OF: &str = "SELECT COUNT(1) FROM item WHERE id = ? AND deleted_at IS NULL AND manual_at IS NULL";
+
+pub const SQL_NAME_STAMPED: &str = "SELECT COUNT(1) FROM item WHERE id = ? AND (name_de_at IS NOT NULL OR name_de_missing_at IS NOT NULL)";
+
+pub fn name_askable_of(conn: &Connection, item_id: i64) -> AppResult<bool> {
+    let mut single: Vec<Value> = [].to_vec();
+    single.push(Value::Integer(item_id));
+    let found: i64 = match conn.query_row(SQL_NAME_ROW_OF, params_from_iter(single), |row| row.get(0)) {
+        Err(_problem) => return Err(AppError::db("that row cannot be read".to_string())),
+        Ok(one) => one,
+    };
+    match found > 0 {
+        true => return Ok(true),
+        false => return Ok(false),
+    };
+}
+
+
 
 pub fn name_stamped_of(conn: &Connection, item_id: i64) -> AppResult<bool> {
     let mut single: Vec<Value> = [].to_vec();

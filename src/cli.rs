@@ -9,7 +9,7 @@ use crate::errors::AppError;
 use crate::errors::AppResult;
 use crate::errors::ErrorKind;
 
-use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, ui_lang_of, ui_lang_set, translations_of, translation_set, translation_drop, name_half_of, NameHalf, count_named, SQL_COUNT_NAME_DE, SQL_COUNT_FALLBACK, SQL_COUNT_GONE, SQL_COUNT_NEVER, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, name_named_count, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
+use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, ui_lang_of, ui_lang_set, translations_of, translation_set, translation_drop, name_half_of, NameHalf, count_named, SQL_COUNT_NAME_DE, SQL_COUNT_FALLBACK, SQL_COUNT_GONE, SQL_COUNT_NEVER, SQL_COUNT_UNASKABLE, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, name_named_count, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
 
 use crate::query::{Filter, Hit, empty_filter, search, count_matching};
 use crate::stats::{coverage, by_quality, cheapest, priciest, Coverage, QualityStat, Extreme};
@@ -661,6 +661,8 @@ pub fn cmd_lang(inv: &Invocation) -> AppResult<String> {
             name_cut.push(fragment("fallback".to_string(), format!("{}", count_named(&conn, SQL_COUNT_FALLBACK.to_string()))));
             name_cut.push(fragment("gone".to_string(), format!("{}", count_named(&conn, SQL_COUNT_GONE.to_string()))));
             name_cut.push(fragment("never".to_string(), format!("{}", count_named(&conn, SQL_COUNT_NEVER.to_string()))));
+            name_cut.push(fragment("unaskable".to_string(), format!("{}", count_named(&conn, SQL_COUNT_UNASKABLE.to_string()))));
+            parts.push(fragment("translations".to_string(), object(cut)));
             parts.push(fragment("names".to_string(), object(name_cut)));
             return Ok(object(parts));
         },
