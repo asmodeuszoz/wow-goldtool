@@ -5,15 +5,17 @@ Forever** from the free [TheWoWDB](https://thewowdb.com/developers) JSON API and
 it in a local **SQLite** database, so browsing, filtering, searching and price-checking
 items works offline.
 
-Status: **v0.27.0 — the PROFIT table now answers TWO families: CRAFTED and CAUGHT.**
+Status: **v0.28.0 — the PROFIT table answers TWO families in their OWN shapes: CRAFTED rows ride SIX columns with their materials cost, CAUGHT rows ride FIVE without one.**
 Pick one of the EIGHT jobs, rank ACROSS all eight (`--all` — every row names its OWN
-job), or rank the FISHING stack: every row carries the ZONE (a local fact stated with
-`fish-zone set/list/drop` — the DB's OWN tooltip copies name no zones anywhere, and no
-door upstream ever did, measured; missing zones ride a NAMED counter and an honest word,
-NEVER an invented one), the live sell beside the AUCTION HOUSE'S 5% fee (INTEGER copper,
-the cut is the game's LAW), and the NET you actually get (cost is zero for fish: they are
-caught, not crafted — the cost cell answers a WORD). Icons, money words and skill chips
-ride beside them from the DB's OWN copies: these doors spend ZERO requests.
+job), or rank the FISHING stack: each family's table NAMES its OWN columns — the CRAFT
+table carries `materials · live cost` beside its money, the FISHING table has NO cost
+column at ALL (caught rows have NO materials, and an absent column IS the truth), every
+fishing row carries the ZONE (a local fact stated with `fish-zone set/list/drop` — the
+DB's OWN tooltip copies name no zones anywhere, and no door upstream ever did, measured;
+missing zones ride a NAMED counter and an honest word, NEVER an invented one), the live
+sell beside the AUCTION HOUSE'S 5% fee (INTEGER copper, the cut is the game's LAW), and
+the NET you actually get. Icons, money words and skill chips ride beside them from the
+DB's OWN copies: these doors spend ZERO requests.
 The full audit trail of every release lives in [CHANGELOG.md](./CHANGELOG.md), the dated
 narrative in [docs/DEVLOG.md](./docs/DEVLOG.md), the measurement ladder in
 [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) and the decision records in
@@ -37,6 +39,7 @@ highest damage per second, most expensive vendor sell…).
 
 | Milestone | One short summary of what changed | State |
 | --------- | ----------------------------------- | ----- |
+| `v0.28.0` | the FISHING ranking sheds the MATERIALS-COST column (a ranked table's shape names its OWN family's columns: caught rows have no materials, an absent column is the truth), the fishing rows ride their OWN FIVE-column table beside the craft table's SIX, and the profit tab clears whichever family it did not answer | done |
 | `v0.27.0` | the PROFIT table gains the FISHING family: `fish` ranks the RAW stack by the NET you get (live sell − the AH's 5% fee, cost CAUGHT not crafted), `fish-zone` states WHERE you cast as a local fact (the catalogue's own copies name no zones — measured, counted by name, never invented), and the profit tab's TENTH option rides both | done |
 | `v0.25.0` | the PROFIT feature ships its THREE deferred items: `--all` ranks across the EIGHT jobs (every row names its OWN job), `--icons` rides the DB's own icon bytes (ZERO GETs added), and the profit tab pins its shown rows through the ONE generalized pin machinery | done |
 | `v0.24.0` | THE PROFIT math honors the AH's 5% selling CUT: fee is INTEGER copper, profit answers the NET you actually get, and the cut-killed rows ride their OWN named counter | done |
