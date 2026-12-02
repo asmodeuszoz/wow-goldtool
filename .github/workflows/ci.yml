@@ -386,6 +386,24 @@ jobs:
           cargo run -- fish-zone set 25 Ghostlands_Test_Water
           cargo run -- fish --limit 3
           cargo run -- fish --icons
+          # v0.30.0 (ADR 0045): the SEARCH speaks the German half too — the schema hop v9 -> v10
+          # adds the LOWERED twin `name_de_lc` (SQLite folds case for ASCII ONLY, the search needle is
+          # Rust-lowered, and German names ride umlauts — the frame's name_lc law re-rid); the migration
+          # chain POPULATES it in Rust from the stamped half (the chain MIGRATES, never refuses). The
+          # THREE steps: `search Abgenutztes` is a GERMAN-ONLY face (id 25's english half is `Worn
+          # Shortsword` — `name_lc LIKE %abgenutztes%` = 0, yet the door answers the row: the stamped
+          # copy makes it FINDABLE), `search Deutsche` rides the generic stamped copies the bounded
+          # whole-queue press above wrote (`Deutsche Test Gegen ß`, the ß re-rides through the Rust
+          # lowering), and `search sword` RE-RIDES the english half (LIVE faces on a fresh copy of the
+          # user's stamped file: Abgenutztes 5 / Kurzschwert 27 / fellgefütterte and FELLGEFÜTTERTE 2
+          # BOTH directions / sword 223 = the english census both ways — the new OR NEVER hides a half).
+          # The plant line asserts the HOP where it ships: schema_version 10 in the fixture meta AND
+          # the German-only word findable in name_de_lc — the era's law, CI-visible. Step count 78 -> 81
+          # step-lines, plant line ONE -> TWO, said so.
+          cargo run -- search Abgenutztes --limit 3
+          cargo run -- search Deutsche --limit 3
+          cargo run -- search sword --limit 3
+          python3 -c 'import sqlite3;s=sqlite3.connect("fixture.sqlite");assert s.execute("SELECT (SELECT value FROM meta WHERE key=\"schema_version\")").fetchone()[0]=="10";assert s.execute("SELECT COUNT(1) FROM item WHERE name_de_lc LIKE \"%abgenutztes%\"").fetchone()[0]>=1'
           cargo run -- fish-zone drop 25
           # v0.14.0 (ADR 0028): the RECIPES TAB asks this door WITHOUT a bound, so this
           # next step is the tab's OWN argv - `recipes --icons`, ZERO requests. The bound
