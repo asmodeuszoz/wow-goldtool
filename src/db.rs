@@ -273,12 +273,16 @@ pub const SQL_MIGRATE_TO_V9: &str = concat!(
 /// The search needle is lowered IN RUST (query.rs `text.to_lowercase()`), and SQLite's
 /// LIKE/LOWER fold case for ASCII ONLY — German names ride umlauts (`Ü`,`ä`,`ß`) — so
 /// matching a lowered query against the raw `name_de` would blind-answer ZERO for
-/// umlaut words. ALTER here, POPULATE in Rust right after (the chain MIGRATES, never
-/// refuses; the populate reads ONLY rows whose `name_de` holds a stamped half).
-pub const SQL_MIGRATE_TO_V10: &str = concat!(
-    "ALTER TABLE item ADD COLUMN name_de_lc TEXT;",
-    "CREATE INDEX item__name_de_lc ON item (name_de_lc);",
-);
+/// umlaut words. The hop PROVES its shape (see `ensure_name_de_lc` below): ALTER +
+/// index ONLY where the column is ABSENT (the era's OWN pair window measured a user
+/// app launch interrupted MID-POPULATE — column present, 3 356 of 17 424 twins
+/// written, meta STILL 9 — and a plain ALTER answered `migration rejected` rc 4 at
+/// EVERY door; the probe makes the hop idempotent, and `populate_name_de_lc` reads
+/// `name_de_lc IS NULL` so it FINISHES any partial write itself). Fresh CREATE grows
+/// the column + index directly.
+pub const SQL_V10_ALTER: &str = "ALTER TABLE item ADD COLUMN name_de_lc TEXT;";
+pub const SQL_V10_INDEX: &str = "CREATE INDEX item__name_de_lc ON item (name_de_lc);";
+pub const SQL_V10_PROBE: &str = "SELECT name_de_lc FROM item LIMIT 1 ";
 
 /// Marking an id as "the upstream has no forever record for it" (v0.5.3). The row
 /// must already exist (the list walk created it): an INSERT here would answer the
@@ -615,8 +619,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -657,8 +661,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -695,8 +699,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -729,8 +733,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -759,8 +763,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -785,8 +789,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -807,8 +811,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -825,8 +829,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -843,8 +847,8 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                     // (17 424 German copies at the era's ask) — a refusal would throw it
                     // away, so the chain ALTERs the lowered twin and POPULATES it in Rust
                     // from the stamped half. Zero rows lost, zero copies re-asked.
-                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
-                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                    match ensure_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match populate_name_de_lc(conn) {
@@ -3744,6 +3748,42 @@ pub fn write_name_de(conn: &Connection, item_id: i64, text: Option<String>, loca
     head.push(text_value(locale.clone()));
     head.push(int_value(Some(copied_at)));
     return bind_sql(conn, SQL_SET_NAME_DE, upsert_params(head), NAME_DE_VALUE_COUNT * 2 - 1);
+}
+
+/// v0.30.0 (ADR 0045): the hop PROBES before it GROWS — the era's OWN pair window
+/// measured the interrupted-migration class on the USER's file (their app launch was
+/// closed mid-migrate: column present, 3 356 of 17 424 twins written, meta STILL 9):
+/// a plain ALTER on that file answers `migration rejected` rc 4 at EVERY door. A
+/// present column means the ALTER already rode — skip it, and `populate_name_de_lc`
+/// (which reads `name_de_lc IS NULL`) finishes the partial write itself. A probe
+/// error that is NOT the missing-column class is propagated, never laundered.
+pub fn ensure_name_de_lc(conn: &Connection) -> AppResult<usize> {
+    let mut missing: bool = false;
+    match conn.prepare(SQL_V10_PROBE) {
+        Err(problem) => {
+            let text: String = format!("{}", problem);
+            match text.contains("no such column") {
+                true => missing = true,
+                false => return Err(AppError::db(format!("v10 probe rejected: {}", text))),
+            };
+        },
+        Ok(_) => {},
+    };
+    let mut hops: usize = 0;
+    match missing {
+        true => {
+            match conn.execute(SQL_V10_ALTER, ()) {
+                Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                Ok(value) => hops = value,
+            };
+            match conn.execute(SQL_V10_INDEX, ()) {
+                Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                Ok(_) => {},
+            };
+        },
+        false => {},
+    };
+    return Ok(hops);
 }
 
 /// v0.30.0 (ADR 0045): the migration POPULATES the lowered twin from the stamped half
