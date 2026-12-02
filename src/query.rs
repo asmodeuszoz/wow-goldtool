@@ -191,6 +191,7 @@ pub fn text_clauses(scope: String) -> String {
 /// How many needles the scope clause of `text_clauses` binds (one, three, two).
 pub fn text_needles(scope: String) -> usize {
     match scope.as_str() {
+        "description" => return 1,
         "all" => return 3,
         _ => {},
     }
