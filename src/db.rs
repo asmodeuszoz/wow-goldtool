@@ -41,7 +41,7 @@ use std::time::UNIX_EPOCH;
 /// build is still refused: we cannot know what it holds.
 // v0.29.0 (ADR 0044): schema `9` adds the FOUR stamped German-name columns (all
 // additive — the frame's OWN migration-chain law: a stale file migrates, never refuses).
-pub const SCHEMA_VERSION: i64 = 9;
+pub const SCHEMA_VERSION: i64 = 10;
 
 /// Default DB file name, used when WGT_DB does not point somewhere else.
 pub const DB_FILE_NAME: &str = "wow-goldtool.sqlite";
@@ -88,7 +88,7 @@ pub const SCHEMA_SQL: &str = concat!(
     // one it already saw missing). `name_de_locale` is the HONESTY marker the source
     // itself reports (`nameLocale`): a row whose ask FELL BACK to english carries the
     // english locale word and NO German name, so the UI can say WHY english rides.
-    "name_de TEXT, name_de_locale TEXT, name_de_at INTEGER, name_de_missing_at INTEGER,",
+    "name_de TEXT, name_de_lc TEXT, name_de_locale TEXT, name_de_at INTEGER, name_de_missing_at INTEGER,",
     "raw_json TEXT",
     ");",
     "CREATE TABLE watch (id INTEGER PRIMARY KEY, added_at INTEGER, note TEXT);",
@@ -110,6 +110,7 @@ pub const SCHEMA_SQL: &str = concat!(
     "CREATE TABLE recipe (spell_id INTEGER PRIMARY KEY, profession TEXT, recipe_name TEXT, crafted_item_id INTEGER, crafted_item_name TEXT, skill_required INTEGER, skill_tier TEXT, trivial_low INTEGER, trivial_high INTEGER, reagents_json TEXT, learned_json TEXT, acquisition TEXT, acquisition_note TEXT, source TEXT);",
     "CREATE INDEX recipe__crafted ON recipe (crafted_item_id);",
     "CREATE INDEX item__name_lc ON item (name_lc);",
+    "CREATE INDEX item__name_de_lc ON item (name_de_lc);",
     "CREATE INDEX price_history__item ON price_history (item_id);",
     "CREATE INDEX item__detail ON item (detail_synced_at);",
     "CREATE INDEX item__rank ON item (quality_rank, item_level);",
@@ -265,6 +266,18 @@ pub const SQL_MIGRATE_TO_V9: &str = concat!(
     "ALTER TABLE item ADD COLUMN name_de_locale TEXT;",
     "ALTER TABLE item ADD COLUMN name_de_at INTEGER;",
     "ALTER TABLE item ADD COLUMN name_de_missing_at INTEGER;",
+);
+
+/// v0.30.0 (ADR 0045): the German half gets the SAME lowered twin the english half
+/// already rides (`name_lc`, SCHEMA_SQL since v0.1.x, written by Rust `to_lowercase()`).
+/// The search needle is lowered IN RUST (query.rs `text.to_lowercase()`), and SQLite's
+/// LIKE/LOWER fold case for ASCII ONLY — German names ride umlauts (`Ü`,`ä`,`ß`) — so
+/// matching a lowered query against the raw `name_de` would blind-answer ZERO for
+/// umlaut words. ALTER here, POPULATE in Rust right after (the chain MIGRATES, never
+/// refuses; the populate reads ONLY rows whose `name_de` holds a stamped half).
+pub const SQL_MIGRATE_TO_V10: &str = concat!(
+    "ALTER TABLE item ADD COLUMN name_de_lc TEXT;",
+    "CREATE INDEX item__name_de_lc ON item (name_de_lc);",
 );
 
 /// Marking an id as "the upstream has no forever record for it" (v0.5.3). The row
@@ -602,6 +615,14 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -636,6 +657,14 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -666,6 +695,14 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -692,6 +729,14 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -714,6 +759,14 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -732,6 +785,14 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -746,6 +807,14 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
                         Ok(_) => {},
                     }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => {},
+                    }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
                         Err(problem) => return Err(problem),
                         Ok(_) => return Ok(()),
@@ -754,6 +823,32 @@ pub fn check_schema(conn: &Connection) -> AppResult<()> {
                 8 => {
                     match conn.execute_batch(SQL_MIGRATE_TO_V9) {
                         Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => {},
+                    }
+                    match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
+                        Err(problem) => return Err(problem),
+                        Ok(_) => return Ok(()),
+                    }
+                },
+                9 => {
+                    // v0.30.0's OWN hop: the user file sat at 9 with a stamped catalogue
+                    // (17 424 German copies at the era's ask) — a refusal would throw it
+                    // away, so the chain ALTERs the lowered twin and POPULATES it in Rust
+                    // from the stamped half. Zero rows lost, zero copies re-asked.
+                    match conn.execute_batch(SQL_MIGRATE_TO_V10) {
+                        Err(problem) => return Err(AppError::db(format!("migration rejected: {}", problem))),
+                        Ok(_) => {},
+                    }
+                    match populate_name_de_lc(conn) {
+                        Err(problem) => return Err(problem),
                         Ok(_) => {},
                     }
                     match meta_set(conn, "schema_version".to_string(), format!("{}", SCHEMA_VERSION)) {
@@ -3630,18 +3725,64 @@ pub fn translation_set(conn: &Connection, item_id: i64, text: String) -> AppResu
 pub const SQL_NAME_DE_ROW: &str = "SELECT name_de, name_de_locale, name_de_at, name_de_missing_at FROM item WHERE deleted_at IS NULL AND id = ? ";
 
 /// The stage writes a NAMED copy once (the row exists — the queue walks live rows):
-/// the value, the locale word the SOURCE reported (`nameLocale` — the honesty marker),
+/// the value, the LOWERED German twin (ADR 0045's v10 law: the search needle is
+/// Rust-lowered, so the stored half is Rust-lowered beside it — `name_lc`'s law
+/// re-rid), the locale word the SOURCE reported (`nameLocale` — the honesty marker),
 /// and the stamp. A re-run NEVER re-asks it (ADR 0017's once-per-copied-record law).
-pub const SQL_SET_NAME_DE: &str = "INSERT INTO item (id, name_de, name_de_locale, name_de_at) VALUES (?,?,?,?) ON CONFLICT (id) DO UPDATE SET name_de = ?, name_de_locale = ?, name_de_at = ?";
-pub const NAME_DE_VALUE_COUNT: usize = 4;
+pub const SQL_SET_NAME_DE: &str = "INSERT INTO item (id, name_de, name_de_lc, name_de_locale, name_de_at) VALUES (?,?,?,?,?) ON CONFLICT (id) DO UPDATE SET name_de = ?, name_de_lc = ?, name_de_locale = ?, name_de_at = ?";
+pub const NAME_DE_VALUE_COUNT: usize = 5;
 
 pub fn write_name_de(conn: &Connection, item_id: i64, text: Option<String>, locale: Option<String>, copied_at: i64) -> AppResult<usize> {
     let mut head: Vec<Value> = [].to_vec();
     head.push(Value::Integer(item_id));
     head.push(text_value(text.clone()));
+    let lowered: Option<String> = match text.clone() {
+        None => None,
+        Some(one_name) => Some(one_name.to_lowercase()),
+    };
+    head.push(text_value(lowered));
     head.push(text_value(locale.clone()));
     head.push(int_value(Some(copied_at)));
     return bind_sql(conn, SQL_SET_NAME_DE, upsert_params(head), NAME_DE_VALUE_COUNT * 2 - 1);
+}
+
+/// v0.30.0 (ADR 0045): the migration POPULATES the lowered twin from the stamped half
+/// (the frame's chain MIGRATES, never refuses, and a stale-but-named catalogue keeps
+/// its copies — ZERO re-asks, ZERO lost rows). SELECT first, UPDATE after: mutating
+/// while iterating a live row stream is the frame's hazard class.
+pub const SQL_NAME_DE_LC_ROWS: &str = "SELECT id, name_de FROM item WHERE deleted_at IS NULL AND name_de IS NOT NULL AND name_de_lc IS NULL ";
+pub const SQL_SET_NAME_DE_LC: &str = "UPDATE item SET name_de_lc = ? WHERE deleted_at IS NULL AND id = ? ";
+
+pub fn populate_name_de_lc(conn: &Connection) -> AppResult<usize> {
+    let mut stmt = match conn.prepare(SQL_NAME_DE_LC_ROWS) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let none: Vec<Value> = [].to_vec();
+    let mapped = match stmt.query_map(params_from_iter(none), |row|
+        Ok((row.get(0)?, row.get(1)?))
+    ) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut rows: Vec<(i64, String)> = [].to_vec();
+    for item in mapped {
+        match item {
+            Err(problem) => return Err(AppError::db(format!("{}", problem))),
+            Ok(pair) => rows.push(pair),
+        };
+    }
+    let mut written: usize = 0;
+    for pair in rows.clone() {
+        let mut params: Vec<Value> = [].to_vec();
+        params.push(Value::Text(pair.1.to_lowercase()));
+        params.push(Value::Integer(pair.0));
+        match bind_sql(conn, SQL_SET_NAME_DE_LC, params, 2) {
+            Err(problem) => return Err(problem),
+            Ok(hops) => written = written + hops,
+        };
+    }
+    return Ok(written);
 }
 
 /// v0.29.0 (ADR 0044): the NAME census every door echoes by NAME (ADR 0039\u2019s

@@ -171,21 +171,30 @@ pub fn text_clauses(scope: String) -> String {
             return format!("(tooltip_lc IS NOT NULL AND tooltip_lc LIKE ? ESCAPE '{}')", LIKE_ESCAPE);
         },
         "all" => {
+            // v0.30.0 (ADR 0045): the NAME halves ride BOTH languages — english
+            // `name_lc` AND the stamped, Rust-lowered German `name_de_lc`; the
+            // needle binds per clause position. A NULL German twin keeps the
+            // english half alive (`0 OR NULL` = NULL = false only when the
+            // english half also missed; `1 OR NULL` = 1) — measured at the door.
             let like: String = format!("LIKE ? ESCAPE '{}'", LIKE_ESCAPE);
-            return format!("(name_lc {} OR (tooltip_lc IS NOT NULL AND tooltip_lc {}))", like, like);
+            return format!("(name_lc {} OR name_de_lc {} OR (tooltip_lc IS NOT NULL AND tooltip_lc {}))", like, like, like);
         },
         _ => {},
     }
-    return format!("name_lc LIKE ? ESCAPE '{}'", LIKE_ESCAPE);
+    // v0.30.0 (ADR 0045): the DEFAULT name scope speaks BOTH halves — the 24th
+    // ask's measured face: `search Abgenutztes` answered `total 0` while the row
+    // held `name_de: "Abgenutztes Kurzschwert"`; the same needle on BOTH lowered
+    // columns answers the row, the english half of OTHER rows never disappears.
+    return format!("(name_lc LIKE ? ESCAPE '{}' OR name_de_lc LIKE ? ESCAPE '{}')", LIKE_ESCAPE, LIKE_ESCAPE);
 }
 
-/// How many needles the scope clause of `text_clauses` binds (one, one, two).
+/// How many needles the scope clause of `text_clauses` binds (one, three, two).
 pub fn text_needles(scope: String) -> usize {
     match scope.as_str() {
-        "all" => return 2,
+        "all" => return 3,
         _ => {},
     }
-    return 1;
+    return 2;
 }
 
 pub fn quality_clause() -> String {
