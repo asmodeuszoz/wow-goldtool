@@ -5,24 +5,7 @@ Forever** from the free [TheWoWDB](https://thewowdb.com/developers) JSON API and
 it in a local **SQLite** database, so browsing, filtering, searching and price-checking
 items works offline.
 
-Status: **v0.29.0 — a SETTINGS tab switches the app's words between English and Deutsch, and item names answer in the selected language WHERE this DB OWNS a German copy.**
-Pick `English` or `Deutsch (German)` in the settings tab: the app's OWN labels re-paint
-(`Übersicht`, `Suche`, `Beruf`, `Rezept`… — the app AUTHORS its UI words in both languages,
-it NEVER machine-translates, and an un-authored label keeps english, counted by name beside
-the switch), and every item door answers its GERMAN half where the file holds one — a name
-the second host stated ONCE and this DB now STAMPS (`name_de` + its locale marker + its two
-stamps, schema `9`), so a row shows "Abgenutztes Kurzschwert" instead of "Worn Shortsword"
-and NOTHING is fetched at a click. A row with no German half keeps its english name BESIDE a
-state word naming WHY (the source fell back to english / the name corpus holds no record for
-that id / never asked yet): the app NEVER invents a translation. The ONE reach that ever
-asks the name host is the Sync tab's `Names: copy the German names` button (the host's OWN
-50-id batch ceiling, and the stamped copy DRAINS the queue — each record is asked AT MOST
-ONCE EVER, so the whole catalogue is ~386 asks for 19 258 rows, not 19 258 asks, and a
-second press pays ZERO). The ZONES of fishing rows still ride as local stated facts
-(`fish-zone set/list/drop`) with their NAMED counters, the CRAFT family still answers SIX
-columns and the FISHING family FIVE (an absent column IS the truth), and icons, money words,
-skill chips and the stamped live price twin all ride from the DB's OWN copies: these doors
-spend ZERO requests.
+Status: **v0.30.0 — SEARCH speaks BOTH name halves, and the item cells paint the German one when the language says Deutsch.** `Abgenutztes` finds the row whose english name is `Worn Shortsword`: the name scopes match `name_lc` AND the LOWERED twin `name_de_lc` (schema `10` — the v9→v10 hop ALTERs that ONE additive column and the migration chain POPULATES it from the copies already riding: ZERO re-asks, ZERO lost rows; the umlaut case folds BOTH ways because BOTH sides are Rust-lowered — `FELLGEFÜTTERTE` finds `fellgefütterte`; a missing German half NEVER hides the english one — `sword` answers the SAME 223 on the stamped file both ways). A SETTINGS tab switches the app's words English ⇄ Deutsch (`Übersicht`, `Suche`, `Beruf`… — the app AUTHORS its UI words in both languages, it NEVER machine-translates, and un-authored labels keep english, counted by name beside the switch); every item door answers its GERMAN half where the file holds one — a name the second host stated ONCE and this DB now STAMPS (`name_de` + its locale marker + its two stamps, born at schema `9`), so a row shows "Abgenutztes Kurzschwert" instead of "Worn Shortsword" and NOTHING is fetched at a click. A row with no German half keeps its english name BESIDE a state word naming WHY (the source fell back to english / the name corpus holds no record for that id / never asked yet): the app NEVER invents a translation. The ONE reach that ever asks the name host is the Sync tab's `Names: copy the German names` button (the host's OWN 50-id batch ceiling, the stamped copy DRAINS the queue — each record is asked AT MOST ONCE EVER, the whole catalogue ~386 asks for 19 258 rows, and a second press pays ZERO). The ZONES of fishing rows still ride as local stated facts (`fish-zone set/list/drop`) with their NAMED counters, the CRAFT family still answers SIX columns and the FISHING family FIVE (an absent column IS the truth), and icons, money words, skill chips and the stamped live price twin all ride from the DB's OWN copies: these doors spend ZERO requests.
 The full audit trail of every release lives in [CHANGELOG.md](./CHANGELOG.md), the dated
 narrative in [docs/DEVLOG.md](./docs/DEVLOG.md), the measurement ladder in
 [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) and the decision records in
@@ -46,6 +29,7 @@ highest damage per second, most expensive vendor sell…).
 
 | Milestone | One short summary of what changed | State |
 | --------- | ----------------------------------- | ----- |
+| `v0.30.0` | the SEARCH speaks the German half: `Abgenutztes` FINDS the row whose english name is `Worn Shortsword` (schema hop v9→v10 ALTERS the ONE additive LOWERED twin `name_de_lc`, the migration chain POPULATES it from the stamped copies — ZERO re-asks, ZERO lost rows; umlaut case folds BOTH directions, Rust-lower on both sides; the english half NEVER hides — `sword` answers the SAME 223 both ways), and the shipped app carries the tree's ui at COMPILE time (brotli-decoded: embedded bytes md5-identical) — an app painting english over a stamped DB is a PRE-ERA BUILD, rebuilt by law | done |
 | `v0.29.0` | a SETTINGS tab switches English ⇄ Deutsch over the app's OWN authored vocabulary, and item names answer their GERMAN half where this DB stamps one (`name_de` + locale marker + two stamps, schema hop v8→v9): the name stage asks the second host in 50-id batches ONCE PER RECORD EVER (the copy drains the queue — a second press pays ZERO asks), every door only READS, and an absent half keeps english beside a state word naming WHY — the app never machine-translates and never invents a name | done |
 | `v0.28.0` | the FISHING ranking sheds the MATERIALS-COST column (a ranked table's shape names its OWN family's columns: caught rows have no materials, an absent column is the truth), the fishing rows ride their OWN FIVE-column table beside the craft table's SIX, and the profit tab clears whichever family it did not answer | done |
 | `v0.27.0` | the PROFIT table gains the FISHING family: `fish` ranks the RAW stack by the NET you get (live sell − the AH's 5% fee, cost CAUGHT not crafted), `fish-zone` states WHERE you cast as a local fact (the catalogue's own copies name no zones — measured, counted by name, never invented), and the profit tab's TENTH option rides both | done |

@@ -54,7 +54,7 @@ See [ADR 0006](./DECISIONS/0006-checked-missing-third-state.md),
 [ADR 0016](./DECISIONS/0016-the-price-homes.md) and
 [ADR 0021](./DECISIONS/0021-the-recipe-doors.md).
 
-## Schema (`schema_version = 9` — v0.29.0's hop, FOUR additive columns)
+## Schema (`schema_version = 10` — v0.29.0's hop grew FOUR additive columns, v0.30.0's grew the LOWERED twin `name_de_lc`)
 
 ```sql
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
@@ -718,6 +718,10 @@ from these columns and the meta key, and the ONLY thing that ever asks the name 
 `runSync(stage)` chunk loop at the host's OWN 50-id batch ceiling). `pull-all` stays PUT — folding a
 SECOND host's ~386 asks into ONE click the ask never named is said so as a FORWARD option, not
 laundered into now.
+
+## The lowered German twin (v0.30.0, ADR 0045) — the copy becomes FINDABLE
+
+`name_de_lc TEXT` + `CREATE INDEX item__name_de_lc` — the LOWERED copy of `name_de`, `name_lc`'s OWN Rust-law re-rid: SQLite's LIKE/LOWER fold case for ASCII ONLY, the search needle is Rust-lowered, German names ride `ü/ä/ß`. Fresh CREATE grows the column + index; `SQL_MIGRATE_TO_V10` ALTERs; EVERY migration arm (1..9) POPULATES the twin in RUST from the stamped half (`populate_name_de_lc`: SELECT first, UPDATE after — the frame's iterate-while-mutating hazard law; a stale-but-named catalogue KEEPS its copies, ZERO re-asks, ZERO lost rows); `write_name_de` writes the twin beside EVERY new stamp (`SQL_SET_NAME_DE` grows to 5 values, `NAME_DE_VALUE_COUNT * 2 - 1` binds). Search: `name`/`all` scopes match `name_lc LIKE ? OR name_de_lc LIKE ?` — the needle COUNT rides WITH the clause (1/3/2); a NULL twin NEVER hides the english half. The stated `trans_de_` overrides ride META, not a column — NOT searchable by this SQL, a NAMED gap (ADR 0045's FORWARD half).
 
 ## Query recipes
 
