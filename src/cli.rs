@@ -1195,6 +1195,17 @@ pub fn cmd_status(inv: &Invocation) -> AppResult<String> {
 /// ADR 0004's refusal contract). The burst schedule RE-PLANS per stage (a fresh RateBudget
 /// each — said so: stages have different ask SHAPES, and smuggling one schedule across
 /// pages/files/records would claim a wire the doors do not share).
+/// v0.29.0-on-the-new-base (27th ask): the closure press that has NOTHING left answers ZERO
+/// asks - the stages' `wanted`-empty convention means the FULL queue, so an empty closure
+/// intersection must NEVER degenerate into a full crawl (MEASURED: the chain's tooltip and
+/// price legs walked the FULL queues, 15 954 / 2 021 rows, when the closure was already whole).
+pub fn closure_empty_report(word: String) -> SyncReport {
+    let mut one: SyncReport = SyncReport::make(word.clone());
+    one.complete = true;
+    one.message = format!("CLOSURE press at stage {}: the stage's OWN pending queue holds NOTHING the RECIPE table NAMES - 0 asks (the closure walk is whole for this DB; the FULL crawl remains WITHOUT the word, ADR 0046's law; said so: an empty closure intersection answers ZERO, never a degenerated full crawl)", word.clone());
+    return one;
+}
+
 pub fn cmd_pull_all(inv: &Invocation) -> AppResult<String> {
     if inv.id_list.len() > 0 || inv.watch {
         return Err(AppError::usage("pull-all chains WHOLE stage queues: --ids/--watch name nothing there (a targeted or watched press belongs to the single-stage sync door — drop the word or run sync --stage ... --ids/--watch)".to_string()));
@@ -1263,6 +1274,9 @@ pub fn cmd_pull_all(inv: &Invocation) -> AppResult<String> {
                     Err(problem) => return Err(problem),
                     Ok(value) => value,
                 };
+                if inv.closure && wanted.is_empty() {
+                    Ok(closure_empty_report(word.clone()))
+                } else {
                 match word.as_str() {
                     "detail" => match sync_detail(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
                         Err(problem) => Err(problem),
@@ -1280,6 +1294,7 @@ pub fn cmd_pull_all(inv: &Invocation) -> AppResult<String> {
                         Err(problem) => Err(problem),
                         Ok(value) => Ok(value),
                     },
+                }
                 }
             },
         };
@@ -1416,6 +1431,13 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
             Ok(value) => value,
         };
         note_closure_targets(&inv, &wanted);
+        if inv.closure && wanted.is_empty() {
+            // v0.29.0-on-the-new-base (27th ask): MEASURED trap - the stages' wanted-empty
+            // convention means the FULL queue (SQL_PENDING_TOOLTIP alone is 15 954 rows on
+            // the user's file), so an EMPTY closure intersection must NEVER degenerate into
+            // a full crawl: a closure press that has nothing left answers ZERO asks.
+            return Ok(json_report(closure_empty_report(inv.stage.clone())));
+        }
         if wanted.is_empty() {
             eprintln!("tooltip stage queue: every answered record whose tooltip was never fetched nor checked");
         } else {
@@ -1439,6 +1461,13 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
             Ok(value) => value,
         };
         note_closure_targets(&inv, &wanted);
+        if inv.closure && wanted.is_empty() {
+            // v0.29.0-on-the-new-base (27th ask): MEASURED trap - the stages' wanted-empty
+            // convention means the FULL queue (SQL_PENDING_TOOLTIP alone is 15 954 rows on
+            // the user's file), so an EMPTY closure intersection must NEVER degenerate into
+            // a full crawl: a closure press that has nothing left answers ZERO asks.
+            return Ok(json_report(closure_empty_report(inv.stage.clone())));
+        }
         if wanted.is_empty() {
             eprintln!("icon stage queue: every answered record whose icon was never fetched nor checked");
         } else {
@@ -1462,6 +1491,13 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
             Ok(value) => value,
         };
         note_closure_targets(&inv, &wanted);
+        if inv.closure && wanted.is_empty() {
+            // v0.29.0-on-the-new-base (27th ask): MEASURED trap - the stages' wanted-empty
+            // convention means the FULL queue (SQL_PENDING_TOOLTIP alone is 15 954 rows on
+            // the user's file), so an EMPTY closure intersection must NEVER degenerate into
+            // a full crawl: a closure press that has nothing left answers ZERO asks.
+            return Ok(json_report(closure_empty_report(inv.stage.clone())));
+        }
         if wanted.is_empty() {
             eprintln!("price stage queue: every copied record whose live price was never refreshed nor checked as price-less");
         } else {
@@ -1492,6 +1528,13 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
         Ok(value) => value,
     };
     note_closure_targets(&inv, &wanted);
+        if inv.closure && wanted.is_empty() {
+        // v0.29.0-on-the-new-base (27th ask): MEASURED trap - the stages' wanted-empty
+        // convention means the FULL queue (SQL_PENDING_TOOLTIP alone is 15 954 rows on
+        // the user's file), so an EMPTY closure intersection must NEVER degenerate into
+        // a full crawl: a closure press that has nothing left answers ZERO asks.
+        return Ok(json_report(closure_empty_report(inv.stage.clone())));
+    }
     if wanted.is_empty() {
         eprintln!("fetching item details: this is the slow stage, about two records per second");
     } else {
