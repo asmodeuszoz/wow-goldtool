@@ -333,3 +333,16 @@ GET https://raw.githubusercontent.com/Nyte-fyre/ReagentRoute/main/data/{alchemy,
   → rendered in the UI footer and in every item detail card.
 * Do not resell the raw data as a dataset. We only ship per-item caches inside the app.
 * Breaking API changes ship under `/api/v2/` — we pin `/api/v1/` explicitly.
+## The bulk-shape probes (measured 2026-12-20 — v0.28.0-on-the-new-base, ADR 0046)
+
+* Five plausible BULK shapes against the live host ALL answered 404: `api/v1/forever/price/item/ID`
+  · `api/v1/forever/prices/item/ID` · `api/v1/forever/items?ids=774,818` (the echo names the door
+  grammar: `unknown_kind`, kinds = item,spell,quest,npc,zone,sound) · `api/v1/forever/item/?ids=`
+  · a comma-id tooltip (`No item 22383,774`). **There is NO batched ask to ride** — per-record doors
+  are the WHOLE wire truth on this host (the SECOND source's dataset door with `?ids=` batches belongs
+  to an abandoned era and does NOT ride this base).
+* The pacing ceiling stays the host's OWN: burst 120, refill 2 req/s per IP, 429 + `Retry-After`
+  beyond (docs/API.md's section above). The era's speed law is therefore WALK-SIZE (the recipe
+  closure), never concurrency, said so at ADR 0046 rather than pretending the crawl got faster
+  by breaking the schedule.
+
