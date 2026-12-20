@@ -285,6 +285,20 @@ jobs:
           cargo run -- sync --stage recipes --fixture http://127.0.0.1:8765 --budget 3
           cargo run -- sync --stage recipes --fixture http://127.0.0.1:8765
           cargo run -- sync --stage recipes --fixture http://127.0.0.1:8765
+          # v0.28.0-ON-THE-NEW-BASE (26th ask): the stages grow --closure — the RECIPE CLOSURE (crafted UNION
+          # materials ∩ the stage's OWN pending queue — measured 1 406 records on a fresh user COPY vs 19 401
+          # full-catalogue rows: ≈ 25 min instead of ≈ 5.4 h for the profit layer). THE PHYSICS IS SAID SO,
+          # not fought: the host states burst 120 refilled at 2 req/s PER IP (docs/API.md measured, RateBudget
+          # rides it) and FIVE live bulk-shape probes all answered 404 (`forever/price/item`, `forever/prices/item`,
+          # `forever/items?ids=`, `item/?ids=`, comma-id tooltip) plus an `unknown_kind` echo — NO batched ask
+          # EXISTS to ride, and beating the refill by concurrency would only storm 429s. The TWO steps press
+          # the closure BOUNDED (budget 1 each — a bounded press, the queue resumes); the plant asserts the
+          # CLOSURE ARITHMETIC where it ships: recipe-named ids ∩ live rows >= 1 on the fixture. Refusal faces
+          # (list/recipes --closure rc 2) ride the AUDIT windows — NEVER a bare smoke step (a rc-2 line would
+          # abort the block, said so). Step count 65 -> 67 step-lines, plant line ONE -> TWO, said so.
+          cargo run -- sync --stage tooltip --closure --budget 1 --fixture http://127.0.0.1:8765
+          cargo run -- sync --stage price --closure --budget 1 --fixture http://127.0.0.1:8765
+          python3 -c 'import sqlite3,json;s=sqlite3.connect("fixture.sqlite");ids=set([r[0] for r in s.execute("SELECT crafted_item_id,reagents_json FROM recipe") if r[0] is not None]+[p["item_id"] for r in s.execute("SELECT crafted_item_id,reagents_json FROM recipe") for p in json.loads(r[1] or "[]")]);live=set([r[0] for r in s.execute("SELECT id FROM item WHERE deleted_at IS NULL AND manual_at IS NULL")]);assert len(ids & live)>=1'
           cargo run -- recipes --limit 40
           cargo run -- recipes --profession Alchemy --limit 3
           cargo run -- recipes --profession Enchanting --icons --limit 4
