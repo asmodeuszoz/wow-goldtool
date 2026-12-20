@@ -1218,6 +1218,7 @@ pub fn cmd_pull_all(inv: &Invocation) -> AppResult<String> {
     let mut reports: Vec<String> = [].to_vec();
     let mut chain_done: bool = true;
     let mut stopped_word: String = "".to_string();
+    let mut failed_words: Vec<String> = [].to_vec();
     for word in stage_words.clone() {
         let stage_inv: Invocation = Invocation {
             verb: "sync".to_string(),
@@ -1248,14 +1249,14 @@ pub fn cmd_pull_all(inv: &Invocation) -> AppResult<String> {
         };
         let budget: RateBudget = RateBudget::new();
         let cancel: CancelFlag = CancelFlag::make();
-        let stage_report: SyncReport = match word.as_str() {
+        let stage_answer: AppResult<SyncReport> = match word.as_str() {
             "list" => match sync_list(client.clone(), &conn, budget, inv.budget, &cancel) {
-                Err(problem) => return Err(problem),
-                Ok(value) => value,
+                Err(problem) => Err(problem),
+                Ok(value) => Ok(value),
             },
             "recipes" => match sync_recipes(client.clone(), &conn, budget, None, &cancel) {
-                Err(problem) => return Err(problem),
-                Ok(value) => value,
+                Err(problem) => Err(problem),
+                Ok(value) => Ok(value),
             },
             _ => {
                 let wanted: Vec<i64> = match detail_targets(&conn, &stage_inv) {
@@ -1264,31 +1265,47 @@ pub fn cmd_pull_all(inv: &Invocation) -> AppResult<String> {
                 };
                 match word.as_str() {
                     "detail" => match sync_detail(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
-                        Err(problem) => return Err(problem),
-                        Ok(value) => value,
+                        Err(problem) => Err(problem),
+                        Ok(value) => Ok(value),
                     },
                     "icons" => match sync_icons(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
-                        Err(problem) => return Err(problem),
-                        Ok(value) => value,
+                        Err(problem) => Err(problem),
+                        Ok(value) => Ok(value),
                     },
                     "tooltip" => match sync_tooltips(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
-                        Err(problem) => return Err(problem),
-                        Ok(value) => value,
+                        Err(problem) => Err(problem),
+                        Ok(value) => Ok(value),
                     },
                     _ => match sync_prices(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
-                        Err(problem) => return Err(problem),
-                        Ok(value) => value,
+                        Err(problem) => Err(problem),
+                        Ok(value) => Ok(value),
                     },
                 }
             },
         };
-        eprintln!("pull-all chain: stage {} answers {} requests, {} written, complete {}", word.clone(), stage_report.requests, stage_report.written, match stage_report.complete { true => "yes", false => "NO — chain stops here" });
-        let stage_done: bool = stage_report.complete;
-        reports.push(json_report(stage_report));
-        if !stage_done {
-            chain_done = false;
-            stopped_word = word.clone();
-            break;
+        match stage_answer {
+            Err(problem) => {
+                // v0.29.0-on-the-new-base (27th ask): a STAGE FAILURE names itself and the
+                // chain CONTINUES - the alternative (aborting) is what the era MEASURED first
+                // and it cost the user a dead session: the icon door's rc-3 class (an asset
+                // host answering 403 AccessDenied) killed the chain so tooltip/price NEVER ran.
+                // NOTHING is marked here: ADR 0008's law (measured 2026-11-20, docs/API.md) says
+                // a 403 states NOTHING about an icon, so the icon stays PENDING and resumable -
+                // laundering an unstated fact into a stamp was the era's OWN first answer and it
+                // was REVERTED FORWARD (said so at that commit).
+                failed_words.push(word.clone());
+                eprintln!("pull-all chain: stage {} answered a STAGE FAILURE: {} - the chain CONTINUES with the queues that remain (NOTHING is marked: ADR 0008 keeps a fact the upstream never stated unstated; the stage's own queue stays pending and RESUMABLE)", word.clone(), problem.message.clone());
+                chain_done = false;
+            },
+            Ok(stage_report) => {
+                let stage_done: bool = stage_report.complete;
+                reports.push(json_report(stage_report));
+                if !stage_done {
+                    chain_done = false;
+                    stopped_word = word.clone();
+                    break;
+                }
+            },
         }
     }
     let mut joined: String = "[".to_string();
@@ -1305,10 +1322,35 @@ pub fn cmd_pull_all(inv: &Invocation) -> AppResult<String> {
     parts.push(fragment("chain".to_string(), "true".to_string()));
     parts.push(fragment("closure".to_string(), match inv.closure { true => "true".to_string(), false => "false".to_string() }));
     parts.push(fragment("stages".to_string(), joined));
+    let mut joined_failed: String = "[".to_string();
+    let mut first_failed: bool = true;
+    for one in failed_words.clone() {
+        match first_failed {
+            true => first_failed = false,
+            false => joined_failed = joined_failed + ",",
+        };
+        joined_failed = format!("{}{}", joined_failed, json_text(one.clone()));
+    }
+    joined_failed = joined_failed + "]";
+    parts.push(fragment("failed".to_string(), joined_failed));
     parts.push(fragment("complete".to_string(), match chain_done { true => "true".to_string(), false => "false".to_string() }));
-    let chain_msg: String = match stopped_word == "" {
-        true => "pull-all chain: every stage ran to the end in ONE session — list walked, recipe files answered (closure presses), details, icon files, tooltip copies and live twins each stamped or REUSED where the ONCE-EVER law already rode; the profit layer is now whole for what this DB holds".to_string(),
-        false => format!("pull-all chain STOPPED at stage {}: its OWN report says WHY (a bounded press, a cancel, or a stage queue that resumed elsewhere); every stage's queue RESUMES where it stopped and already-stamped records pay ZERO asks (ADR 0017 kept)", stopped_word.clone()),
+    let chain_msg: String = match failed_words.len() {
+        0 => match stopped_word == "" {
+            true => "pull-all chain: every stage ran to the end in ONE session — list walked, recipe files answered (closure presses), details, icon files, tooltip copies and live twins each stamped or REUSED where the ONCE-EVER law already rode; the profit layer is now whole for what this DB holds".to_string(),
+            false => format!("pull-all chain STOPPED at stage {}: its OWN report says WHY (a bounded press, a cancel, or a stage queue that resumed elsewhere); every stage's queue RESUMES where it stopped and already-stamped records pay ZERO asks (ADR 0017 kept)", stopped_word.clone()),
+        },
+        _ => {
+            let mut named: String = "".to_string();
+            let mut step: i64 = 0;
+            for one in failed_words.clone() {
+                if step > 0 {
+                    named = format!("{}{}", named, " + ".to_string());
+                }
+                named = format!("{}{}", named, one.clone());
+                step = step + 1;
+            }
+            format!("pull-all chain: {} stage(s) answered a STAGE FAILURE named ({}) and the chain CONTINUED with the queues that remain — NOTHING was marked at a failed stage (ADR 0008: a fact the upstream never stated, e.g. an asset host answering 403 AccessDenied, stays UNSTATED and its queue stays PENDING and resumable), every OTHER stage walked, and already-stamped records paid ZERO asks (ADR 0017 kept)", failed_words.len(), named.clone())
+        },
     };
     parts.push(fragment("message".to_string(), json_text(chain_msg)));
     return Ok(object(parts));
