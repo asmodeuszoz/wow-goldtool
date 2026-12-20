@@ -145,6 +145,26 @@ come from, and these two shapes are the ONLY two seen on answered records:
   excludes copied icons, see `docs/DATABASE.md`), so there is no revalidation path
   whose promise we would need to keep.
 
+### The asset hosts answer DIFFERENTLY (measured 2026-12-20, v0.29.0-on-the-new-base)
+
+* `https://thewowdb.com/assets/icons/inv_axe_11.jpg` answers **`200` with 1 936 B** (a real JPEG)
+  to the frame's OWN `User-Agent` (`wow-goldtool 0.29.0 (<repo>)`).
+* `https://render.worldofwarcraft.com/us/icons/56/inv_helm_armor_buckledhat_b_01_blue.jpg` answers
+  **`403` with 263 B** of `<Error><Code>AccessDenied</Code>…` — a SECOND probe of a different
+  render-host icon answers the SAME 403/263 B: the refusal is HOST-WIDE today, not one bad file.
+  (The census on the user's file: 3 286 rows name a `render.*` icon_url, 10 219 name a
+  `thewowdb.*` one, 19 381 name an `icon_url` at all, 12 664 hold copied bytes.)
+* Therefore the era that chained the stages (v0.29.0-on-the-new-base, `pull-all`) MEASURED the
+  consequence: an asset host answering `403` makes the icon stage answer a STAGE FAILURE (exit `3`,
+  NOTHING marked, the icon stays pending) — and the CHAIN door names that failure and CONTINUES with
+  the queues that remain, so ONE long session still reaches the tooltip copies and the live-price
+  twins. The icon door's own law rides UNMOVED (ADR 0008, kept word-for-word): a `403` states NO
+  fact about an icon — AccessDenied is a fact about the CLIENT's access — so NO third-state stamp is
+  written and no re-ask door exists (said so; the era's OWN first answer moved the stamp and was
+  REVERTED FORWARD, its record naming why). A `5xx` and a request that never got an answer stay ERRs. The sibling doors (detail/icons-file/tooltip/price on the API host) keep their 404-class
+  law PUT — a 403 there is NOT measured yet, so it stays said-so FORWARD, never smuggled in.
+
+
 ## Tooltip copy (the door the description lives behind)
 
 Measured 2026-11-20 against the live catalogue — this is where v0.8.0's description copies
