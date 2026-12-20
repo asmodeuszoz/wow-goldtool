@@ -851,31 +851,6 @@ pub fn sync_icons(client: Client, conn: &Connection, mut budget: RateBudget, id_
                             break;
                         },
                         HttpKind::Failed => {
-                            // v0.29.0-on-the-new-base (27th ask, the era's OWN chain face):
-                            // MEASURED defect, never laundered silently - the user's file
-                            // carries `icon of item 252482 answered 403` at this door, and
-                            // the frame's FIRST answer turned the whole session into rc 3
-                            // (a network ERR killing the chain, so the price leg never ran).
-                            // A 4xx ANSWER from an asset host (429 rides rate-limited above,
-                            // 404 rides Missing above) is a FACT about delivery to this
-                            // client: the host ANSWERED, the file is not fetchable here.
-                            // It rides the stage's OWN third state (mark_icon_missing_at:
-                            // checked once, never asked again - ADR 0006/0017's class) so
-                            // ONE long session keeps walking - the chain's law says a stage
-                            // that does not finish STOPS, it never says an ANSWERED refusal
-                            // aborts. A 5xx (an upstream failure, NOT a fact about the file)
-                            // or a request that never got an answer at all (the Err ABOVE
-                            // this match - a transport failure) stays an ERR: laundering a
-                            // real failure into a stamp would hide it, said so.
-                            if response.status >= 400 && response.status < 500 {
-                                report.missing = report.missing + 1;
-                                match mark_icon_missing_at(conn, id, unix_now()) {
-                                    Err(problem) => return Err(problem),
-                                    Ok(_) => {},
-                                }
-                                report.items = report.items + 1;
-                                break;
-                            }
                             return Err(AppError::network(format!("icon of item {} answered {}", id, response.status)));
                         },
                         HttpKind::NotModified => {
