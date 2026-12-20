@@ -65,3 +65,23 @@ rather than re-using abandoned numbers.
   said so FORWARD, today the closure spans ALL eight.
 * The user's rollback stands: no name layer / no language doors on this base — the era NEVER
   resurrects abandoned laws without the user's word.
+
+## FOLDED appendix — the closure fill MEASURED (v0.28.0-on-the-new-base, post-tag)
+
+* Data action THROUGH THE APP'S OWN doors on the user's ORIGINAL (explicit `WGT_DB` — the 26th
+  ask's fix, INTENDED, said so): tooltip `--closure` **787 targets → 787 copies, 348 s, complete
+  true** · price `--closure` **787 targets → 705 written + 82 checked no-auction-price, 349 s,
+  complete true** · icons `--closure` **0 pending → ZERO asks** (ADR 0017's ONCE-EVER law visible
+  at the door). The closure's profit layer: **1 574 asks ≈ 11.6 min measured** vs ≈ 5.4 h whole.
+* 8-job census after the fill: Alchemy 113/48 · Blacksmithing 250/60 · Cooking 81/38 · Enchanting
+  152/2 · Engineering 161/60 · First Aid 15/4 · Leatherworking 232/89 · Tailoring 236/67 →
+  **matching 1 240 · profitable 368 · shown 368** (the 25th ask's ranking answers with real rows;
+  its emptiness was `skipped.cost_incomplete` gating named by the door — the fresh base held ZERO
+  copies/twins, and the targeted fills beside this closure fill closed it, said so).
+* DEFECT NAMED, NEVER laundered: `icon of item 252482 answered 403` — the asset host's 403 rides
+  the stage's OWN never-asked-again third-state class (the 404-class counter); a fix needs a re-ask
+  half and ADR 0006/0017's stamps say NONE exists — the ABSENCE is the honest shape, said so.
+* The era's OWN chain+tag run: `50669025501` SUCCESS — CI #85, 8 m 23 s, head `9ae962c` = the tag's
+  target (tag-obj `b125a88…` payload PUT, NEVER edited), FIVE jobs SUCCESS via `gh api` job records
+  (the Actions page hides conclusions — said so), the test job's smoke step green on the GROWN
+  67-block: the closure law is CI-TRUE on the PUSHED tree.
