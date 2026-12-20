@@ -75,3 +75,36 @@ doc is 0047, no abandoned number re-used.
   empty (0 asks, rc 0) — a "nothing to do" summary line stays FORWARD.
 * A `--jobs N` shape that names BOTH rungs (chain + closure in one word) — refused today (physics
   says one process, one schedule; ADR 0046's class), the combination stays named, not smuggled.
+
+## FOLDED appendix — the era's OWN faces MEASURED (v0.29.0-on-the-new-base, post-tag)
+
+* **The ONE-session law OPERATED** (user's file, app's OWN doors, explicit `WGT_DB`, intended data
+  actions said so): face A rc 0 `failed ["tooltip","price"]` — two TRANSPORT-class stage failures
+  (error sending request at `tooltip/forever/item/2795` and `…/item/25`) NAMED, chain CONTINUED;
+  face B (fixed tree) rc 0 **complete true / failed []** — list 195 pages (110 s), recipes 8 files
+  (8/8 same copy → 304s), detail/icons/tooltip/price **ZERO asks** (closure whole): ONE session
+  end-to-end. MY copy's chain session: **53 s**, six stages complete, `failed []`.
+* **The wanted-empty TRAP measured and killed** (`d9eca6f`): `SQL_PENDING_TOOLTIP` = 15 954 and
+  `SQL_PENDING_PRICE` = 2 021 on the user's file — a closure press with an EMPTY intersection used
+  to walk those WHOLE queues (and burned 861 non-closure tooltip copies). `closure_empty_report`
+  answers `complete true / 0 requests / 0 asks` naming the law, at all FIVE per-record faces
+  (four in `cmd_sync` + the chain's `_` arm): single-stage and chain presses stay ONE shape (ADR 0014).
+* **The stage-failure class stays an ERR at the DOOR and is NAMED at the CHAIN** (ADR 0008 KEPT
+  word-for-word: `403 AccessDenied` states no fact about an icon → NOTHING marked, the queue stays
+  pending and resumable; docs/API.md's re-measured fact: `render.worldofwarcraft.com` answers 403/263 B
+  HOST-wide today while `thewowdb.com/assets` answers 200/1 936 B). The era's OWN first answer wrote
+  the stamp — it lives **REVERTED** (`46e8c6e` → `82505c7`, both LOCAL at the revert, ZERO pushed
+  payload moved) and the DATA it left (87 `render.* icon_missing_at` stamps, 0 `thewowdb.*`, 0 double,
+  0 closure members) is recorded as a measured artifact whose meaning asserts a state upstream never
+  stated; NO un-stamp door exists today (said so FORWARD), and the ranking's numbers (1 240 / 368 / 368)
+  ride UNAFFECTED because none of the 87 is a closure member — said so, not assumed.
+* CI: **#86 `50671964207` SUCCESS** (10 m 40 s, head `5150cd2` = the tag's target, tag-obj `0308714…`
+  PUT) and **#87 `50674366572` SUCCESS** (9 m 37 s, head `4e7d497`, the test job's smoke step GREEN on
+  the GROWN 69-step block). clippy **0 errors / 926** (honest set history 923 → 928 → 926). Tag `v0.29.0`
+  PUT on `5150cd2`, payload never edited; `main` after the fix-chain push `4e7d497`; **45** remote tags;
+  ≤ `v0.27.0` (→ `94e8993`) PUT; the user's rollback (main force-rewound to `66dee41`, the old 0.28/0.29/0.30
+  tags DELETED) keeps its record — the numbers RE-BIRTH here, nothing abandoned is resurrected.
+* Record-citation defect kept NAMED (the pushed record's chain line cites `7afe9be` beside the banner
+  words; the banner rides **`9584b4b`**, and the push-chain order is `e6532f7` → `7afe9be` → `2b45ec8`
+  → `9584b4b` → `5150cd2` → `46e8c6e`(reverted) → `82505c7` → `d229523` → `5a8f93d` → `4e7d497` →
+  `d9eca6f` → this fold): a pushed message is its payload and NEVER moves, so the truth re-states HERE.
