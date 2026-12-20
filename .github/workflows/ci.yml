@@ -309,6 +309,13 @@ jobs:
           # TWO steps press the chain BOUNDED (budget 1 per stage on the fixture): the rc is 0 either way -
           # bounded-stop is a COMPLETE answer that names its stop, not an error (ADR 0004's contract). The
           # refusal face (pull-all --ids rc 2) rides the AUDIT windows, NEVER a bare smoke step (an rc-2 line
+          # bounded-stop is a COMPLETE answer that names its stop, not an error (ADR 0004's contract). A STAGE
+          # FAILURE is the OTHER half, MEASURED by the era's OWN session face: a door answering rc 3 (an asset host
+          # answering 403 AccessDenied at the icon door - docs/API.md's class, measured 2026-11-20 AND 2026-12-20)
+          # does NOT abort the chain: it names itself into the chain's NEW `failed` array and the chain CONTINUES with
+          # the queues that remain, NOTHING marked (ADR 0008 KEPT word-for-word: a 403 states no fact about an icon,
+          # so the stage's queue stays PENDING and resumable) - one long session still reaches tooltip + price. The
+          # fixture steps answer `failed: []` PUT (the fixture answers no 403 class); step census PUT 69 step-lines.
           # would abort the block, said so). Step count 67 -> 69 step-lines, plant line stays TWO.
           cargo run -- pull-all --budget 1 --fixture http://127.0.0.1:8765
           cargo run -- pull-all --closure --budget 1 --fixture http://127.0.0.1:8765
