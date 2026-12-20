@@ -54,12 +54,17 @@ doc is 0047, no abandoned number re-used.
   bounded legs' page/queue asks); fixture closure ∩ live stays 5 (the v0.28.0 plant rides PUT).
 * The ONE-SESSION full faces ride at the era's FOLD (the user file through the app's OWN doors,
   explicit `WGT_DB` — INTENDED data actions, said so beside the numbers).
+* Record-citation defect NAMED, NEVER laundered (found by the era's OWN post-record census): the pushed
+  record's chain line cites `7afe9be` — the feat(ui) SHA — beside the banner words; the banner rides
+  **`9584b4b`** (chore, Cargo.toml 1 + Cargo.lock 1). A PUSHED commit message is its payload and NEVER
+  moves (same law as tags) — so the truth re-states HERE, said so, and the docs' own chain lines keep
+  the correct SHA.
 * Chain: `e6532f7` feat(cli) (the door, 131 ins; the era's OWN compile stumbles — String+String
   concat, match-arm `&str` halves, use-after-move on the stage report (read `complete` BEFORE the
   `json_report` move), `unused_mut` per-stage budget — cleared INSIDE the change, intermediate
   states NEVER landed, said so) · `7afe9be` feat(ui) (five-stage chain + closure twin + the
   `extra` argv half; `node --check` PARSE-OK, DOM NEVER WITNESSED — parse/grep only) · `2b45ec8`
-  chore(ci) (67 -> 69 step-lines, plant TWO kept) · chore (banner JUMPS 0.28.0 -> 0.29.0, toml 1 +
+  chore(ci) (67 -> 69 step-lines, plant TWO kept) · `9584b4b` chore (banner JUMPS 0.28.0 -> 0.29.0, toml 1 +
   lock 1, binary string x2) · this record + tag `v0.29.0` (fresh birth).
 
 ## FORWARD words kept open (measured against this ADR before any land)
