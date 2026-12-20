@@ -5,7 +5,7 @@ Forever** from the free [TheWoWDB](https://thewowdb.com/developers) JSON API and
 it in a local **SQLite** database, so browsing, filtering, searching and price-checking
 items works offline.
 
-Status: **v0.28.0 — the data refresh grew a REAL fast lane: `--closure` walks ONLY the records the RECIPE table NAMES (crafted ∪ materials — 1 406 on a fresh COPY, not 19 401), each stage ∩ its OWN pending queue (already-stamped records pay ZERO asks), and the host's PHYSICS is RECORDED, not fought (burst 120, refill 2 req/s per IP, five bulk-shape probes measured 404 — NO batched ask exists; a faster FULL crawl is physically impossible, so the honest speed is walking LESS).**
+Status: **v0.29.0 — syncing EVERYTHING is ONE long session now: `pull-all` chains list → recipes → detail → icons → tooltip → price inside ONE door (a stage that does not finish STOPS the chain and names WHICH stage where, every queue RESUMES, and the ONCE-EVER stamps make a re-run pay ZERO asks), and `Pull all info: the closure (fast)` walks ONLY the records the RECIPE table NAMES — 1 406, not 19 401 — so the profit layer answers in ≈ 25 min instead of ≈ 5.4 h; the host's physics stays stated, never fought (burst 120, refill 2 req/s per IP, no bulk ask exists).**
 Pick one of the EIGHT jobs, rank ACROSS all eight (`--all` — every row names its OWN
 job), or rank the FISHING stack: every row carries the ZONE (a local fact stated with
 `fish-zone set/list/drop` — the DB's OWN tooltip copies name no zones anywhere, and no
@@ -37,6 +37,7 @@ highest damage per second, most expensive vendor sell…).
 
 | Milestone | One short summary of what changed | State |
 | --------- | ----------------------------------- | ----- |
+| `v0.29.0` | syncing everything is ONE long session: `pull-all` chains list → recipes → detail → icons → tooltip → price in ONE door (a non-complete stage STOPS the chain and names which stage where, every queue RESUMES, the ONCE-EVER stamps make re-runs pay ZERO asks), and the app grows `Pull all info: the closure (fast)` — the profit layer over ONLY the records the recipes NAME (1 406, not 19 401) | done |
 | `v0.28.0` | the data refresh grows a REAL fast lane: `--closure` walks ONLY the records the RECIPE table NAMES (crafted ∪ materials — 1 406 on a fresh COPY, not 19 401), intersected with each stage's OWN pending queue (already-stamped records pay ZERO asks); the host's physics is RECORDED, not fought (burst 120, refill 2 req/s per IP, five bulk-shape probes all 404 — NO batched ask exists) | done |
 | `v0.27.0` | the PROFIT table gains the FISHING family: `fish` ranks the RAW stack by the NET you get (live sell − the AH's 5% fee, cost CAUGHT not crafted), `fish-zone` states WHERE you cast as a local fact (the catalogue's own copies name no zones — measured, counted by name, never invented), and the profit tab's TENTH option rides both | done |
 | `v0.25.0` | the PROFIT feature ships its THREE deferred items: `--all` ranks across the EIGHT jobs (every row names its OWN job), `--icons` rides the DB's own icon bytes (ZERO GETs added), and the profit tab pins its shown rows through the ONE generalized pin machinery | done |
