@@ -290,6 +290,18 @@
       <div class="sync-actions">
         <button class="act" id="btn-list" type="button">Sync list</button>
         <button class="act" id="btn-pull" type="button">Pull all info</button>
+        <!-- v0.29.0-on-the-new-base (27th ask, ADR 0047): the CLOSURE twin of the chain.
+             One click runs list -> recipes -> closure detail/icons/tooltip/price: ONLY
+             the records the RECIPE table NAMES (crafted UNION materials — measured 1 406
+             on a fresh COPY vs 19 401 catalogue rows), each stage ∩ its OWN pending queue,
+             already-stamped records pay ZERO asks. The recipes leg rides BEFORE the closure
+             (a closure names NOTHING before the recipe rows exist), then detail before the
+             file/copy/price stages. Honest physics: the host refills 2 req/s per IP — the
+             chain walks LESS, it never storms the schedule. Honest history: the v0.9.8
+             note below kept the PRICE button OUT of the chain as that era's discipline -
+             MOVED this era, said so: ADR 0017's ONCE-EVER law makes a price leg chain-SAFE,
+             and both UI chains now mirror the CLI's pull-all door, which ends at price. -->
+        <button class="act" id="btn-pull-fast" type="button">Pull all info: the closure (fast)</button>
         <button class="act" id="btn-detail-watch" type="button">Details: watch list</button>
         <button class="act" id="btn-detail-hits" type="button">Details: shown hits</button>
         <!-- v0.9.8 (ADR 0019): the three stage buttons the v0.9.6/v0.9.7 records scoped to the

@@ -997,7 +997,10 @@ function start_tick(label) {
   return setInterval(tick_body, 1000);
 }
 
-async function runSync(stage) {
+// v0.29.0-on-the-new-base (27th ask, ADR 0047): `extra` grows the argv the ONE door
+// sends (the closure word on the fast chain); PUT call-sites pass nothing and their
+// argv stays BYTE-IDENTICAL - one door, one argv shape, no second loop (ADR 0014).
+async function runSync(stage, extra) {
   if (sync_busy) {
     set_note(document.getElementById("sync-note"), "a crawl is already running — cancel it first", true);
     return "already-running";
@@ -1014,7 +1017,9 @@ async function runSync(stage) {
         "running " + stage + ": " + seen + " requests spent, chunks of " + chunk + " — cancel stops at the next chunk", false);
       document.getElementById("btn-cancel").classList.add("running");
       tick = start_tick("running " + stage + ": " + seen + " requests spent, chunks of " + chunk);
-      var report = await cli_ok(["sync", "--stage", stage, "--budget", String(chunk)]);
+      var argv = ["sync", "--stage", stage, "--budget", String(chunk)];
+      if (extra) { argv = argv.concat(extra); }
+      var report = await cli_ok(argv);
       clearInterval(tick);
       seen = seen + report.requests;
       if (report.complete) {
@@ -1065,17 +1070,17 @@ function requestCancel() {
 }
 
 // ---- pull-all: finish the catalogue in one click --------------------------------
-// One flow, two stages: walk the list to the end, then fetch a detail record for
-// every item that never had one. Honest only with the pending rule in step ("all
-// info" = every item has a detail record; NULL price on a fetched item simply
-// means not on the AH, docs/DATABASE.md). Cancel semantics: the stage in flight
-// stops at its chunk end and the flow does not jump ahead - the next click
-// resumes the list from sync_state, and the pending queue recomputes what
-// details remain. After a complete pull there is nothing pending: later syncs
-// only revalidate (AH prices are live data, so re-checks still make sense).
+// v0.29.0-on-the-new-base (27th ask, ADR 0047): the flow now mirrors the CLI's pull-all
+// chain door - FIVE stages, list -> detail -> icons -> tooltip -> price. The price leg
+// MOVED INTO the chain this era, said so honestly: the v0.9.8 note above kept the price
+// button OUT of the chain as that era's discipline, and the law that makes a price leg
+// chain-SAFE is ADR 0017's ONCE-EVER rule (one live ask per copied record, EVER - a
+// re-click pays ZERO asks on stamped records, so the chain stays idempotent). Cancel
+// semantics ride as before: the stage in flight stops at its chunk end, the flow does
+// not jump ahead, and every stage's OWN queue resumes where it stopped.
 async function runPullAll() {
   set_note(document.getElementById("sync-note"),
-    "pull-all: list stage to the end (~193 pages, minutes at 2/s), then details for everything never fetched (~19k records, hours at 2/s), then the icon FILES of every record that answered (one request each, checked once, never asked again), then the DESCRIPTION copy of every answered record (the tooltip door, one request each, ≈ 2.7 h at the measured pace) — Cancel stops at the next chunk boundary; nothing is hotlinked, the DB gets the bytes", false);
+    "pull-all: list stage to the end (~193 pages, minutes at 2/s), then details for everything never fetched (~19k records, hours at 2/s), then the icon FILES of every record that answered (one request each, checked once, never asked again), then the DESCRIPTION copy of every answered record (the tooltip door, one request each, ≈ 2.7 h at the measured pace), then the LIVE price of every record that holds a copy (once per record EVER — the same ONCE-EVER law makes a re-click pay zero asks) — Cancel stops at the next chunk boundary; nothing is hotlinked, the DB gets the bytes", false);
   var list_out = await runSync("list");
   if (list_out === "cancelled") {
     set_note(document.getElementById("sync-note"),
@@ -1098,9 +1103,21 @@ async function runPullAll() {
   }
   if (icons_out !== "complete") { return; }
   var tooltip_out = await runSync("tooltip");
-  if (tooltip_out === "complete") {
+  if (tooltip_out === "cancelled") {
     set_note(document.getElementById("sync-note"),
-      "descriptions copied for everything that answered (and checked once where the tooltip answered 404)", false);
+      "pull-all stopped by Cancel in the description stage: the next click resumes the tooltip queue; live prices wait until the copies are in", false);
+    return;
+  }
+  if (tooltip_out !== "complete") { return; }
+  var price_out = await runSync("price");
+  if (price_out === "cancelled") {
+    set_note(document.getElementById("sync-note"),
+      "pull-all stopped by Cancel in the price stage: the copies are already in — the next click resumes the live-price queue", false);
+    return;
+  }
+  if (price_out === "complete") {
+    set_note(document.getElementById("sync-note"),
+      "descriptions copied for everything that answered, live prices asked once for every record that holds a copy (a record the AH answers WITHOUT a price right now is checked as price-less at ask-time, never asked again)", false);
     await pull_all_summary();
   }
 }
@@ -1116,6 +1133,65 @@ async function pull_all_summary() {
       + "; future syncs only revalidate stored ETags, and prices stay live", false);
   } catch (problem) {
     show_error(problem);
+  }
+}
+
+// ---- pull-all FAST: the profit layer's own CLOSURE in one click --------------
+// v0.29.0-on-the-new-base (27th ask, ADR 0047): the CLOSURE twin of the full chain —
+// ONLY the records the RECIPE table NAMES (crafted UNION materials, measured 1 406
+// on a fresh COPY vs 19 401 catalogue rows: ≈ 25 min of asks, not ≈ 5.4 h). ORDER
+// LAW mirrors the CLI chain door: list, then recipes BEFORE the closure stages — a
+// closure can name NOTHING before the recipe rows exist — then detail -> icons ->
+// tooltip -> price, each pressed with --closure ∩ its OWN pending queue. Already-
+// stamped records pay ZERO asks (ADR 0017's ONCE-EVER law), so re-clicking is cheap.
+async function runPullAllFast() {
+  set_note(document.getElementById("sync-note"),
+    "pull-all fast: list to the end, then the RECIPE set (whole files on the second host — the closure reads THESE rows), then ONLY the records the recipes NAME: details, icon files, description copies and live prices, each ∩ its own pending queue, each checked ONCE EVER — Cancel stops at the next chunk boundary; the profit layer of this DB is whole after one click", false);
+  var list_out = await runSync("list", []);
+  if (list_out === "cancelled") {
+    set_note(document.getElementById("sync-note"),
+      "fast chain stopped by Cancel in the list stage: the next click resumes the list where it stopped; the recipe files and the closure wait until the walk has passed the cursor", false);
+    return;
+  }
+  if (list_out !== "complete") { return; }
+  var recipes_out = await runSync("recipes", []);
+  if (recipes_out === "cancelled") {
+    set_note(document.getElementById("sync-note"),
+      "fast chain stopped by Cancel in the recipe stage: the next click re-answers the whole files (a re-pull pays 304s); the closure waits until the rows are in", false);
+    return;
+  }
+  if (recipes_out !== "complete") { return; }
+  var detail_out = await runSync("detail", ["--closure"]);
+  if (detail_out === "cancelled") {
+    set_note(document.getElementById("sync-note"),
+      "fast chain stopped by Cancel in the detail stage: later clicks resume the closure queue; icons, descriptions and prices wait until the records are in", false);
+    return;
+  }
+  if (detail_out !== "complete") { return; }
+  var icons_out = await runSync("icons", ["--closure"]);
+  if (icons_out === "cancelled") {
+    set_note(document.getElementById("sync-note"),
+      "fast chain stopped by Cancel in the icon stage: the next click resumes the icon queue of closure records; descriptions and prices wait until the icons are in", false);
+    return;
+  }
+  if (icons_out !== "complete") { return; }
+  var tooltip_out = await runSync("tooltip", ["--closure"]);
+  if (tooltip_out === "cancelled") {
+    set_note(document.getElementById("sync-note"),
+      "fast chain stopped by Cancel in the description stage: the next click resumes the closure's tooltip queue; live prices wait until the copies are in", false);
+    return;
+  }
+  if (tooltip_out !== "complete") { return; }
+  var price_out = await runSync("price", ["--closure"]);
+  if (price_out === "cancelled") {
+    set_note(document.getElementById("sync-note"),
+      "fast chain stopped by Cancel in the price stage: the closure copies are already in — the next click resumes the live-price queue", false);
+    return;
+  }
+  if (price_out === "complete") {
+    set_note(document.getElementById("sync-note"),
+      "the CLOSURE is whole: every record the recipes NAME now holds a detail, an icon check, a description copy and a live-price ask (once EVER) — the profit layer of this DB answers for its recipes", false);
+    await pull_all_summary();
   }
 }
 
@@ -1640,6 +1716,10 @@ document.getElementById("btn-search").addEventListener("click", function () { ru
 document.getElementById("btn-watch-hits").addEventListener("click", function () { watchHits(); });
 document.getElementById("btn-list").addEventListener("click", function () { runSync("list"); });
 document.getElementById("btn-pull").addEventListener("click", function () { runPullAll(); });
+// v0.29.0-on-the-new-base (27th ask, ADR 0047): the CLOSURE twin of the chain — ONE
+// click runs list -> recipes -> closure detail/icons/tooltip/price (the --closure
+// word rides runSync's argv; the SAME chunk/cancel law as every other crawl).
+document.getElementById("btn-pull-fast").addEventListener("click", function () { runPullAllFast(); });
 document.getElementById("btn-detail-watch").addEventListener("click", function () { runWatchDetails(); });
 document.getElementById("btn-detail-hits").addEventListener("click", function () { runHitsDetails(); });
 // v0.9.8 (ADR 0019): the three stage buttons the CLI used to own - SAME runSync
