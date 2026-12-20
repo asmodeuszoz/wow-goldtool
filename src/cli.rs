@@ -9,10 +9,10 @@ use crate::errors::AppError;
 use crate::errors::AppResult;
 use crate::errors::ErrorKind;
 
-use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
+use crate::db::{add_item_manual, apply_manual_edits_detail, clear_deleted_at, column_card, count_items, db_path, deleted_at_of, detail_etag_of, edited_at_of, editable_kind, fish_profit, fish_zones_of, fish_zone_key, fish_zone_drop, has_row_of_id, has_recipe_row, history_of, icon_at_of, icon_b64_of, icon_missing_at_of, manual_at_of, manual_edits_of, manual_overrides_of, mark_deleted_at, mark_missing_at, meta_set, money_of, next_manual_id, open_db_at, pin_add, pin_drop, pin_list, price_min, price_market, price_min_now_of, raw_json_of, recipe_card, recipe_closure_ids, recipes_count, recipes_rows, craft_profit, refresh_twins, set_item_field, synced_at_of, sync_state_get, upsert_detail, tooltip_at_of, tooltip_html_of, tooltip_missing_at_of, tooltip_text_of, watch_add, watch_drop, watch_list, DbTarget, PriceSample, RecipeCard, RecipeRow, ProfitRow, ProfitTally, FishRow, FishTally, RefreshTally, SyncState, unix_now};
 
 use crate::query::{Filter, Hit, empty_filter, search, count_matching};
-use crate::stats::{coverage, by_quality, cheapest, priciest, Coverage, QualityStat, Extreme};
+use crate::stats::{coverage, by_quality, cheapest, priciest, Coverage, QualityStat, Extreme, pending_ids, icon_pending_ids, tooltip_pending_ids, price_pending_ids};
 use crate::sync::{sync_icons, sync_detail, sync_list, sync_prices, sync_recipes, sync_tooltips, CancelFlag, SyncReport};
 use crate::wowdb::{build_client, get_json, item_url, search_url, ApiResponse, HttpKind, RateBudget, classify, Client, ENV_FIXTURE_KEY};
 use crate::models::{ItemDetail, ManualEdit, SearchResponse};
@@ -27,7 +27,7 @@ use std::env::set_var;
 /// What the CLI can answer. Keeping the list here means an unknown verb becomes a
 /// usage error that names what the user actually typed.
 pub fn usage_text() -> String {
-    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
+    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] [--closure] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
 }
 
 /// The verbs of one invocation plus its flags. Unknown flags are kept rather than
@@ -49,6 +49,11 @@ pub struct Invocation {
     pub fixture: Option<String>,
     pub id_list: Vec<i64>,
     pub watch: bool,
+    /// v0.28.0 (26th ask): the stage walks ONLY the records the RECIPE table NAMES
+    /// (crafted ∪ materials) that its OWN pending queue still holds — the profit
+    /// layer's own CLOSURE (~1 400 named records, not the whole catalogue). Opt-in:
+    /// without the word every stage keeps the frame's FULL-queue law.
+    pub closure: bool,
     pub cached: bool,
     /// v0.9.3 (ADR 0014): ask the list doors for the DB's OWN icon bytes. Opt-in on
     /// the measured ground that an icon is about 3.1 K chars once encoded (avg 2 327
@@ -116,6 +121,7 @@ pub fn bare_flag(flag: String) -> bool {
     if flag == "--learned" { return true }
     if flag == "--all" { return true }
     if flag == "--pinned" { return true }
+    if flag == "--closure" { return true }
     return false;
 }
 
@@ -147,6 +153,7 @@ pub fn parse_invocation(args: Vec<String>) -> Invocation {
         fixture: None,
         id_list: [].to_vec(),
         watch: false,
+        closure: false,
         cached: false,
         icons: false,
         profession: None,
@@ -163,6 +170,7 @@ pub fn parse_invocation(args: Vec<String>) -> Invocation {
             if bare_flag(token.clone()) {
                 if token == "--priced" { out.priced = true; }
                 if token == "--watch" { out.watch = true; }
+                if token == "--closure" { out.closure = true; }
                 if token == "--cached" { out.cached = true; }
                 if token == "--icons" { out.icons = true; }
                 if token == "--costs" { out.costs = true; }
@@ -861,10 +869,66 @@ pub fn detail_targets(conn: &Connection, inv: &Invocation) -> AppResult<Vec<i64>
     if !inv.id_list.is_empty() {
         return Ok(inv.id_list.clone());
     }
+    if inv.closure {
+        // v0.28.0 (26th ask): the CLOSURE walk — records the recipe table NAMES,
+        // intersected with the stage's OWN pending queue (two pointers: BOTH ride
+        // ORDER BY id ASC; `recipe_closure_ids` sorts + dedups the same way). What
+        // is already stamped pays ZERO asks (ADR 0017's once-ever kept); the full
+        // crawl remains the law WITHOUT the word. The price REFRESH law (--ids/
+        // --watch re-asking stamped twins) is UNMOVED — the closure press walks
+        // pending halves only, said so at the note.
+        let closure: Vec<i64> = match recipe_closure_ids(conn) {
+            Err(problem) => return Err(problem),
+            Ok(value) => value,
+        };
+        let pend: Vec<i64> = match inv.stage.as_str() {
+            "icons" => match icon_pending_ids(conn, None) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            },
+            "tooltip" => match tooltip_pending_ids(conn, None) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            },
+            "price" => match price_pending_ids(conn, None) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            },
+            _ => match pending_ids(conn, None) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            },
+        };
+        let mut out: Vec<i64> = [].to_vec();
+        let mut left: usize = 0;
+        let mut right: usize = 0;
+        while left < closure.len() && right < pend.len() {
+            if closure[left] == pend[right] {
+                out.push(closure[left]);
+                left = left + 1;
+                right = right + 1;
+            } else {
+                if closure[left] < pend[right] {
+                    left = left + 1;
+                } else {
+                    right = right + 1;
+                }
+            }
+        }
+        return Ok(out);
+    }
     if inv.watch {
         return watch_list(conn);
     }
     return Ok([].to_vec());
+}
+
+/// What a closure press walks, said at the log where it rode (the note law: a
+/// claim names the set it measured).
+pub fn note_closure_targets(inv: &Invocation, wanted: &[i64]) {
+    if inv.closure {
+        eprintln!("CLOSURE press: the stage walks ONLY the records the RECIPE table NAMES (crafted UNION materials) that its OWN pending queue still holds — {} here; already-stamped records pay ZERO asks; the full crawl remains without the word", wanted.len());
+    }
 }
 
 /// One optional whole number as JSON: absent means `null`, never a made-up 0.
@@ -1152,6 +1216,9 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
             return Err(AppError::usage("sync --stage recipes fetches WHOLE files of the second source's set: --watch names nothing there (a recipe row is fetched, never re-asked per record) - drop --watch or use the detail/icons/tooltip/price stages".to_string()));
         }
     }
+    if inv.closure && (inv.stage == "list" || inv.stage == "recipes") {
+        return Err(AppError::usage("sync --stage list walks PAGES and --stage recipes fetches WHOLE FILES — the recipe closure names per-record targets those stages never take; put --closure on detail/icons/tooltip/price".to_string()));
+    }
     let conn: Connection = match open_at(inv) {
         Err(problem) => return Err(problem),
         Ok(value) => value,
@@ -1177,6 +1244,7 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
             Err(problem) => return Err(problem),
             Ok(value) => value,
         };
+        note_closure_targets(&inv, &wanted);
         if wanted.is_empty() {
             eprintln!("tooltip stage queue: every answered record whose tooltip was never fetched nor checked");
         } else {
@@ -1199,6 +1267,7 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
             Err(problem) => return Err(problem),
             Ok(value) => value,
         };
+        note_closure_targets(&inv, &wanted);
         if wanted.is_empty() {
             eprintln!("icon stage queue: every answered record whose icon was never fetched nor checked");
         } else {
@@ -1221,6 +1290,7 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
             Err(problem) => return Err(problem),
             Ok(value) => value,
         };
+        note_closure_targets(&inv, &wanted);
         if wanted.is_empty() {
             eprintln!("price stage queue: every copied record whose live price was never refreshed nor checked as price-less");
         } else {
@@ -1250,6 +1320,7 @@ pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
         Err(problem) => return Err(problem),
         Ok(value) => value,
     };
+    note_closure_targets(&inv, &wanted);
     if wanted.is_empty() {
         eprintln!("fetching item details: this is the slow stage, about two records per second");
     } else {

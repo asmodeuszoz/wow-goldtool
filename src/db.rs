@@ -2418,6 +2418,71 @@ pub fn write_recipe(conn: &Connection, file_profession: String, entry: RecipeEnt
 /// NULLS-LAST (the pair rule every list door keeps): the skill of an
 /// unstated entry stays at the end of its profession, never at the top.
 pub const SQL_RECIPE_ROWS: &str = "SELECT spell_id, profession, recipe_name, crafted_item_id, crafted_item_name, skill_required, skill_tier, trivial_low, trivial_high, reagents_json, acquisition, acquisition_note, source, learned_json FROM recipe ";
+
+/// v0.28.0 (26th ask, the era's speed law): the RECIPE CLOSURE — every record the
+/// recipe table NAMES: crafted halves (a NULL crafted — the set states an enchant as
+/// a slot effect, it names NO item — names NOTHING, said so) UNION reagent ids,
+/// re-read through the SAME serde shape the stage stored them with (models.rs's OWN
+/// `Reagent`; one grammar, two doors, ADR 0014's shape law). Sorted + deduped so the
+/// stage's two-pointer intersection rides the SAME `ORDER BY id ASC` the pending
+/// queues already answer. Broken reagents bytes are an ERR, never laundered into a
+/// smaller closure. The closure is the OPT-IN fast walk the profit layer actually
+/// needs (~1 400 records NAMED by the 1 240 recipes, not the whole 19 258-row
+/// catalogue); the frame's FULL crawl stays the law WITHOUT the word.
+pub const SQL_RECIPE_CLOSURE: &str = "SELECT crafted_item_id, reagents_json FROM recipe ORDER BY spell_id ASC";
+
+struct ClosureHalf {
+    crafted: Option<i64>,
+    reagents_json: Option<String>,
+}
+
+pub fn recipe_closure_ids(conn: &Connection) -> AppResult<Vec<i64>> {
+    let mut stmt = match conn.prepare(SQL_RECIPE_CLOSURE) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let none: Vec<Value> = [].to_vec();
+    let mapped = match stmt.query_map(params_from_iter(none), |row|
+        Ok(ClosureHalf { crafted: row.get(0)?, reagents_json: row.get(1)? })
+    ) {
+        Err(problem) => return Err(AppError::db(format!("{}", problem))),
+        Ok(value) => value,
+    };
+    let mut ids: Vec<i64> = [].to_vec();
+    for item in mapped {
+        match item {
+            Err(problem) => return Err(AppError::db(format!("{}", problem))),
+            Ok(raw) => {
+                match raw.crafted {
+                    None => {},
+                    Some(one_id) => ids.push(one_id),
+                };
+                match raw.reagents_json {
+                    None => {},
+                    Some(text) => {
+                        let parts: Vec<Reagent> = match from_str(text.as_str()) {
+                            Err(problem) => return Err(AppError::db(format!("recipe closure cannot read a reagents set: {}", problem))),
+                            Ok(value) => value,
+                        };
+                        for part in parts.clone() {
+                            ids.push(part.item_id);
+                        };
+                    },
+                };
+            },
+        };
+    }
+    ids.sort();
+    let mut out: Vec<i64> = [].to_vec();
+    let mut index: usize = 0;
+    while index < ids.len() {
+        if out.is_empty() || out[out.len() - 1] != ids[index] {
+            out.push(ids[index]);
+        }
+        index = index + 1;
+    }
+    return Ok(out);
+}
 /// v0.20.0 (ADR 0035): a PIN is a recipe the USER keeps, and it rides the DB's OWN
 /// `meta` table (`key TEXT PRIMARY KEY, value TEXT`, docs/DATABASE.md's schema 8)
 /// under the prefixed-key vocabulary the crawler already rides there: the list pages
