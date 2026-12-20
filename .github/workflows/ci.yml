@@ -299,6 +299,19 @@ jobs:
           cargo run -- sync --stage tooltip --closure --budget 1 --fixture http://127.0.0.1:8765
           cargo run -- sync --stage price --closure --budget 1 --fixture http://127.0.0.1:8765
           python3 -c 'import sqlite3,json;s=sqlite3.connect("fixture.sqlite");ids=set([r[0] for r in s.execute("SELECT crafted_item_id,reagents_json FROM recipe") if r[0] is not None]+[p["item_id"] for r in s.execute("SELECT crafted_item_id,reagents_json FROM recipe") for p in json.loads(r[1] or "[]")]);live=set([r[0] for r in s.execute("SELECT id FROM item WHERE deleted_at IS NULL AND manual_at IS NULL")]);assert len(ids & live)>=1'
+          # v0.29.0-ON-THE-NEW-BASE (27th ask): pull-all is BORN — the ONE-LONG-SESSION chain door: list ->
+          # (closure presses only: recipes, because a closure can name NOTHING before the recipe rows exist) ->
+          # detail -> icons -> tooltip -> price, ONE door, a FRESH RateBudget per stage (said so: stages ride
+          # different ask SHAPES - pages/files/records - one burst schedule smuggled across them would claim a
+          # wire the doors do not share). A stage that does not finish STOPS the chain and names WHICH stage
+          # where; every queue RESUMES where it stopped and already-stamped records pay ZERO asks (ADR 0017's
+          # ONCE-EVER law is what makes the chain idempotent, so re-runs are cheap, never double-asked). The
+          # TWO steps press the chain BOUNDED (budget 1 per stage on the fixture): the rc is 0 either way -
+          # bounded-stop is a COMPLETE answer that names its stop, not an error (ADR 0004's contract). The
+          # refusal face (pull-all --ids rc 2) rides the AUDIT windows, NEVER a bare smoke step (an rc-2 line
+          # would abort the block, said so). Step count 67 -> 69 step-lines, plant line stays TWO.
+          cargo run -- pull-all --budget 1 --fixture http://127.0.0.1:8765
+          cargo run -- pull-all --closure --budget 1 --fixture http://127.0.0.1:8765
           cargo run -- recipes --limit 40
           cargo run -- recipes --profession Alchemy --limit 3
           cargo run -- recipes --profession Enchanting --icons --limit 4
