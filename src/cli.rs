@@ -27,7 +27,7 @@ use std::env::set_var;
 /// What the CLI can answer. Keeping the list here means an unknown verb becomes a
 /// usage error that names what the user actually typed.
 pub fn usage_text() -> String {
-    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] [--closure] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | status [--db PATH] [--fixture URL]".to_string();
+    return "usage: status | sync --stage list|detail|icons|tooltip|price|recipes [--budget N] [--ids A,B,C] [--watch] [--closure] | search TEXT [--icons --where name|description|all --quality X --type Y --max-level N --priced --sort price|name|quality|level|id|price-now --limit N --offset N] | stats [--icons --limit N] | item ID [--cached] | live-search TEXT | watch add ID [note] | watch list | watch drop ID | pin add SPELL_ID [SPELL_ID ...] | pin list | pin drop SPELL_ID | set-item ID FIELD=VALUE | add-item FIELD=VALUE [...] | delete-item ID | undelete-item ID | refresh-twins | recipes [--profession NAME] [--pinned] [--learned] [--limit N] [--offset N] [--costs] | craft-profit (NAME | --all) [--limit N] [--offset N] [--icons] | fish [--limit N] [--offset N] [--icons] | fish-zone (list | set ID WORDS | drop ID) | recipe SPELL_ID [--icons] [--costs] | pull-all [--closure] [--budget N] | status [--db PATH] [--fixture URL]".to_string();
 }
 
 /// The verbs of one invocation plus its flags. Unknown flags are kept rather than
@@ -1185,6 +1185,135 @@ pub fn cmd_status(inv: &Invocation) -> AppResult<String> {
 
 /// sync: run one crawl stage. `--budget` bounds the run so CI and a test fixture can
 /// crawl cheaply; the report says where the crawl stopped either way.
+/// v0.29.0-on-the-new-base (27th ask, the ONE-LONG-SESSION chain): `pull-all [--closure]
+/// [--budget N]` runs the WHOLE layer in ONE door — list, then (closure presses only:
+/// the RECIPE files, because a closure can name nothing before the rows exist), then
+/// detail → icons → tooltip → price. A stage that does not finish STOPS the chain and
+/// names WHICH stage where — every stage's queue RESUMES where it stopped and already-
+/// stamped records pay ZERO asks (ADR 0017's ONCE-EVER law is what makes a chain idempotent).
+/// `--ids`/`--watch` name NOTHING on a chain (the single-stage sync door owns those shapes;
+/// ADR 0004's refusal contract). The burst schedule RE-PLANS per stage (a fresh RateBudget
+/// each — said so: stages have different ask SHAPES, and smuggling one schedule across
+/// pages/files/records would claim a wire the doors do not share).
+pub fn cmd_pull_all(inv: &Invocation) -> AppResult<String> {
+    if inv.id_list.len() > 0 || inv.watch {
+        return Err(AppError::usage("pull-all chains WHOLE stage queues: --ids/--watch name nothing there (a targeted or watched press belongs to the single-stage sync door — drop the word or run sync --stage ... --ids/--watch)".to_string()));
+    }
+    let conn: Connection = match open_at(inv) {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let client: Client = match build_client() {
+        Err(problem) => return Err(problem),
+        Ok(value) => value,
+    };
+    let mut stage_words: Vec<String> = ["list".to_string()].to_vec();
+    if inv.closure {
+        stage_words.push("recipes".to_string());
+    }
+    stage_words.push("detail".to_string());
+    stage_words.push("icons".to_string());
+    stage_words.push("tooltip".to_string());
+    stage_words.push("price".to_string());
+    let mut reports: Vec<String> = [].to_vec();
+    let mut chain_done: bool = true;
+    let mut stopped_word: String = "".to_string();
+    for word in stage_words.clone() {
+        let stage_inv: Invocation = Invocation {
+            verb: "sync".to_string(),
+            words: [].to_vec(),
+            stage: word.clone(),
+            sort: "price".to_string(),
+            scope: "name".to_string(),
+            quality: None,
+            type_name: None,
+            max_level: None,
+            priced: false,
+            limit: None,
+            offset: None,
+            budget: inv.budget,
+            db: inv.db.clone(),
+            fixture: inv.fixture.clone(),
+            id_list: [].to_vec(),
+            watch: false,
+            closure: inv.closure,
+            cached: false,
+            icons: false,
+            profession: None,
+            costs: false,
+            learned: false,
+            pinned: false,
+            all: false,
+            bad: "".to_string(),
+        };
+        let budget: RateBudget = RateBudget::new();
+        let cancel: CancelFlag = CancelFlag::make();
+        let stage_report: SyncReport = match word.as_str() {
+            "list" => match sync_list(client.clone(), &conn, budget, inv.budget, &cancel) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            },
+            "recipes" => match sync_recipes(client.clone(), &conn, budget, None, &cancel) {
+                Err(problem) => return Err(problem),
+                Ok(value) => value,
+            },
+            _ => {
+                let wanted: Vec<i64> = match detail_targets(&conn, &stage_inv) {
+                    Err(problem) => return Err(problem),
+                    Ok(value) => value,
+                };
+                match word.as_str() {
+                    "detail" => match sync_detail(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
+                        Err(problem) => return Err(problem),
+                        Ok(value) => value,
+                    },
+                    "icons" => match sync_icons(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
+                        Err(problem) => return Err(problem),
+                        Ok(value) => value,
+                    },
+                    "tooltip" => match sync_tooltips(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
+                        Err(problem) => return Err(problem),
+                        Ok(value) => value,
+                    },
+                    _ => match sync_prices(client.clone(), &conn, budget, inv.budget, &cancel, wanted) {
+                        Err(problem) => return Err(problem),
+                        Ok(value) => value,
+                    },
+                }
+            },
+        };
+        eprintln!("pull-all chain: stage {} answers {} requests, {} written, complete {}", word.clone(), stage_report.requests, stage_report.written, match stage_report.complete { true => "yes", false => "NO — chain stops here" });
+        let stage_done: bool = stage_report.complete;
+        reports.push(json_report(stage_report));
+        if !stage_done {
+            chain_done = false;
+            stopped_word = word.clone();
+            break;
+        }
+    }
+    let mut joined: String = "[".to_string();
+    let mut first_report: bool = true;
+    for one in reports.clone() {
+        match first_report {
+            true => first_report = false,
+            false => joined = joined + ",",
+        };
+        joined = format!("{}{}", joined, one);
+    }
+    joined = joined + "]";
+    let mut parts: Vec<String> = [].to_vec();
+    parts.push(fragment("chain".to_string(), "true".to_string()));
+    parts.push(fragment("closure".to_string(), match inv.closure { true => "true".to_string(), false => "false".to_string() }));
+    parts.push(fragment("stages".to_string(), joined));
+    parts.push(fragment("complete".to_string(), match chain_done { true => "true".to_string(), false => "false".to_string() }));
+    let chain_msg: String = match stopped_word == "" {
+        true => "pull-all chain: every stage ran to the end in ONE session — list walked, recipe files answered (closure presses), details, icon files, tooltip copies and live twins each stamped or REUSED where the ONCE-EVER law already rode; the profit layer is now whole for what this DB holds".to_string(),
+        false => format!("pull-all chain STOPPED at stage {}: its OWN report says WHY (a bounded press, a cancel, or a stage queue that resumed elsewhere); every stage's queue RESUMES where it stopped and already-stamped records pay ZERO asks (ADR 0017 kept)", stopped_word.clone()),
+    };
+    parts.push(fragment("message".to_string(), json_text(chain_msg)));
+    return Ok(object(parts));
+}
+
 pub fn cmd_sync(inv: &Invocation) -> AppResult<String> {
     if inv.stage != "list" {
         if inv.stage != "detail" {
@@ -2079,6 +2208,7 @@ pub fn dispatch(inv: Invocation) -> AppResult<String> {
     if inv.verb == "delete-item" { return cmd_delete_item(&inv); }
     if inv.verb == "undelete-item" { return cmd_undelete_item(&inv); }
     if inv.verb == "refresh-twins" { return cmd_refresh_twins(&inv); }
+    if inv.verb == "pull-all" { return cmd_pull_all(&inv); }
     if inv.verb == "recipes" { return cmd_recipes(&inv); }
     if inv.verb == "craft-profit" { return cmd_craft_profit(&inv); }
     if inv.verb == "fish" { return cmd_fish(&inv); }
